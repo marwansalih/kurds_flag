@@ -1,12 +1,11 @@
 # Kurdistan Flag Frame
 
-Add the Kurdistan flag to your profile picture for Instagram, Facebook, TikTok and WhatsApp.
+Add the Kurdistan flag to a profile picture: https://marwansalih.github.io/kurds_flag/
 
-- Styles: Ring, Wave and Animated (a waving flag you can save as an MP4/WebM video)
-- Saves a 1080 × 1080 picture, the size Instagram uses
-- Photos never leave the device: everything runs in the browser
-- Installable as an app (PWA) and works offline once opened
+- 8 frames: Ring, Stripes, Arc, Sun, Wave, Flag, Sash, Corner
+- Animate switch: every frame can move; export as PNG, GIF or video (MP4/WebM)
+- Runs fully in the browser; photos never leave the device
+- Installable app (PWA), works offline
+- Visitor stats: GoatCounter (`kurdsflag`), no cookies
 
-## Hosting
-
-It is a static site with no build step. It is served by GitHub Pages from the `main` branch root.
+GIF encoding uses [gifenc](https://github.com/mattdesl/gifenc) (MIT, see `gifenc-LICENSE.md`).
