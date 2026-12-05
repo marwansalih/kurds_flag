@@ -170,7 +170,7 @@ Today Pages serves the repository root. With Vite, the site is built in GitHub A
 2. The owner switches **Settings → Pages → Source** to **GitHub Actions**.
 3. Run the deploy workflow.
 
-If step 2 is skipped, Pages keeps serving the unbuilt source. The PR will carry a checklist.
+If step 2 is skipped, Pages keeps serving the unbuilt source. That still works, because the root needs no build (step 1 of #15). The workflow is `.github/workflows/deploy.yml`. It runs the checks and the Playwright suite against `dist/` before deploying.
 
 ## 3. Phases
 
