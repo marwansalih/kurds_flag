@@ -137,6 +137,19 @@ test('installed app: face files are fetched in the background and centring works
   await context.setOffline(false);
 });
 
+// The first launch of an installed app (an iPhone home-screen app has its own storage) can go idle before the
+// service worker takes over. The face files must still be fetched through it, or they aren't cached for offline use.
+// Here the page is idle straight away, so the background fetch is due before the worker has even been registered.
+test('installed app: face files are cached even when the page is idle before the service worker takes over', async ({ page }) => {
+  await page.addInitScript(INSTALLED);
+  await page.addInitScript(() => {
+    // @ts-ignore idle at once
+    window.requestIdleCallback = (f) => setTimeout(f, 0);
+  });
+  await openHosted(page);
+  await expect.poll(async () => (await cachedUrls(page)).filter((u) => u.includes('/lib/')).length, { timeout: 15_000 }).toBe(3);
+});
+
 test('browser tab never used online: a clear message instead of silence', async ({ page, context }) => {
   await openHosted(page);
   expect((await cachedUrls(page)).some((u) => u.includes('/lib/'))).toBe(false); // nothing fetched in a tab

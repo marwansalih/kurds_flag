@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Fixed
+- Installed app: on its first launch, the face files fetched in the background are now cached for offline use. If the page went idle before the service worker took over, they were downloaded but not cached, so face centring didn't work offline until a later launch. This also made a CI test fail on `main`.
+
 ### Changed (code structure)
 - Translations are now one JSON file per language in `i18n/`, which is easier for translators to edit. A test checks that every language has the same keys and placeholders. Constants moved to `src/constants.js` (#15, step 2).
 - The drawing primitives (sun, stripes, waving flag, curved text, rings) moved to `src/draw.js`, checked in strict TypeScript. Frames look exactly the same (#15, step 3).

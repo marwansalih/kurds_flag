@@ -333,9 +333,13 @@ addEventListener('appinstalled',()=>{$('install').hidden=true;deferred=null});
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;if(!installed())$('install').hidden=false});
 $('install').addEventListener('click',async()=>{if(!deferred){if(ios)$('iosHelp').showModal();return}deferred.prompt();await deferred.userChoice.catch(()=>null);deferred=null;$('install').hidden=true});
 const hosted=/github\.io$/.test(location.hostname);
-/* installed app: fetch the face files in the background once, so face centring also works offline (issue #9) */
-if(hosted&&navigator.onLine&&matchMedia('(display-mode: standalone)').matches)
- (window.requestIdleCallback||(f=>setTimeout(f,3000)))(()=>['lib/face-api.esm.js','lib/model/tiny_face_detector_model-weights_manifest.json','lib/model/tiny_face_detector_model.bin'].forEach(u=>fetch(u).catch(()=>{})));
+/* installed app: fetch the face files in the background once, so face centring also works offline (issue #9).
+   They must go through the service worker to be cached: on a first launch (an iPhone home-screen app has its own
+   storage) it takes over a moment after the page loads, so wait for it. */
+if(hosted&&navigator.onLine&&matchMedia('(display-mode: standalone)').matches){
+ const warm=()=>(window.requestIdleCallback||(f=>setTimeout(f,3000)))(()=>['lib/face-api.esm.js','lib/model/tiny_face_detector_model-weights_manifest.json','lib/model/tiny_face_detector_model.bin'].forEach(u=>fetch(u).catch(()=>{})));
+ if(!('serviceWorker' in navigator)||navigator.serviceWorker.controller)warm();else navigator.serviceWorker.addEventListener('controllerchange',warm,{once:true});
+}
 /* service worker; a new version waits until the user chooses Reload (issue #8) */
 if(hosted&&'serviceWorker' in navigator){
  let reloading=false;
