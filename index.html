@@ -422,11 +422,12 @@ function frame(c,s,style,T,txt){
  }
 }
 const layers=new Map();
-function layer(s){let Lc=layers.get(s);if(!Lc){Lc=document.createElement('canvas');Lc.width=Lc.height=s;layers.set(s,Lc)}return Lc}
+/* cpu: a layer for a CPU-backed target (GIF frames), so compositing doesn't force a GPU read-back each frame */
+function layer(s,cpu){const k=cpu?s+'c':s;let Lc=layers.get(k);if(!Lc){Lc=document.createElement('canvas');Lc.width=Lc.height=s;if(cpu)Lc.getContext('2d',{willReadFrequently:true});layers.set(k,Lc)}return Lc}
 function render(c,s,style,T,showText,bare){
  c.fillStyle='#fff';c.fillRect(0,0,s,s);photo(c,s);
  if(bare)return;
- const Ly=layer(s),lc=Ly.getContext('2d');lc.clearRect(0,0,s,s);
+ const cpu=!!(c.getContextAttributes&&c.getContextAttributes().willReadFrequently),Ly=layer(s,cpu),lc=Ly.getContext('2d');lc.clearRect(0,0,s,s);
  frame(lc,s,style,T,showText?st.text.trim():'');
  c.save();c.globalAlpha=st.alpha/100;c.drawImage(Ly,0,0);c.restore();
 }
@@ -657,20 +658,41 @@ function renderStory(){
 }
 $('storyBtn').addEventListener('click',()=>{openSheet(t('story'));const o=renderStory();o.toBlob(b=>{ready(b,'kurdistan-story.png','story')},'image/png');track('export-story')});
 
-let gifMod=null;
+/* GIF: frames are rendered here one at a time and encoded in a worker (gif-worker.js), with at most
+   two frames in flight; browsers without module workers encode here, still one frame at a time. */
+const moduleWorkers=(()=>{let ok=false;try{new Worker('data:text/javascript,',{get type(){ok=true;return 'module'}}).terminate()}catch(e){}return ok})();
+async function gifEncoder(sample,delay){
+ if(!moduleWorkers){
+  const {GIFEncoder,quantize,applyPalette}=await import('./gifenc.esm.js');
+  const palette=quantize(sample,256),enc=GIFEncoder();
+  return {async add(d,w,h){enc.writeFrame(applyPalette(d,palette),w,h,{palette,delay,repeat:0});await new Promise(r=>setTimeout(r))},
+   async finish(){enc.finish();return enc.bytes()},stop(){}};
+ }
+ const w=new Worker('gif-worker.js',{type:'module'});let inflight=0,next=null,done=null;
+ const failure=new Promise((_,no)=>{w.onerror=w.onmessageerror=e=>{if(e.preventDefault)e.preventDefault();no(new Error('GIF worker failed'))}});failure.catch(()=>{});
+ const race=p=>Promise.race([p,failure]);
+ w.onmessage=({data:m})=>{if(m.type==='frame'){inflight--;if(next){const r=next;next=null;r()}}else if(m.type==='done'&&done)done(m.bytes)};
+ w.postMessage({type:'start',sample,delay},[sample.buffer]);
+ return {async add(d,width,height){while(inflight>=2)await race(new Promise(r=>{next=r}));inflight++;w.postMessage({type:'frame',data:d,width,height},[d.buffer]);await new Promise(r=>setTimeout(r))},
+  finish(){const p=new Promise(r=>{done=r});w.postMessage({type:'finish'});return race(p).finally(()=>w.terminate())},
+  stop(){w.terminate()}};
+}
 $('gifBtn').addEventListener('click',async()=>{
- openSheet('GIF');track('export-gif');
+ if(busy)return;busy=true;openSheet('GIF');track('export-gif');
+ let cancelled=false,enc=null;
+ const end=()=>{busy=false;cancelRec=null;if(enc)enc.stop()};
+ cancelRec=()=>{cancelled=true;end();$('ov').classList.remove('on')};
  try{
-  gifMod=gifMod||await import('./gifenc.esm.js');
-  const {GIFEncoder,quantize,applyPalette}=gifMod;
   const N=30,s=480,o=document.createElement('canvas');o.width=o.height=s;const oc=o.getContext('2d',{willReadFrequently:true});
-  const frames=[];
-  for(let i=0;i<N;i++){render(oc,s,st.style,i/N,st.useText);frames.push(oc.getImageData(0,0,s,s).data)}
-  const mix=new Uint8ClampedArray(s*s*4);for(let j=0;j<s*s;j++)mix.set(frames[j%3*10].subarray(j*4,j*4+4),j*4);
-  const pal=quantize(mix,256),enc=GIFEncoder(),delay=Math.round(PERIOD*1000/N/(st.speed/100));
-  for(let i=0;i<N;i++){enc.writeFrame(applyPalette(frames[i],pal),s,s,{palette:pal,delay,repeat:0});$('barI').style.width=((i+1)/N*100)+'%';if(i%5===4)await new Promise(r=>setTimeout(r))}
-  enc.finish();ready(new Blob([enc.bytes()],{type:'image/gif'}),'kurdistan-profile.gif','gif');
- }catch(e){$('bar').hidden=true;$('ovMsg').textContent=t('eGif')}
+  const grab=i=>{render(oc,s,st.style,i/N,st.useText);return oc.getImageData(0,0,s,s).data};
+  /* palette from three frames spread over the loop */
+  const tick=()=>new Promise(r=>setTimeout(r)),f=[];for(const i of [0,10,20]){f.push(new Uint32Array(grab(i).buffer));await tick()}
+  const mix=new Uint8ClampedArray(s*s*4),m32=new Uint32Array(mix.buffer);for(let j=0;j<s*s;j++)m32[j]=f[j%3][j];
+  enc=await gifEncoder(mix,Math.round(PERIOD*1000/N/(st.speed/100)));
+  for(let i=0;i<N;i++){if(cancelled)return;await enc.add(grab(i),s,s);$('barI').style.width=((i+1)/N*100)+'%'}
+  if(cancelled)return;const bytes=await enc.finish();if(cancelled)return;
+  end();ready(new Blob([bytes],{type:'image/gif'}),'kurdistan-profile.gif','gif');
+ }catch(e){if(cancelled)return;end();$('bar').hidden=true;$('ovMsg').textContent=t('eGif');$('ovClose').textContent=t('close')}
 });
 function recType(){if(!window.MediaRecorder)return '';for(const x of ['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4;codecs=avc1,mp4a.40.2','video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9,opus','video/webm'])if(MediaRecorder.isTypeSupported(x))return x;return ''}
 function canRec(){return !!(cv.captureStream&&recType())}

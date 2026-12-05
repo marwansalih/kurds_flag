@@ -12,7 +12,7 @@ module.exports = defineConfig({
     baseURL: 'http://localhost:4173/',
     trace: 'off',
     acceptDownloads: true,
-    launchOptions: { args: ['--autoplay-policy=no-user-gesture-required'] },
+    launchOptions: { args: ['--autoplay-policy=no-user-gesture-required', '--enable-precise-memory-info'] },
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {

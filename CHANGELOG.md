@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Fixed
+- GIF export no longer freezes the page or holds all frames in memory: frames are encoded one at a time in a worker (`gif-worker.js`), with an on-page fallback, and the export can be cancelled. The GIF itself is byte-for-byte unchanged (#5).
 - Upload limits and checks (#3):
   - Photos over 40 MB or 50 megapixels and videos over 500 MB or 10 minutes are refused with a clear message, and the current photo or video is kept.
   - Photos larger than 2160 px are downscaled on import, so editing stays fast.
