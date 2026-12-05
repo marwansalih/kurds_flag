@@ -5,6 +5,7 @@
 ### Changed (code structure)
 - The app's CSS and JavaScript moved from `index.html` into `app.css` and `app.js`, an ES module. Nothing changes for users. The service worker loads both fresh together with the page, so an update never mixes a new page with old code (#15).
 - Development tooling: Vite (dev server and static build), TypeScript type checking, ESLint and Prettier, all run in CI.
+- A deploy workflow builds `dist/`, tests it and deploys it to GitHub Pages. It is used once the Pages source is set to GitHub Actions (#16).
 
 ### Added (keyboard)
 - Redo: a button next to Undo, and Ctrl+Shift+Z or Ctrl+Y. A new change clears the redo history (#13).
