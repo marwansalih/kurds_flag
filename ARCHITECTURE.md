@@ -48,7 +48,7 @@ render(ctx, size, style, t, text)
       ├─► thumbnails 150 × 150 × 10
       ├─► PNG: canvas.toBlob
       ├─► Story: new 1080 × 1920 canvas, 900 px render clipped to a circle
-      ├─► GIF: 30 renders at 480 px → gifenc quantise + encode (main thread)
+      ├─► GIF: 30 renders at 480 px, one at a time → gif-worker.js (gifenc quantise + encode), on-page fallback
       └─► Video: preview canvas captureStream(30) + audio track → MediaRecorder
 ```
 

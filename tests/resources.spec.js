@@ -13,7 +13,8 @@ const PATCH = () => {
   window.__res = { live };
 };
 
-const liveUrls = (page) => page.evaluate(() => /** @type {any} */ (window).__res.live.size);
+// The list itself (not just a count), so a failure shows what is still alive.
+const liveUrls = (page) => page.evaluate(() => [.../** @type {any} */ (window).__res.live]);
 // Every canvas video track a capture stream produced, still checked after it is removed from its stream.
 const liveCanvasTracks = (page) =>
   page.evaluate(() => /** @type {any} */ (window).__tracks.filter((t) => t.readyState === 'live').length);
@@ -37,7 +38,7 @@ test('uploads and exports leave at most two live object URLs', async ({ page }) 
     await page.setInputFiles('#file', path.join(FIX, 'photo.jpg'));
     await expect(page.locator('#media')).toContainText('photo.jpg');
   }
-  expect(await liveUrls(page)).toBe(1);
+  expect(await liveUrls(page)).toHaveLength(1);
 
   for (let i = 0; i < 3; i++) await exportFile(page, 'pngBtn');
   await exportFile(page, 'storyBtn');
@@ -49,11 +50,11 @@ test('uploads and exports leave at most two live object URLs', async ({ page }) 
   await exportFile(page, 'vidBtn', 45_000);
 
   // Sheet closed: only the current media is left.
-  expect(await liveUrls(page)).toBe(1);
+  expect(await liveUrls(page)).toHaveLength(1);
   // While a result is showing: media + result.
   await page.click('#pngBtn');
   await expect(page.locator('#ovSave')).toBeEnabled();
-  expect(await liveUrls(page)).toBeLessThanOrEqual(2);
+  expect((await liveUrls(page)).length).toBeLessThanOrEqual(2);
 });
 
 test('failed uploads keep the current photo and release their URL', async ({ page }, info) => {
@@ -63,7 +64,7 @@ test('failed uploads keep the current photo and release their URL', async ({ pag
   await expect(page.locator('#media')).toContainText('photo.jpg');
   await page.setInputFiles('#file', path.join(FIX, 'corrupt.jpg'));
   await expect(page.locator('#toast')).toHaveClass(/\bon\b/);
-  await expect.poll(() => liveUrls(page)).toBe(1);
+  await expect.poll(async () => (await liveUrls(page)).length).toBe(1);
   await expect(page.locator('#media')).toContainText('photo.jpg');
 });
 
@@ -116,5 +117,5 @@ test('replacing a video with a photo releases the video', async ({ page }) => {
     return { src: vid.getAttribute('src'), networkState: vid.networkState, readyState: vid.readyState };
   });
   expect(v).toEqual({ src: null, networkState: 0, readyState: 0 });
-  expect(await liveUrls(page)).toBe(1);
+  expect(await liveUrls(page)).toHaveLength(1);
 });
