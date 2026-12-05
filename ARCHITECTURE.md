@@ -44,9 +44,16 @@
 - **No visible change:** the step 4 exports, plus a small and a large photo (downscaled and face-centred) loaded, moved with the keyboard and enhanced, are byte-identical before and after, from the root and `dist/`.
 - **Service worker:** v14 precaches `src/media.js`.
 
-**Next steps:** one PR each, with the same tests passing.
-5. Export.
-6. The UI.
+**Step 6 (done):**
+- **Export helpers:** `src/export.js` (strict TypeScript) holds:
+  - `gifEncoder()`, with the worker and the on-page fallback for browsers without module workers;
+  - `recType()`, which picks the video format to record;
+  - `inspectVideo()`, which checks what was actually recorded.
+- **`app.js` keeps:** the export buttons, rendering the frames, the result sheet and the recorder. These are UI and move in the last step.
+- **Paths:** the worker and the fallback encoder load from the same paths as before, from the root and from `dist/` (where `src/` is bundled into `app.js`).
+- **Service worker:** v15 precaches `src/export.js`.
+
+**Next step:** the UI (event handlers, the result sheet, the recorder and the app state). It is the largest part of `app.js` and can be split further when it starts.
 
 Each step converts its code to strict TypeScript and Prettier formatting. Deploying `dist/` needs the Pages source switched to GitHub Actions (#16; see "Deployment change" below).
 

@@ -1,11 +1,12 @@
 // Kurdistan Flag Frame: the app (moved out of index.html, issue #15).
 // Loaded as an ES module: strict mode, runs after the page is parsed.
-// Constants, translations, drawing, frames and media loading are modules in src/; the rest moves there step by step (see ARCHITECTURE.md).
+// Constants, translations, drawing, frames, media loading and export helpers are modules in src/; the rest moves there step by step (see ARCHITECTURE.md).
 import { C, S, PERIOD, MAXVID, TAU, SITE, STYLES, SPECIAL, DEF, LIM } from './src/constants.js';
 import { loadStrings, t, lang, setLang, isLang, isRtl, allTexts, HTML_LANG } from './src/i18n.js';
 import { stripes, font, clearTextCaches } from './src/draw.js';
 import { overlayFrame } from './src/frames.js';
 import { CAN_FILTER, mediaSize, drawMedia, faceFocus, sniff, probeVideo, loadImage } from './src/media.js';
+import { gifEncoder, recType, inspectVideo } from './src/export.js';
 
 await loadStrings();
 {
@@ -263,25 +264,7 @@ function renderStory(){
 }
 $('storyBtn').addEventListener('click',()=>{openSheet(t('story'));const o=renderStory();o.toBlob(b=>{ready(b,'kurdistan-story.png','story')},'image/png')});
 
-/* GIF: frames are rendered here one at a time and encoded in a worker (gif-worker.js), with at most
-   two frames in flight; browsers without module workers encode here, still one frame at a time. */
-const moduleWorkers=(()=>{let ok=false;try{new Worker('data:text/javascript,',/** @type {WorkerOptions} */({get type(){ok=true;return 'module'}})).terminate()}catch(e){}return ok})();
-async function gifEncoder(sample,delay){
- if(!moduleWorkers){
-  const {GIFEncoder,quantize,applyPalette}=await import('./gifenc.esm.js');
-  const palette=quantize(sample,256),enc=GIFEncoder();
-  return {async add(d,w,h){enc.writeFrame(applyPalette(d,palette),w,h,{palette,delay,repeat:0});await new Promise(r=>setTimeout(r))},
-   async finish(){enc.finish();return enc.bytes()},stop(){}};
- }
- const w=new Worker('gif-worker.js',{type:'module'});let inflight=0,next=null,done=null;
- const failure=new Promise((_,no)=>{const fail=/** @param {Event} e */e=>{if(e.preventDefault)e.preventDefault();no(new Error('GIF worker failed'))};w.onerror=fail;w.onmessageerror=fail});failure.catch(()=>{});
- const race=p=>Promise.race([p,failure]);
- w.onmessage=({data:m})=>{if(m.type==='frame'){inflight--;if(next){const r=next;next=null;r()}}else if(m.type==='done'&&done)done(m.bytes)};
- w.postMessage({type:'start',sample,delay},[sample.buffer]);
- return {async add(d,width,height){while(inflight>=2)await race(new Promise(r=>{next=r}));inflight++;w.postMessage({type:'frame',data:d,width,height},[d.buffer]);await new Promise(r=>setTimeout(r))},
-  finish(){const p=new Promise(r=>{done=r});w.postMessage({type:'finish'});return race(p).finally(()=>w.terminate())},
-  stop(){w.terminate()}};
-}
+/* GIF: frames are rendered here one at a time and encoded by gifEncoder() (src/export.js) */
 $('gifBtn').addEventListener('click',async()=>{
  if(busy)return;busy=true;openSheet('GIF');
  let cancelled=false,enc=null;
@@ -299,15 +282,6 @@ $('gifBtn').addEventListener('click',async()=>{
   end();ready(new Blob([bytes],{type:'image/gif'}),'kurdistan-profile.gif','gif');
  }catch(e){if(cancelled)return;end();barDone();$('ovMsg').textContent=t('eGif');$('ovClose').textContent=t('close')}
 });
-function recType(){if(!window.MediaRecorder)return '';for(const x of ['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4;codecs=avc1,mp4a.40.2','video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9,opus','video/webm'])if(MediaRecorder.isTypeSupported(x))return x;return ''}
-/* what was actually recorded: the container from the file's first bytes, and whether it is H.264 in MP4,
-   the one combination iPhone and Instagram reliably play (issue #6) */
-async function inspectVideo(blob){
- const b=new Uint8Array(await blob.slice(0,65536).arrayBuffer()),txt=String.fromCharCode(...b.subarray(0,Math.min(b.length,65536)));
- if(txt.slice(4,8)==='ftyp')return {ext:'mp4',mime:'video/mp4',compat:txt.includes('avc1')};
- if(b[0]===0x1A&&b[1]===0x45&&b[2]===0xDF&&b[3]===0xA3)return {ext:'webm',mime:'video/webm',compat:false};
- return {ext:'webm',mime:blob.type||'video/webm',compat:false};
-}
 function canRec(){return !!(cv.captureStream&&recType())}
 $('vidBtn').addEventListener('click',async()=>{
  if(busy)return;const type=recType(),isVid=st.kind==='video';
