@@ -34,8 +34,10 @@ async function open(page, ...initScripts) {
 }
 
 /** Small fingerprint of the preview canvas (sampled grid of pixels). */
+// Waits one animation frame first: the app redraws on the next frame after a change.
 const fingerprint = (page) =>
-  page.evaluate(() => {
+  page.evaluate(async () => {
+    await new Promise((r) => requestAnimationFrame(() => r(null)));
     const cv = /** @type {HTMLCanvasElement} */ (document.getElementById('cv'));
     const c = document.createElement('canvas');
     c.width = c.height = 32;
