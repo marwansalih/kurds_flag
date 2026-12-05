@@ -58,7 +58,12 @@
 - **Story:** `src/story.js` draws the Story image; it is pixel-identical.
 - **Service worker:** v16 precaches both.
 
-**Next step (7b):** the result sheet and the export and recording flows, then the remaining event wiring in `app.js`.
+**Step 7b (done):**
+- **Result sheet:** `src/sheet.js` (strict TypeScript) is the dialog that shows an export. It handles opening and closing, the focus trap, the progress bar, finished results, messages and errors.
+- **`app.js` is now the wiring:** it connects the modules to the page (event handlers, the export buttons, the recorder and face detection), as an ES module checked by TypeScript.
+- **Service worker:** v17 precaches `src/sheet.js`.
+
+**Migration status:** the planned steps are done. Splitting the remaining wiring further is optional and can happen when a feature needs it.
 
 Each step converts its code to strict TypeScript and Prettier formatting. Deploying `dist/` needs the Pages source switched to GitHub Actions (#16; see "Deployment change" below).
 
