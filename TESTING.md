@@ -28,6 +28,7 @@ npm test
 | limits (`tests/limits.spec.js`) | 48 MP photo accepted and drawn from a 2160 px copy; over 50 MP, over 40 MB, video over 500 MB and over 10 minutes refused with the right message, keeping the current media; 90 s video accepted with the 60 s note; files with no type recognised; empty file and HEIC messages |
 | exports (`tests/export.spec.js`) | The PNG is pixel-for-pixel the preview for every frame, and with Enhance, text off and lower flag strength; Story is 1080 × 1920 in every language, with the stripes, the photo circle and its white edge in place |
 | GIF (`tests/gif.spec.js`) | 30 frames at 480 × 480, looping, delay following the speed; longest pause under 100 ms and heap growth under 10 MB while encoding; cancel works; worker and on-page fallback produce equivalent files (exact match with the old encoder was checked by hand) |
+| video (`tests/video.spec.js`) | Extension matches the container; WebM-only browsers get the notice while recording and with the result; MP4 without H.264 gets the notice; empty recordings and recorder errors show an error and no Save; a clip export contains an audio track |
 | accessibility | Runs axe-core and prints violations. Report only for now; it becomes blocking with issue #13 |
 
 Every test fails if the page throws an error or logs a console error. Requests to other sites (Google Fonts) are stubbed, so the tests don't need the internet.
