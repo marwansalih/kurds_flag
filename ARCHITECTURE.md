@@ -53,7 +53,12 @@
 - **Paths:** the worker and the fallback encoder load from the same paths as before, from the root and from `dist/` (where `src/` is bundled into `app.js`).
 - **Service worker:** v15 precaches `src/export.js`.
 
-**Next step:** the UI (event handlers, the result sheet, the recorder and the app state). It is the largest part of `app.js` and can be split further when it starts.
+**Step 7a (done):**
+- **State:** `src/state.js` (strict TypeScript) holds the app state, the saved preferences (`localStorage`, small settings only), language detection, the seasonal default frame and the undo history (`History`).
+- **Story:** `src/story.js` draws the Story image; it is pixel-identical.
+- **Service worker:** v16 precaches both.
+
+**Next step (7b):** the result sheet and the export and recording flows, then the remaining event wiring in `app.js`.
 
 Each step converts its code to strict TypeScript and Prettier formatting. Deploying `dist/` needs the Pages source switched to GitHub Actions (#16; see "Deployment change" below).
 

@@ -1,12 +1,14 @@
 // Kurdistan Flag Frame: the app (moved out of index.html, issue #15).
 // Loaded as an ES module: strict mode, runs after the page is parsed.
-// Constants, translations, drawing, frames, media loading and export helpers are modules in src/; the rest moves there step by step (see ARCHITECTURE.md).
-import { C, S, PERIOD, MAXVID, TAU, SITE, STYLES, SPECIAL, DEF, LIM } from './src/constants.js';
-import { loadStrings, t, lang, setLang, isLang, isRtl, allTexts, HTML_LANG } from './src/i18n.js';
-import { stripes, font, clearTextCaches } from './src/draw.js';
+// Constants, translations, drawing, frames, media, export, state and the Story are modules in src/; the rest moves there step by step (see ARCHITECTURE.md).
+import { S, PERIOD, MAXVID, SITE, STYLES, SPECIAL, DEF, LIM } from './src/constants.js';
+import { loadStrings, t, lang, setLang, isRtl, allTexts, HTML_LANG } from './src/i18n.js';
+import { clearTextCaches } from './src/draw.js';
 import { overlayFrame } from './src/frames.js';
 import { CAN_FILTER, mediaSize, drawMedia, faceFocus, sniff, probeVideo, loadImage } from './src/media.js';
 import { gifEncoder, recType, inspectVideo } from './src/export.js';
+import { createState, loadPrefs, applyPrefs, savePrefs, detectLang, seasonal, snapshot, History } from './src/state.js';
+import { renderStory } from './src/story.js';
 
 await loadStrings();
 {
@@ -18,11 +20,10 @@ const cv=$('cv'),ctx=cv.getContext('2d'),vid=$('vid');
 
 /* language: strings are in i18n/<language>.json, loaded by src/i18n.js */
 
-const st={enhance:false,style:'',media:null,kind:'',zoom:1,ox:0,oy:0,size:10,alpha:100,speed:100,t:.2,anim:false,useText:true,text:'',compare:false,muted:true,vStart:0,vLen:15,moved:false};
-const store={get(){try{return JSON.parse(localStorage.getItem('kff')||'{}')}catch(e){return {}}},set(){try{localStorage.setItem('kff',JSON.stringify({enhance:st.enhance,style:st.style,size:st.size,alpha:st.alpha,speed:st.speed,anim:st.anim,useText:st.useText,text:st.text,lang:lang()}))}catch(e){}}};
-const saved=store.get();for(const k of ['style','size','alpha','speed','anim','useText','text','enhance'])if(k in saved)st[k]=saved[k];
-function detectLang(){if(saved.lang==='kmr')return 'bdn';if(isLang(saved.lang))return saved.lang;for(const l of navigator.languages||[navigator.language||'']){const x=l.toLowerCase();if(x.startsWith('ckb'))return 'ckb';if(x.startsWith('ku')||x.startsWith('kmr'))return 'bdn';if(x.startsWith('ar'))return 'ar';if(x.startsWith('fa'))return 'ckb';if(x.startsWith('en'))return 'en'}return 'en'}
-function seasonal(){const d=new Date(),m=d.getMonth()+1,day=d.getDate();if(m===12&&day<=24)return 'flagday';if(m===3&&day>=10&&day<=25)return 'newroz';return 'ring'}
+/* state and saved preferences: src/state.js */
+const st=createState();
+const save=()=>savePrefs(st,lang());
+const saved=loadPrefs();applyPrefs(st,saved);
 if(!st.style)st.style=seasonal();
 
 $('rays').innerHTML=Array.from({length:21},(_,i)=>`<polygon points="32,15 33.6,24 30.4,24" transform="rotate(${i*360/21} 32 32)"/>`).join('');
@@ -65,20 +66,20 @@ function applyLang(l){
  $('txt').value=st.text;buildChips();syncExport();$('ovClose').textContent=busy?t('cancel'):t('close');
  clearTextCaches();draw();drawThumbs();showCount();
 }
-function setStyle(k){if(!STYLES.includes(k))k='ring';st.style=k;qsa('.sty').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.s===k)));draw();store.set()}
-function setAnim(on){st.anim=on;$('anim').checked=on;if(!on)st.t=.2;syncExport();draw();store.set()}
+function setStyle(k){if(!STYLES.includes(k))k='ring';st.style=k;qsa('.sty').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.s===k)));draw();save()}
+function setAnim(on){st.anim=on;$('anim').checked=on;if(!on)st.t=.2;syncExport();draw();save()}
 
-$('lang').addEventListener('change',e=>{applyLang(e.target.value);store.set()});
+$('lang').addEventListener('change',e=>{applyLang(e.target.value);save()});
 $('styles').addEventListener('click',e=>{const b=e.target.closest('.sty');if(b){setStyle(b.dataset.s);buzz();commit()}});
 $('anim').addEventListener('change',e=>{setAnim(e.target.checked);commit()});
-$('enh').addEventListener('change',e=>{st.enhance=e.target.checked;draw();drawThumbs();store.set();commit()});
-$('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;st.text=b.dataset.v;$('txt').value=st.text;if(!st.useText){st.useText=true;$('useText').checked=true;$('txt').disabled=false}syncChips();draw();store.set();commit()});
-$('txt').addEventListener('input',e=>{st.text=e.target.value;syncChips();draw();store.set();clearTimeout(commitTimer);commitTimer=setTimeout(commit,700)});
-$('useText').addEventListener('change',e=>{st.useText=e.target.checked;$('txt').disabled=!st.useText;draw();store.set();commit()});
-['zoom','size','speed','alpha'].forEach(id=>$(id).addEventListener('input',e=>{const v=+e.target.value;st[id]=id==='zoom'?v/100:v;$(id+'V').textContent=v+'%';if(id==='zoom')st.moved=true;draw();syncReset();store.set()}));
+$('enh').addEventListener('change',e=>{st.enhance=e.target.checked;draw();drawThumbs();save();commit()});
+$('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;st.text=b.dataset.v;$('txt').value=st.text;if(!st.useText){st.useText=true;$('useText').checked=true;$('txt').disabled=false}syncChips();draw();save();commit()});
+$('txt').addEventListener('input',e=>{st.text=e.target.value;syncChips();draw();save();clearTimeout(commitTimer);commitTimer=setTimeout(commit,700)});
+$('useText').addEventListener('change',e=>{st.useText=e.target.checked;$('txt').disabled=!st.useText;draw();save();commit()});
+['zoom','size','speed','alpha'].forEach(id=>$(id).addEventListener('input',e=>{const v=+e.target.value;st[id]=id==='zoom'?v/100:v;$(id+'V').textContent=v+'%';if(id==='zoom')st.moved=true;draw();syncReset();save()}));
 ['size','alpha'].forEach(id=>$(id).addEventListener('change',drawThumbs));
 ['zoom','size','alpha'].forEach(id=>$(id).addEventListener('change',()=>commit()));
-$('reset').addEventListener('click',()=>{Object.assign(st,DEF);setVal('zoom',100);setVal('size',10);setVal('alpha',100);draw();drawThumbs();syncReset();store.set();commit();toast(t('resetDone'))});
+$('reset').addEventListener('click',()=>{Object.assign(st,DEF);setVal('zoom',100);setVal('size',10);setVal('alpha',100);draw();drawThumbs();syncReset();save();commit();toast(t('resetDone'))});
 $('crop').addEventListener('click',()=>$('stage').classList.toggle('sq'));
 const cmpOn=e=>{e.preventDefault();st.compare=true;draw()},cmpOff=()=>{if(st.compare){st.compare=false;draw()}};
 $('cmp').addEventListener('pointerdown',cmpOn);['pointerup','pointerleave','pointercancel'].forEach(ev=>$('cmp').addEventListener(ev,cmpOff));
@@ -229,40 +230,20 @@ $('pngBtn').addEventListener('click',()=>{openSheet(t('picture'));paint();cv.toB
 
 
 /* undo */
-const hist=[],fut=[];let lastSnap='',commitTimer=0;
-function snap(){return JSON.stringify({style:st.style,size:st.size,alpha:st.alpha,zoom:st.zoom,ox:st.ox,oy:st.oy,text:st.text,useText:st.useText,anim:st.anim,enhance:st.enhance})}
-function commit(){const x=snap();if(x===lastSnap)return;hist.push(lastSnap);if(hist.length>60)hist.shift();fut.length=0;lastSnap=x;syncHist()}
-function syncHist(){$('undo').disabled=!hist.length;$('redo').disabled=!fut.length}
+const hist=new History(()=>snapshot(st));let commitTimer=0;
+function commit(){if(hist.commit())syncHist()}
+function syncHist(){$('undo').disabled=!hist.past.length;$('redo').disabled=!hist.future.length}
 function syncAll(){setVal('zoom',Math.round(st.zoom*100));setVal('size',st.size);setVal('alpha',st.alpha);$('txt').value=st.text;$('useText').checked=st.useText;$('txt').disabled=!st.useText;$('enh').checked=st.enhance;syncChips();setStyle(st.style);setAnim(st.anim);syncReset();drawThumbs()}
-function undo(){if(!hist.length)return;fut.push(lastSnap);Object.assign(st,JSON.parse(hist.pop()));lastSnap=snap();syncAll();syncHist();toast(t('undone'));buzz()}
-function redo(){if(!fut.length)return;hist.push(lastSnap);Object.assign(st,JSON.parse(fut.pop()));lastSnap=snap();syncAll();syncHist();toast(t('redone'));buzz()}
+function undo(){if(!hist.undo(v=>Object.assign(st,v)))return;syncAll();syncHist();toast(t('undone'));buzz()}
+function redo(){if(!hist.redo(v=>Object.assign(st,v)))return;syncAll();syncHist();toast(t('redone'));buzz()}
 $('undo').addEventListener('click',undo);$('redo').addEventListener('click',redo);
 /* Ctrl/Cmd+Z undoes; Ctrl/Cmd+Shift+Z and Ctrl+Y redo. Not while typing in the text box, which has its own undo. */
 addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey)||document.activeElement===$('txt'))return;const k=e.key.toLowerCase();
  if(k==='z'&&!e.shiftKey){e.preventDefault();undo()}else if((k==='z'&&e.shiftKey)||(k==='y'&&!e.metaKey)){e.preventDefault();redo()}});
 function buzz(){try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}}
 
-/* story */
-function wrap(c,text,maxW){const words=text.split(' '),lines=[];let cur='';for(const w of words){const n=cur?cur+' '+w:w;if(c.measureText(n).width>maxW&&cur){lines.push(cur);cur=w}else cur=n}if(cur)lines.push(cur);return lines}
-function renderStory(){
- const W=1080,H=1920,o=document.createElement('canvas');o.width=W;o.height=H;const c=o.getContext('2d');
- stripes(c,0,0,W,H);
- const cy=H/2,r=450;
- c.fillStyle=C.gold;for(let i=0;i<21;i++){const a=i*TAU/21-Math.PI/2,hw=Math.PI/21*.5;c.beginPath();c.moveTo(W/2+(r+10)*Math.cos(a-hw),cy+(r+10)*Math.sin(a-hw));c.lineTo(W/2+(r+170)*Math.cos(a),cy+(r+170)*Math.sin(a));c.lineTo(W/2+(r+10)*Math.cos(a+hw),cy+(r+10)*Math.sin(a+hw));c.fill()}
- const p=document.createElement('canvas');p.width=p.height=900;render(p.getContext('2d'),900,st.style,st.t,st.useText);
- c.save();c.shadowColor='rgba(0,0,0,.35)';c.shadowBlur=40;c.shadowOffsetY=12;c.beginPath();c.arc(W/2,cy,r+14,0,TAU);c.fillStyle='#fff';c.fill();c.restore();
- c.save();c.beginPath();c.arc(W/2,cy,r,0,TAU);c.clip();c.drawImage(p,W/2-r,cy-r,2*r,2*r);c.restore();
- const rtl=isRtl();c.direction=rtl?'rtl':'ltr';c.textAlign='center';c.textBaseline='middle';
- c.font=font(78);let lines=wrap(c,t('storyTitle'),920);if(lines.length>1)lines=wrap(c,t('storyTitle'),Math.min(920,c.measureText(t('storyTitle')).width/lines.length*1.12));lines=lines.slice(0,3);c.fillStyle='#fff';c.shadowColor='rgba(0,0,0,.25)';c.shadowBlur=12;
- lines.forEach((ln,i)=>c.fillText(ln,W/2,250-(lines.length-1)*48+i*96));c.shadowBlur=0;
- c.font=font(56);c.fillText(t('storyCta'),W/2,1560);
- const url=SITE.replace('https://','').replace(/\/$/,'');c.font=font(44);const uw=c.measureText(url).width+70;
- c.fillStyle=C.gold;c.beginPath();c.roundRect?c.roundRect(W/2-uw/2,1625,uw,96,48):c.rect(W/2-uw/2,1625,uw,96);c.fill();
- c.direction='ltr';c.fillStyle='#111412';c.fillText(url,W/2,1675);
- c.fillStyle='#fff';c.font=font(40,500);c.fillText('#KurdistanFlag',W/2,1790);
- return o;
-}
-$('storyBtn').addEventListener('click',()=>{openSheet(t('story'));const o=renderStory();o.toBlob(b=>{ready(b,'kurdistan-story.png','story')},'image/png')});
+/* story: drawn by src/story.js */
+$('storyBtn').addEventListener('click',()=>{openSheet(t('story'));const o=renderStory((c,s)=>render(c,s,st.style,st.t,st.useText));o.toBlob(b=>{ready(b,'kurdistan-story.png','story')},'image/png')});
 
 /* GIF: frames are rendered here one at a time and encoded by gifEncoder() (src/export.js) */
 $('gifBtn').addEventListener('click',async()=>{
@@ -363,7 +344,7 @@ if(hosted)Promise.all(['save-png','save-gif','save-mp4','save-webm'].map(p=>fetc
 $('useText').checked=st.useText;$('txt').disabled=!st.useText;
 setVal('size',st.size);setVal('alpha',st.alpha);setVal('speed',st.speed);
 $('enh').checked=st.enhance;$('enhRow').hidden=!CAN_FILTER;syncMute();setStyle(st.style);setAnim(!!st.anim);syncReset();
-applyLang(detectLang());lastSnap=snap();
+applyLang(detectLang(saved));hist.reset();
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{clearTextCaches();draw();drawThumbs()});
 /* A font that loads later (Vazirmatn on a language switch) replaces text drawn with a fallback font. */
 if(document.fonts&&document.fonts.addEventListener)document.fonts.addEventListener('loadingdone',()=>{clearTextCaches();draw();drawThumbs()});
