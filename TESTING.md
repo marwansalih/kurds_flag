@@ -12,6 +12,8 @@ npm test
 
 `npm test` starts a small local server (`tests/serve.mjs`, port 4173) that serves the repository root as GitHub Pages does. To look at the app in a browser yourself, run `npm run serve`.
 
+`npm run test:dist` builds the site with Vite and runs the same tests against `dist/`. `npm run check` runs the type check, lint and format check. CI runs all three.
+
 | Test | What it checks |
 |---|---|
 | loads | Page loads with all 10 frames and the main controls, with no page or console errors |
@@ -32,6 +34,7 @@ npm test
 | service worker (`tests/pwa.spec.js`) | Offline relaunch, upload and PNG export; offline missing file is a network error, not HTML; 404s and other sites are not cached; face files cached on first use; a new deploy shows the Reload prompt and Reload activates it; no prompt on the first visit. Installed app (simulated) fetches face files in the background and centres offline; an offline browser tab shows the face message. Uses the server's hosted mode `/h/<name>/` and `/__bump/<name>` |
 | install (`tests/install.spec.js`) | iPhone user agent: Install opens the guide, Got it and Escape close it, dismissal is remembered, hidden when installed; Instagram in-app browser adds the Open in Safari step; Chrome's own prompt is used; manifest fields and screenshot sizes |
 | accessibility (`tests/a11y.spec.js`) | Result dialog: focus moves in, Tab and Shift+Tab stay inside, Escape and Close return focus; GIF progress is a progressbar that reaches 100 and the result is in a status region; axe with the dialog open; phone tabs pattern in English and Arabic (arrow keys mirrored); keyboard only: choose a photo, pick a frame, save a PNG; arrow keys, + and − and 0 move, zoom and fit the photo; Fit keeps the frame size; undo and redo with buttons and keys, and a new change clears redo |
+| deploy consistency (`tests/pwa.spec.js`) | A new deploy of the page and `app.js` is used together while the old service worker is still running (`/__app/<name>` in the test server) |
 | performance (`tests/perf.spec.js`) | Prints redraw and slider timings for every frame (loose limits, so slower CI machines pass); thumbnails follow a slider when it is released and the preview follows it while dragging |
 | privacy (`tests/privacy.spec.js`) | Hosted: only GoatCounter hosts besides this site; fonts load from this site; every Arabic-script character in `index.html` is drawn by Vazirmatn; no Claude code; only `save-*` events; privacy note in all four languages |
 | accessibility | axe-core finds no serious or critical problems in all four languages, light and dark mode, desktop layout and each tab of the phone layout (blocking) |

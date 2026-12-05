@@ -39,16 +39,22 @@ test('export progress is exposed and the result is announced', async ({ page }) 
   await page.setInputFiles('#file', path.join(FIX, 'photo.jpg'));
   await expect(page.locator('#media')).toContainText('photo.jpg');
   await setAnimate(page, true);
-  const values = page.evaluate(() => new Promise((resolve) => {
-    const seen = [];
-    let opened = false;
-    const bar = /** @type {HTMLElement} */ (document.getElementById('bar'));
-    new MutationObserver(() => seen.push(Number(bar.getAttribute('aria-valuenow')))).observe(bar, { attributeFilter: ['aria-valuenow'] });
-    const t = setInterval(() => {
-      opened ||= !!document.getElementById('ov')?.classList.contains('on');
-      if (opened && !(/** @type {HTMLButtonElement} */ (document.getElementById('ovSave'))).disabled) { clearInterval(t); resolve(seen); }
-    }, 20);
-  }));
+  const values = page.evaluate(
+    () =>
+      new Promise((resolve) => {
+        const seen = [];
+        let opened = false;
+        const bar = /** @type {HTMLElement} */ (document.getElementById('bar'));
+        new MutationObserver(() => seen.push(Number(bar.getAttribute('aria-valuenow')))).observe(bar, { attributeFilter: ['aria-valuenow'] });
+        const t = setInterval(() => {
+          opened ||= !!document.getElementById('ov')?.classList.contains('on');
+          if (opened && !(/** @type {HTMLButtonElement} */ (document.getElementById('ovSave')).disabled)) {
+            clearInterval(t);
+            resolve(seen);
+          }
+        }, 20);
+      }),
+  );
   await page.click('#gifBtn');
   await expect(page.locator('#ov')).toHaveAttribute('aria-busy', 'true');
   await expect(page.locator('#bar')).toHaveAttribute('role', 'progressbar');
@@ -67,12 +73,17 @@ test('no serious accessibility problems with the result dialog open', async ({ p
   const v = await page.evaluate(async () => {
     // @ts-ignore
     const r = await window.axe.run(document, { resultTypes: ['violations'] });
-    return r.violations.filter((x) => x.impact === 'serious' || x.impact === 'critical').map((x) => x.id + ': ' + x.nodes.map((n) => n.target.join(' ') + ' ' + (n.any[0]?.message || '').slice(0, 120)).join(' | '));
+    return r.violations
+      .filter((x) => x.impact === 'serious' || x.impact === 'critical')
+      .map((x) => x.id + ': ' + x.nodes.map((n) => n.target.join(' ') + ' ' + (n.any[0]?.message || '').slice(0, 120)).join(' | '));
   });
   expect(v).toEqual([]);
 });
 
-for (const [lang, next, prev] of [['en', 'ArrowRight', 'ArrowLeft'], ['ar', 'ArrowLeft', 'ArrowRight']]) {
+for (const [lang, next, prev] of [
+  ['en', 'ArrowRight', 'ArrowLeft'],
+  ['ar', 'ArrowLeft', 'ArrowRight'],
+]) {
   test(`phone tabs follow the tabs pattern (${lang})`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.selectOption('#lang', lang);
@@ -120,20 +131,26 @@ test('keyboard only: choose a photo, pick a frame and save the picture', async (
   await page.keyboard.press('Enter');
   await expect(page.locator('#ovSave')).toBeFocused();
   const [download] = await Promise.all([page.waitForEvent('download'), page.keyboard.press('Enter')]);
-  expect(fs.readFileSync(/** @type {string} */ (await download.path())).subarray(1, 4).toString()).toBe('PNG');
+  expect(
+    fs
+      .readFileSync(/** @type {string} */ (await download.path()))
+      .subarray(1, 4)
+      .toString(),
+  ).toBe('PNG');
   await page.keyboard.press('Escape');
   await expect(page.locator('#pngBtn')).toBeFocused();
 });
 
 // Issue #13: moving the photo with the keyboard, Fit, and redo.
-const pos = (page) => page.evaluate(async () => {
-  await new Promise((r) => requestAnimationFrame(() => r(null)));
-  const cv = /** @type {HTMLCanvasElement} */ (document.getElementById('cv'));
-  const d = /** @type {CanvasRenderingContext2D} */ (cv.getContext('2d')).getImageData(0, 0, cv.width, cv.height).data;
-  let h = 0;
-  for (let i = 0; i < d.length; i += 4) h = (h * 31 + d[i] + d[i + 1] * 7 + d[i + 2] * 13) >>> 0;
-  return h;
-});
+const pos = (page) =>
+  page.evaluate(async () => {
+    await new Promise((r) => requestAnimationFrame(() => r(null)));
+    const cv = /** @type {HTMLCanvasElement} */ (document.getElementById('cv'));
+    const d = /** @type {CanvasRenderingContext2D} */ (cv.getContext('2d')).getImageData(0, 0, cv.width, cv.height).data;
+    let h = 0;
+    for (let i = 0; i < d.length; i += 4) h = (h * 31 + d[i] + d[i + 1] * 7 + d[i + 2] * 13) >>> 0;
+    return h;
+  });
 
 /** A photo with detail, so moving it changes the picture (the fixture photo is one flat colour). */
 async function detailedPhoto(page) {

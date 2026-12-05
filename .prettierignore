@@ -1,0 +1,14 @@
+# Vendored code and generated output
+lib/
+gifenc.esm.js
+dist/
+test-results/
+playwright-report/
+package-lock.json
+# Docs keep their hand-made tables
+*.md
+# The app's dense source is formatted when it is split into modules (issue #15, later steps);
+# formatting it now would rewrite every line and hide the real changes.
+app.js
+app.css
+index.html

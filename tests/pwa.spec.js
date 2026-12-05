@@ -106,9 +106,19 @@ test('the first visit shows no update prompt', async ({ page }) => {
 const INSTALLED = () => {
   const mm = window.matchMedia.bind(window);
   // @ts-ignore
-  window.matchMedia = (q) => (q.includes('display-mode: standalone')
-    ? { matches: true, media: q, onchange: null, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, dispatchEvent: () => false }
-    : mm(q));
+  window.matchMedia = (q) =>
+    q.includes('display-mode: standalone')
+      ? {
+          matches: true,
+          media: q,
+          onchange: null,
+          addEventListener() {},
+          removeEventListener() {},
+          addListener() {},
+          removeListener() {},
+          dispatchEvent: () => false,
+        }
+      : mm(q);
 };
 const FACE_OFFLINE = 'Automatic face centring isn’t available offline.';
 
@@ -135,4 +145,18 @@ test('browser tab never used online: a clear message instead of silence', async 
   await expect(page.locator('#media')).toContainText('photo.jpg');
   await expect(page.locator('#toast')).toHaveText(FACE_OFFLINE, { timeout: 10_000 });
   await context.setOffline(false);
+});
+
+// Issue #15: the code lives in app.js. A deploy must never pair a new page with old cached code.
+test('a new deploy of the page and app.js is used together, while the old service worker still runs', async ({ page, request }) => {
+  const { ns } = await openHosted(page);
+  await request.get(`/__app/${ns}`);
+  await page.reload();
+  await expect(page.locator('.sty')).toHaveCount(STYLES.length);
+  const got = await page.evaluate(() => ({
+    html: document.documentElement.outerHTML.includes('app deploy 1'),
+    // @ts-ignore set by the test server's copy of app.js: the code that actually ran
+    js: window.__appDeploy === 1,
+  }));
+  expect(got).toEqual({ html: true, js: true });
 });

@@ -7,19 +7,26 @@ test.beforeEach(({ page }) => open(page));
 
 /** Decodes a PNG in the browser and returns its RGBA pixels as a hash plus a few samples. */
 const decode = (page, bytes, points = []) =>
-  page.evaluate(async ([b64, points]) => {
-    const bin = atob(b64), u = new Uint8Array(bin.length);
-    for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
-    const bmp = await createImageBitmap(new Blob([u], { type: 'image/png' }));
-    const c = new OffscreenCanvas(bmp.width, bmp.height);
-    const x = /** @type {OffscreenCanvasRenderingContext2D} */ (c.getContext('2d'));
-    x.drawImage(bmp, 0, 0);
-    const d = x.getImageData(0, 0, bmp.width, bmp.height).data;
-    let h = 0;
-    for (let i = 0; i < d.length; i++) h = (h * 31 + d[i]) >>> 0;
-    const at = ([px, py]) => { const i = (py * bmp.width + px) * 4; return [d[i], d[i + 1], d[i + 2]]; };
-    return { w: bmp.width, h: bmp.height, hash: h, samples: points.map(at) };
-  }, [bytes.toString('base64'), points]);
+  page.evaluate(
+    async ([b64, points]) => {
+      const bin = atob(b64),
+        u = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+      const bmp = await createImageBitmap(new Blob([u], { type: 'image/png' }));
+      const c = new OffscreenCanvas(bmp.width, bmp.height);
+      const x = /** @type {OffscreenCanvasRenderingContext2D} */ (c.getContext('2d'));
+      x.drawImage(bmp, 0, 0);
+      const d = x.getImageData(0, 0, bmp.width, bmp.height).data;
+      let h = 0;
+      for (let i = 0; i < d.length; i++) h = (h * 31 + d[i]) >>> 0;
+      const at = ([px, py]) => {
+        const i = (py * bmp.width + px) * 4;
+        return [d[i], d[i + 1], d[i + 2]];
+      };
+      return { w: bmp.width, h: bmp.height, hash: h, samples: points.map(at) };
+    },
+    [bytes.toString('base64'), points],
+  );
 
 const previewHash = (page) =>
   page.evaluate(() => {
@@ -58,7 +65,12 @@ for (const lang of Object.keys(LANGS)) {
     await page.selectOption('#lang', lang);
     // Points: top stripe (red), bottom stripe (green), circle centre (photo), white ring edge.
     const { bytes } = await exportFile(page, 'storyBtn');
-    const png = await decode(page, bytes, [[20, 20], [20, 1900], [540, 960], [540, 960 - 457]]);
+    const png = await decode(page, bytes, [
+      [20, 20],
+      [20, 1900],
+      [540, 960],
+      [540, 960 - 457],
+    ]);
     expect({ w: png.w, h: png.h }).toEqual({ w: 1080, h: 1920 });
     const [top, bottom, , ring] = png.samples;
     expect(top[0]).toBeGreaterThan(200); // red

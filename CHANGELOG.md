@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Changed (code structure)
+- The app's CSS and JavaScript moved from `index.html` into `app.css` and `app.js`, an ES module. Nothing changes for users. The service worker loads both fresh together with the page, so an update never mixes a new page with old code (#15).
+- Development tooling: Vite (dev server and static build), TypeScript type checking, ESLint and Prettier, all run in CI.
+
 ### Added (keyboard)
 - Redo: a button next to Undo, and Ctrl+Shift+Z or Ctrl+Y. A new change clears the redo history (#13).
 - The photo can be positioned with the keyboard: focus the preview, then arrow keys move it (Shift for larger steps), + and − zoom, 0 fits it.

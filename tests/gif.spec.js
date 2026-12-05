@@ -20,7 +20,10 @@ function parseGif(b) {
   const out = { w: b.readUInt16LE(6), h: b.readUInt16LE(8), frames: 0, delays: [], loops: null };
   let i = 13;
   if (b[10] & 0x80) i += 3 * (1 << ((b[10] & 7) + 1)); // global colour table
-  const skipSub = () => { while (b[i]) i += b[i] + 1; i++; };
+  const skipSub = () => {
+    while (b[i]) i += b[i] + 1;
+    i++;
+  };
   while (i < b.length) {
     const k = b[i++];
     if (k === 0x3b) break; // trailer
@@ -60,28 +63,34 @@ test.describe('with a photo and animation', () => {
   });
 
   test('the page stays responsive and memory stays flat while encoding', async ({ page }) => {
-    const r = await page.evaluate(() => new Promise((resolve) => {
-      // @ts-ignore
-      const heap = () => performance.memory.usedJSHeapSize;
-      const h0 = heap();
-      let peak = h0, gap = 0, last = performance.now(), go = true;
-      const tick = () => {
-        const n = performance.now();
-        gap = Math.max(gap, n - last);
-        last = n;
-        peak = Math.max(peak, heap());
-        if (go) requestAnimationFrame(tick);
-      };
-      requestAnimationFrame(tick);
-      document.getElementById('gifBtn')?.click();
-      const t = setInterval(() => {
-        if (!(/** @type {HTMLButtonElement} */ (document.getElementById('ovSave')).disabled)) {
-          clearInterval(t);
-          go = false;
-          resolve({ gap: Math.round(gap), heapMB: Math.round((peak - h0) / 1e5) / 10 });
-        }
-      }, 20);
-    }));
+    const r = await page.evaluate(
+      () =>
+        new Promise((resolve) => {
+          // @ts-ignore
+          const heap = () => performance.memory.usedJSHeapSize;
+          const h0 = heap();
+          let peak = h0,
+            gap = 0,
+            last = performance.now(),
+            go = true;
+          const tick = () => {
+            const n = performance.now();
+            gap = Math.max(gap, n - last);
+            last = n;
+            peak = Math.max(peak, heap());
+            if (go) requestAnimationFrame(tick);
+          };
+          requestAnimationFrame(tick);
+          document.getElementById('gifBtn')?.click();
+          const t = setInterval(() => {
+            if (!(/** @type {HTMLButtonElement} */ (document.getElementById('ovSave')).disabled)) {
+              clearInterval(t);
+              go = false;
+              resolve({ gap: Math.round(gap), heapMB: Math.round((peak - h0) / 1e5) / 10 });
+            }
+          }, 20);
+        }),
+    );
     console.log('GIF export: longest frame gap', r.gap, 'ms; heap growth', r.heapMB, 'MB');
     // The animated preview alone pauses up to ~40 ms in headless Chromium; the old export reached 310 ms.
     expect(r.gap).toBeLessThan(100);

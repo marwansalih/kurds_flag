@@ -15,7 +15,7 @@ concurrency:
 jobs:
   smoke:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -23,8 +23,13 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Type check, lint and format check
+        run: npm run check
       - run: npx playwright install --with-deps chromium
-      - run: npx playwright test
+      - name: Tests against the repository root (what GitHub Pages serves today)
+        run: npx playwright test
+      - name: Tests against the Vite build in dist/
+        run: npm run build && DIST=1 npx playwright test --output=test-results-dist
       - if: failure()
         uses: actions/upload-artifact@v4
         with:

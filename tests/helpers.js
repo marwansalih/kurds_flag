@@ -18,7 +18,9 @@ const test = base.extend({
     );
     const errors = [];
     page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
-    page.on('console', (m) => { if (m.type() === 'error') errors.push(`console: ${m.text()}`); });
+    page.on('console', (m) => {
+      if (m.type() === 'error') errors.push(`console: ${m.text()}`);
+    });
     await use(page);
     // @ts-ignore
     const allowed = info.allowedErrors || [];

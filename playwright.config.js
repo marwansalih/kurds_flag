@@ -15,9 +15,11 @@ module.exports = defineConfig({
     launchOptions: { args: ['--autoplay-policy=no-user-gesture-required', '--enable-precise-memory-info'] },
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  // DIST=1 runs the same tests against the Vite build in dist/ (run `npm run build` first).
   webServer: {
     command: 'node tests/serve.mjs',
+    env: process.env.DIST ? { ROOT: 'dist' } : {},
     url: 'http://localhost:4173/',
-    reuseExistingServer: !process.env.CI,
+    reuseExistingServer: !process.env.CI && !process.env.DIST,
   },
 });
