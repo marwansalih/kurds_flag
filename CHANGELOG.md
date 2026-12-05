@@ -3,6 +3,11 @@
 ## Unreleased
 
 ### Changed (accessibility)
+- The Upload buttons can now be reached and used with the keyboard (Enter or Space). Before, keyboard users couldn't add a photo (#13).
+- The result dialog moves focus to itself when it opens, keeps Tab inside, and returns focus to the button that opened it when closed.
+- Export progress is a real progress bar for screen readers, and the result message is announced.
+- On phones the Frame, Adjust and Text tabs follow the standard tabs pattern: arrow keys (mirrored in Kurdish and Arabic), Home and End.
+- The Facebook button uses Facebook's current blue (#0866FF) and the Instagram gradient is slightly darker, so their white text meets WCAG AA.
 - The green behind white text on the main buttons and the selected text chip is slightly darker (#25863F, 4.6:1 contrast; was 4.2:1), so the text meets WCAG AA. The flag green in frames is unchanged (#13).
 
 ### Changed (Kurdish font)

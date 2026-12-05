@@ -133,8 +133,8 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:8px 16px 28px}
 .next[hidden]{display:none}
 .next strong{font-size:14px}
 .next .acts .btn{font-size:14px;padding:0 10px}
-.btn.ig{background:linear-gradient(45deg,#f58529,#dd2a7b 55%,#8134af);border:0;color:#fff}
-.btn.fb{background:#1877f2;border-color:#1877f2;color:#fff}
+.btn.ig{background:linear-gradient(45deg,#c26920,#c92670 55%,#8134af);border:0;color:#fff}
+.btn.fb{background:#0866FF;border-color:#0866FF;color:#fff}
 .btn.ch{background:var(--gold);border-color:var(--gold);color:#111412;font-weight:700}
 .bar{height:6px;width:100%;border-radius:3px;background:var(--edge);overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:var(--green);transition:width .1s}
@@ -170,7 +170,7 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:8px 16px 28px}
   <div class="stage" id="stage">
    <canvas id="cv" width="1080" height="1080" aria-label="Preview"></canvas>
    <div class="mask"></div>
-   <label class="add" for="file" id="addPill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg><span data-i="add">Add your photo or video</span></label>
+   <label class="add" for="file" id="addPill" tabindex="0" role="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg><span data-i="add">Add your photo or video</span></label>
    <span class="busy" id="busyTag" hidden></span>
    <video id="vid" playsinline muted preload="auto"></video>
   </div>
@@ -185,21 +185,21 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:8px 16px 28px}
  <section class="panel">
   <div class="sec">
    <div class="photo">
-    <label class="btn pri" for="file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 16l4-4 4 4 3-3 5 5M4 4h16v16H4z"/><circle cx="15" cy="8" r="1.5"/></svg><span id="fileLbl" data-i="upload">Upload photo or video</span></label>
+    <label class="btn pri" for="file" tabindex="0" role="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 16l4-4 4 4 3-3 5 5M4 4h16v16H4z"/><circle cx="15" cy="8" r="1.5"/></svg><span id="fileLbl" data-i="upload">Upload photo or video</span></label>
     <input id="file" type="file" accept="image/*,video/*" hidden>
    </div>
    <p class="media" id="media" dir="auto"></p>
   </div>
   <div class="tabs" role="tablist">
-   <button class="tab" role="tab" data-t="frame" aria-selected="true" data-i="frame">Frame</button>
-   <button class="tab" role="tab" data-t="adjust" aria-selected="false" data-i="adjust">Adjust</button>
-   <button class="tab" role="tab" data-t="text" aria-selected="false" data-i="text">Text</button>
+   <button class="tab" role="tab" id="tab-frame" aria-controls="sec-frame" tabindex="0" data-t="frame" aria-selected="true" data-i="frame">Frame</button>
+   <button class="tab" role="tab" id="tab-adjust" aria-controls="sec-adjust" tabindex="-1" data-t="adjust" aria-selected="false" data-i="adjust">Adjust</button>
+   <button class="tab" role="tab" id="tab-text" aria-controls="sec-text" tabindex="-1" data-t="text" aria-selected="false" data-i="text">Text</button>
   </div>
-  <div class="sec on" data-tab="frame">
+  <div class="sec on" data-tab="frame" id="sec-frame" role="tabpanel" aria-labelledby="tab-frame">
    <div class="sh"><h2 data-i="frame">Frame</h2><label class="sw"><input id="anim" type="checkbox"> <span data-i="animate">Animate</span></label></div>
    <div class="styles" id="styles"></div>
   </div>
-  <div class="sec" data-tab="adjust">
+  <div class="sec" data-tab="adjust" id="sec-adjust" role="tabpanel" aria-labelledby="tab-adjust">
    <div class="sh solo"><h2 data-i="adjust">Adjust</h2></div>
    <div class="sh enh" id="enhRow"><label class="sw"><input id="enh" type="checkbox"> <span data-i="enhance">Enhance photo</span></label></div>
    <div class="row"><label for="alpha" data-i="alpha">Flag strength</label><input id="alpha" type="range" min="15" max="100" value="100"><output id="alphaV">100%</output></div>
@@ -212,7 +212,7 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:8px 16px 28px}
    </div>
    <div class="reset"><button class="link" id="reset" type="button" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4"/></svg><span data-i="reset">Reset adjustments</span></button></div>
   </div>
-  <div class="sec" data-tab="text">
+  <div class="sec" data-tab="text" id="sec-text" role="tabpanel" aria-labelledby="tab-text">
    <div class="sh"><h2 data-i="text">Text</h2><label class="sw"><input id="useText" type="checkbox" checked> <span data-i="showText">Show text</span></label></div>
    <div class="chips" id="chips"></div>
    <input id="txt" type="text" maxlength="36" aria-label="Text" dir="auto">
@@ -250,8 +250,8 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:8px 16px 28px}
   <strong id="ovT"></strong>
   <img id="ovImg" alt="">
   <video id="ovVid" muted loop autoplay playsinline hidden></video>
-  <div class="bar" id="bar" hidden><i id="barI"></i></div>
-  <p id="ovMsg"></p>
+  <div class="bar" id="bar" role="progressbar" aria-labelledby="ovT" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden><i id="barI"></i></div>
+  <p id="ovMsg" role="status"></p>
   <div class="acts"><button class="btn" id="ovClose" type="button"></button><button class="btn pri" id="ovSave" type="button" data-i="save">Save</button></div>
   <div class="next" id="next" hidden>
    <strong data-i="nextT">Now set it as your profile picture</strong>
@@ -509,7 +509,13 @@ $('crop').addEventListener('click',()=>$('stage').classList.toggle('sq'));
 const cmpOn=e=>{e.preventDefault();st.compare=true;draw()},cmpOff=()=>{if(st.compare){st.compare=false;draw()}};
 $('cmp').addEventListener('pointerdown',cmpOn);['pointerup','pointerleave','pointercancel'].forEach(ev=>$('cmp').addEventListener(ev,cmpOff));
 $('cmp').addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter')cmpOn(e)});$('cmp').addEventListener('keyup',cmpOff);
-document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x===b));document.querySelectorAll('.sec[data-tab]').forEach(x=>x.classList.toggle('on',x.dataset.tab===b.dataset.t))});
+/* Tabs (WAI-ARIA tabs pattern): one tab in the Tab order, arrow keys move between tabs (mirrored right to left), Home and End. */
+function selectTab(b,focus){document.querySelectorAll('.tab').forEach(x=>{x.setAttribute('aria-selected',x===b);x.tabIndex=x===b?0:-1});document.querySelectorAll('.sec[data-tab]').forEach(x=>x.classList.toggle('on',x.dataset.tab===b.dataset.t));if(focus)b.focus()}
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(b)selectTab(b)});
+document.querySelector('.tabs').addEventListener('keydown',e=>{const tabs=[...document.querySelectorAll('.tab')],i=tabs.indexOf(document.activeElement);if(i<0)return;
+ const rtl=document.dir==='rtl',k=e.key,n=tabs.length;let j=-1;
+ if(k==='ArrowRight')j=rtl?i-1:i+1;else if(k==='ArrowLeft')j=rtl?i+1:i-1;else if(k==='Home')j=0;else if(k==='End')j=n-1;else return;
+ e.preventDefault();selectTab(tabs[(j+n)%n],true)});
 
 /* media */
 let faceMod=null,faceReady=null;
@@ -603,6 +609,8 @@ async function loadFile(f){
  im.onerror=()=>{dropUrl(u);toast(t(heic?'eHeic':'ePhoto'))};
  im.src=u;
 }
+/* The upload labels act as buttons, so the keyboard can reach them (the file input itself is hidden). */
+document.querySelectorAll('label[for=file]').forEach(l=>l.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('file').click()}}));
 $('file').addEventListener('change',e=>{loadFile(e.target.files[0]);e.target.value=''});
 document.addEventListener('dragover',e=>e.preventDefault());
 document.addEventListener('drop',e=>{e.preventDefault();loadFile(e.dataTransfer.files[0])});
@@ -631,14 +639,22 @@ stage.addEventListener('wheel',e=>{e.preventDefault();st.moved=true;st.zoom=Math
 
 /* export */
 let result=null,busy=false,cancelRec=null;
-function openSheet(title){$('ovT').textContent=title;$('ov').classList.add('on');$('ovSave').disabled=true;$('ovMsg').textContent='';$('bar').hidden=false;$('barI').style.width='0';$('ovImg').hidden=false;$('ovImg').removeAttribute('src');$('ovVid').hidden=true;$('next').hidden=true;$('ovClose').textContent=busy?t('cancel'):t('close')}
+/* Result sheet: focus moves in on open, Tab stays inside, focus returns to the button that opened it. */
+let opener=null;
+function focusables(){return [...$('ov').querySelectorAll('button,a[href],video[controls]')].filter(e=>!e.disabled&&e.offsetParent!==null)}
+function hideSheet(){$('ov').classList.remove('on');$('ov').removeAttribute('aria-busy');const o=opener;opener=null;if(o&&o.isConnected)o.focus()}
+function barDone(){$('bar').hidden=true;$('ov').removeAttribute('aria-busy')}
+function prog(f){const v=Math.round(Math.min(1,Math.max(0,f))*100);$('barI').style.width=v+'%';$('bar').setAttribute('aria-valuenow',v)}
+$('ov').addEventListener('keydown',e=>{if(e.key!=='Tab')return;const f=focusables();if(!f.length)return;const a=f[0],z=f[f.length-1];
+ if(e.shiftKey&&(document.activeElement===a||!$('ov').contains(document.activeElement))){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}});
+function openSheet(title){if(!$('ov').classList.contains('on'))opener=document.activeElement;$('ovT').textContent=title;$('ov').classList.add('on');$('ov').setAttribute('aria-busy','true');$('ovSave').disabled=true;$('ovMsg').textContent='';$('bar').hidden=false;$('ovImg').hidden=false;$('ovImg').removeAttribute('src');$('ovVid').hidden=true;$('next').hidden=true;$('ovClose').textContent=busy?t('cancel'):t('close');prog(0);$('ovClose').focus()}
 function ready(blob,name,kind){
- result={blob,name,kind};const u=setUrl('result',blob);$('bar').hidden=true;$('ovSave').disabled=false;$('ovClose').textContent=t('close');
+ result={blob,name,kind};const u=setUrl('result',blob);barDone();$('ovSave').disabled=false;$('ovClose').textContent=t('close');
  if(kind==='video'){$('ovVid').src=u;$('ovVid').hidden=false;$('ovImg').hidden=true}else $('ovImg').src=u;
  $('ovMsg').textContent=kind==='gif'?t('rGif'):kind==='video'?t('rVid'):kind==='story'?t('rStory'):t('rPic');$('ovImg').classList.toggle('tall',kind==='story');
- $('next').hidden=false;$('next').querySelector('strong').hidden=kind!=='png';
+ $('next').hidden=false;$('next').querySelector('strong').hidden=kind!=='png';$('ovSave').focus();
 }
-function closeSheet(){if(cancelRec){cancelRec();return}$('ov').classList.remove('on');const v=$('ovVid');v.pause();v.removeAttribute('src');v.load();$('ovImg').removeAttribute('src');result=null;setUrl('result',null)}
+function closeSheet(){if(cancelRec){cancelRec();return}if(!$('ov').classList.contains('on'))return;hideSheet();const v=$('ovVid');v.pause();v.removeAttribute('src');v.load();$('ovImg').removeAttribute('src');result=null;setUrl('result',null)}
 $('ovClose').addEventListener('click',closeSheet);
 $('ov').addEventListener('click',e=>{if(e.target===$('ov')&&!busy)closeSheet()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!busy)closeSheet()});
@@ -714,7 +730,7 @@ $('gifBtn').addEventListener('click',async()=>{
  if(busy)return;busy=true;openSheet('GIF');
  let cancelled=false,enc=null;
  const end=()=>{busy=false;cancelRec=null;if(enc)enc.stop()};
- cancelRec=()=>{cancelled=true;end();$('ov').classList.remove('on')};
+ cancelRec=()=>{cancelled=true;end();hideSheet()};
  try{
   const N=30,s=480,o=document.createElement('canvas');o.width=o.height=s;const oc=o.getContext('2d',{willReadFrequently:true});
   const grab=i=>{render(oc,s,st.style,i/N,st.useText);return oc.getImageData(0,0,s,s).data};
@@ -722,10 +738,10 @@ $('gifBtn').addEventListener('click',async()=>{
   const tick=()=>new Promise(r=>setTimeout(r)),f=[];for(const i of [0,10,20]){f.push(new Uint32Array(grab(i).buffer));await tick()}
   const mix=new Uint8ClampedArray(s*s*4),m32=new Uint32Array(mix.buffer);for(let j=0;j<s*s;j++)m32[j]=f[j%3][j];
   enc=await gifEncoder(mix,Math.round(PERIOD*1000/N/(st.speed/100)));
-  for(let i=0;i<N;i++){if(cancelled)return;await enc.add(grab(i),s,s);$('barI').style.width=((i+1)/N*100)+'%'}
+  for(let i=0;i<N;i++){if(cancelled)return;await enc.add(grab(i),s,s);prog((i+1)/N)}
   if(cancelled)return;const bytes=await enc.finish();if(cancelled)return;
   end();ready(new Blob([bytes],{type:'image/gif'}),'kurdistan-profile.gif','gif');
- }catch(e){if(cancelled)return;end();$('bar').hidden=true;$('ovMsg').textContent=t('eGif');$('ovClose').textContent=t('close')}
+ }catch(e){if(cancelled)return;end();barDone();$('ovMsg').textContent=t('eGif');$('ovClose').textContent=t('close')}
 });
 function recType(){if(!window.MediaRecorder)return '';for(const x of ['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4;codecs=avc1,mp4a.40.2','video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9,opus','video/webm'])if(MediaRecorder.isTypeSupported(x))return x;return ''}
 /* what was actually recorded: the container from the file's first bytes, and whether it is H.264 in MP4,
@@ -742,23 +758,23 @@ $('vidBtn').addEventListener('click',async()=>{
  const stream=cv.captureStream(30);
  if(isVid&&ensureAudio()){await actx.resume().catch(()=>{});mdest.stream.getAudioTracks().forEach(x=>stream.addTrack(x))}
  const endStream=()=>stream.getTracks().forEach(x=>{stream.removeTrack(x);if(x.kind==='video')x.stop()});
- let rec;try{rec=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:8e6})}catch(e){endStream();openSheet(t('video'));$('bar').hidden=true;$('ovMsg').textContent=t('eRec');return}
+ let rec;try{rec=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:8e6})}catch(e){endStream();openSheet(t('video'));barDone();$('ovMsg').textContent=t('eRec');return}
  busy=true;openSheet(t('video'));$('ovMsg').textContent=(isVid?t('recClip'):t('recording'))+(/mp4/.test(type)?'':' '+t('wCompat'));
  const parts=[];let stopped=false,cancelled=false,failed=false;rec.ondataavailable=e=>{if(e.data.size)parts.push(e.data)};
  const dur=isVid?st.vLen:Math.min(8,2*PERIOD/(st.speed/100)),end=st.vStart+dur;
  const stop=()=>{if(stopped)return;stopped=true;rec.stop();if(isVid){vid.play().catch(()=>{});syncPlay()}};
  cancelRec=()=>{cancelled=true;stop()};
  rec.onerror=()=>{failed=true;stop()};
- const begin=()=>{try{rec.start(250);return true}catch(e){stopped=true;endStream();busy=false;cancelRec=null;$('bar').hidden=true;$('ovMsg').textContent=t('eRecFail');$('ovClose').textContent=t('close');return false}};
- rec.onstop=async()=>{endStream();busy=false;cancelRec=null;if(cancelled){$('ov').classList.remove('on');return}
+ const begin=()=>{try{rec.start(250);return true}catch(e){stopped=true;endStream();busy=false;cancelRec=null;barDone();$('ovMsg').textContent=t('eRecFail');$('ovClose').textContent=t('close');return false}};
+ rec.onstop=async()=>{endStream();busy=false;cancelRec=null;if(cancelled){hideSheet();return}
   const blob=new Blob(parts,{type:type.split(';')[0]});
-  if(failed||!blob.size){$('bar').hidden=true;$('ovMsg').textContent=t('eRecFail');$('ovClose').textContent=t('close');return}
+  if(failed||!blob.size){barDone();$('ovMsg').textContent=t('eRecFail');$('ovClose').textContent=t('close');return}
   const v=await inspectVideo(blob);ready(new Blob(parts,{type:v.mime}),'kurdistan-'+(isVid?'video':'profile')+'.'+v.ext,'video');
   if(!v.compat)$('ovMsg').textContent=t('rVid')+' '+t('wCompat')};
  if(isVid){vid.pause();vid.currentTime=st.vStart;await new Promise(r=>{vid.onseeked=()=>{vid.onseeked=null;r()};setTimeout(r,800)});vid.onended=stop;if(!begin())return;await vid.play().catch(()=>{});syncPlay()}
  else{st.t=0;if(!begin())return}
  const t0=performance.now();
- const tick=()=>{if(stopped)return;const p=isVid?(vid.currentTime-st.vStart)/dur:(performance.now()-t0)/1000/dur;$('barI').style.width=Math.min(100,Math.max(0,p*100))+'%';if(p>=1||(isVid&&vid.currentTime>=end-.03))stop();else requestAnimationFrame(tick)};requestAnimationFrame(tick);
+ const tick=()=>{if(stopped)return;const p=isVid?(vid.currentTime-st.vStart)/dur:(performance.now()-t0)/1000/dur;prog(p);if(p>=1||(isVid&&vid.currentTime>=end-.03))stop();else requestAnimationFrame(tick)};requestAnimationFrame(tick);
 });
 
 let last=performance.now();
