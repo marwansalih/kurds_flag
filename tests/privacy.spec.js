@@ -1,6 +1,7 @@
 // @ts-check
 // Issue #11: only the third-party requests listed in PRIVACY.md; self-hosted fonts; no Claude hook;
 // analytics limited to page views and saves; the in-app privacy note.
+const fs = require('node:fs');
 const path = require('node:path');
 const { test, expect, open, FIX, LANGS, exportFile } = require('./helpers');
 
@@ -23,9 +24,25 @@ test('fonts come from this site and cover Kurdish and Arabic', async ({ page }) 
   page.on('request', (r) => { if (r.resourceType() === 'font') fontHosts.add(new URL(r.url()).host); });
   await open(page);
   await page.evaluate(() => document.fonts.ready);
-  expect(await page.evaluate(() => [document.fonts.check('700 20px Rubik', 'Kurdistan'), document.fonts.check('700 20px Rubik', 'بژی کوردستان ڕێ ڵ ۆ ڤ')]))
+  expect(await page.evaluate(() => [document.fonts.check('700 20px Rubik', 'Kurdistan'), document.fonts.check('700 20px Vazirmatn', 'بژی کوردستان ڕێ ڵ ۆ ڤ')]))
     .toEqual([true, true]);
   expect([...fontHosts]).toEqual(['localhost:4173']);
+});
+
+test('every Kurdish and Arabic character the app uses is in the self-hosted font (#35)', async ({ page }) => {
+  // All Arabic-script characters in the app's source: interface strings and frame texts in every language.
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  const chars = [...new Set(html.match(/[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFC]/g))].join('');
+  expect(chars.length).toBeGreaterThan(40);
+  await open(page);
+  await page.evaluate(() => document.fonts.load('400 40px Vazirmatn', 'ب'));
+  // A character missing from Vazirmatn falls back to different fonts in these two stacks, so its widths differ.
+  const missing = await page.evaluate((chars) => {
+    const x = /** @type {CanvasRenderingContext2D} */ (document.createElement('canvas').getContext('2d'));
+    const w = (f, c) => { x.font = `40px ${f}`; return x.measureText(c).width; };
+    return [...chars].filter((c) => w('Vazirmatn, serif', c) !== w('Vazirmatn, monospace', c));
+  }, chars);
+  expect(missing).toEqual([]);
 });
 
 test('the public page has no Claude-specific code', async ({ request }) => {

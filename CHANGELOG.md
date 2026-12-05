@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Changed (Kurdish font)
+- Kurdish and Arabic text now uses Vazirmatn (SIL OFL, self-hosted), which has every Kurdish letter. Before, the letters ڕ ۆ ڵ ێ ە came from each device's own font, so Kurdish words mixed two fonts. Rubik stays for Latin text (#35).
+
 ### Changed
 - Privacy (#11):
   - The Rubik font is now served from this site instead of Google Fonts.
