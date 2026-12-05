@@ -1,8 +1,73 @@
-const CACHE='flag-frame-v6';
-const FILES=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','gifenc.esm.js','gif-worker.js'];
-self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)));self.skipWaiting()});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))));self.clients.claim()});
-self.addEventListener('fetch',e=>{
-  if(e.request.method!=='GET')return;
-  e.respondWith(fetch(e.request).then(r=>{const copy=r.clone();caches.open(CACHE).then(c=>c.put(e.request,copy)).catch(()=>{});return r}).catch(()=>caches.match(e.request).then(m=>m||caches.match('index.html'))));
+// Service worker (issue #8).
+// - Pages: network first (3 s timeout), then the cached index.html.
+// - The app's own static files: from the cache, refreshed in the background.
+// - Face library and model (lib/): cached on first use, then from the cache.
+// - Anything else from this site: network, then the cache. Never index.html in place of a missing file.
+// - Other sites (fonts, analytics) are not intercepted. Error responses are never cached.
+// - A new version waits until the page asks it to take over (the "Reload" prompt).
+const VERSION = 'v7';
+const STATIC = 'flag-static-' + VERSION;
+const FACE = 'flag-face-v1';
+const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'gifenc.esm.js', 'gif-worker.js'];
+
+self.addEventListener('install', (e) => {
+  e.waitUntil(caches.open(STATIC).then((c) => c.addAll(FILES)));
+});
+
+self.addEventListener('activate', (e) => {
+  e.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== STATIC && k !== FACE).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim()),
+  );
+});
+
+self.addEventListener('message', (e) => {
+  if (e.data === 'SKIP_WAITING') self.skipWaiting();
+});
+
+const put = (name, req, res) => {
+  if (res && res.ok && res.type === 'basic') {
+    const copy = res.clone();
+    caches.open(name).then((c) => c.put(req, copy)).catch(() => {});
+  }
+  return res;
+};
+
+function page(req) {
+  const network = fetch(req).then((r) => (r.ok ? put(STATIC, 'index.html', r) : r));
+  const timeout = new Promise((resolve) => setTimeout(resolve, 3000));
+  const cached = () => caches.match('index.html', { cacheName: STATIC });
+  return Promise.race([network, timeout.then(cached)])
+    .then((r) => r || network)
+    .catch(() => cached().then((r) => r || Response.error()));
+}
+
+function staleWhileRevalidate(req) {
+  return caches.match(req, { cacheName: STATIC }).then((hit) => {
+    const fresh = fetch(req).then((r) => put(STATIC, req, r));
+    if (hit) { fresh.catch(() => {}); return hit; }
+    return fresh;
+  });
+}
+
+function cacheFirst(req, name) {
+  return caches.match(req, { cacheName: name }).then((hit) => hit || fetch(req).then((r) => put(name, req, r)));
+}
+
+function networkFirst(req) {
+  return fetch(req).catch(() => caches.match(req).then((hit) => hit || Response.error()));
+}
+
+self.addEventListener('fetch', (e) => {
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return; // other sites: not intercepted, not cached
+  const scope = new URL(self.registration.scope);
+  const rel = url.pathname.startsWith(scope.pathname) ? url.pathname.slice(scope.pathname.length) : null;
+  if (req.mode === 'navigate') e.respondWith(page(req));
+  else if (rel !== null && rel.startsWith('lib/')) e.respondWith(cacheFirst(req, FACE));
+  else if (rel !== null && FILES.includes(rel)) e.respondWith(staleWhileRevalidate(req));
+  else e.respondWith(networkFirst(req));
 });

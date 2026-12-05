@@ -3,6 +3,11 @@
 ## Unreleased
 
 ### Fixed
+- Service worker (#8):
+  - Offline, a missing file is now an error instead of the app page, which broke face detection offline.
+  - Error responses and other sites (fonts, analytics) are no longer cached.
+  - The face detection files are cached on first use.
+  - After a deploy, a "New version available — Reload" prompt appears instead of the update switching silently.
 - Video export (#6):
   - The file is named after the container actually recorded.
   - Browsers that can only save WebM, or MP4 without H.264, show a notice that iPhone and Instagram may not play it.
