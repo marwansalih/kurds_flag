@@ -3,6 +3,13 @@
 ## Unreleased
 
 ### Fixed
+- Upload limits and checks (#3):
+  - Photos over 40 MB or 50 megapixels and videos over 500 MB or 10 minutes are refused with a clear message, and the current photo or video is kept.
+  - Photos larger than 2160 px are downscaled on import, so editing stays fast.
+  - Files with no type (some Android pickers) are recognised from their contents.
+  - HEIC photos the browser can't open, and empty files, get their own messages.
+  - Videos over 60 s show that only 60 s is used.
+  - Long messages now wrap on narrow screens.
 - Uploaded photos and videos, export previews and downloads no longer leak memory: old object URLs are released, the canvas capture track is stopped after recording or cancelling, and a replaced video releases its decoder. A failed upload releases its URL (#2).
 
 ### Added

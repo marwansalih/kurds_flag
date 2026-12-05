@@ -131,7 +131,7 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:8px 16px 28px}
 .btn.ch{background:var(--gold);border-color:var(--gold);color:#111412;font-weight:700}
 .bar{height:6px;width:100%;border-radius:3px;background:var(--edge);overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:var(--green);transition:width .1s}
-.toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,20px);background:#111412;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:20;white-space:nowrap}
+.toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,20px);background:#111412;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:20;width:max-content;max-width:calc(100vw - 32px);text-align:center}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 #vid{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 @media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}.view{position:static}.ex{position:sticky;bottom:0;z-index:5;background:var(--card);box-shadow:0 -6px 20px rgba(0,0,0,.08);padding-bottom:max(16px,env(safe-area-inset-bottom))}.ex .note{display:none}}
@@ -240,7 +240,7 @@ const T={
   nPic:'Picture: 1080 × 1080 for any profile. Story: a 1080 × 1920 post that invites friends. Turn on Animate for GIF and video.',nAnim:'GIF and video loop the animation. Profile pictures must be still: use Picture.',nVid:'Video: your clip with the flag, up to 60 s, with sound.',
   rPic:'Ready for any profile picture.',rStory:'Post it to your Story to invite friends.',rGif:'Moving GIF for posts, Stories and chats. Profile pictures must be still: use Picture.',rVid:'For Stories, Reels, WhatsApp status and Facebook profile video.',
   recording:'Recording…',recClip:'Recording your clip in real time…',saved:'Saved',resetDone:'Adjustments reset',undone:'Undone',face:'Face centred',finding:'Finding face…',
-  eVideo:'This video format is not supported here.',ePhoto:'This photo format is not supported here. Try JPG or PNG.',eType:'Choose a photo or a video.',eGif:'GIF could not be made in this browser.',eRec:'Video is not supported in this browser.',eSave:'Could not save here. Press and hold the result to save it.',
+  eVideo:'This video format is not supported here.',ePhoto:'This photo format is not supported here. Try JPG or PNG.',eType:'Choose a photo or a video.',eBig:'This photo is too large. Use one under 40 MB.',eVidBig:'This video is too large. Use one under 500 MB.',eVidLong:'This video is too long. Use one under 10 minutes.',eHeic:'This browser can’t open HEIC photos. Choose a JPG photo.',vMax:'Up to 60 seconds of the video is used. Choose the start below.',eGif:'GIF could not be made in this browser.',eRec:'Video is not supported in this browser.',eSave:'Could not save here. Press and hold the result to save it.',
   nextT:'Now set it as your profile picture',challenge:'Challenge a friend',share:'I put the Kurdistan flag on my profile picture. Join the challenge:',copied:'Link copied',count:'{n} profiles framed',
   storyTitle:'I put the Kurdistan flag on my profile',storyCta:'Make yours',
   a_play:'Play',a_pause:'Pause',a_sound:'Sound on or off',a_cmp:'Hold to see the original',a_crop:'Round or square preview',a_undo:'Undo',a_lang:'Language',
@@ -250,7 +250,7 @@ const T={
   nPic:'وێنە: 1080 × 1080 بۆ هەموو پرۆفایلێک. ستۆری: پۆستێکی 1080 × 1920 بۆ بانگهێشتکردنی هاوڕێیان. بۆ GIF و ڤیدیۆ، جووڵە چالاک بکە.',nAnim:'GIF و ڤیدیۆ جووڵەکە دووبارە دەکەنەوە. وێنەی پرۆفایل دەبێت جێگیر بێت: «وێنە» بەکاربهێنە.',nVid:'ڤیدیۆ: کلیپەکەت لەگەڵ ئاڵا، تا 60 چرکە، لەگەڵ دەنگ.',
   rPic:'ئامادەیە بۆ وێنەی پرۆفایل.',rStory:'لە ستۆرییەکەتدا بڵاوی بکەرەوە بۆ بانگهێشتکردنی هاوڕێیان.',rGif:'GIF ی جووڵاو بۆ پۆست، ستۆری و چات. وێنەی پرۆفایل دەبێت جێگیر بێت.',rVid:'بۆ ستۆری، ڕیلز، ستاتوسی واتسئاپ و ڤیدیۆی پرۆفایلی فەیسبووک.',
   recording:'تۆمارکردن…',recClip:'کلیپەکەت لە کاتی ڕاستەقینەدا تۆمار دەکرێت…',saved:'پاشەکەوت کرا',resetDone:'ڕێکخستنەکان گەڕێندرانەوە',undone:'گەڕایەوە',face:'ڕووخسار ناوەند کرا',finding:'گەڕان بۆ ڕووخسار…',
-  eVideo:'ئەم جۆرە ڤیدیۆیە لێرە پشتگیری ناکرێت.',ePhoto:'ئەم جۆرە وێنەیە پشتگیری ناکرێت. JPG یان PNG تاقی بکەرەوە.',eType:'وێنە یان ڤیدیۆیەک هەڵبژێرە.',eGif:'لەم وێبگەڕەدا GIF دروست نەکرا.',eRec:'ڤیدیۆ لەم وێبگەڕەدا پشتگیری ناکرێت.',eSave:'لێرە پاشەکەوت نەکرا. پەنجە لەسەر ئەنجامەکە ڕابگرە بۆ پاشەکەوتکردن.',
+  eVideo:'ئەم جۆرە ڤیدیۆیە لێرە پشتگیری ناکرێت.',ePhoto:'ئەم جۆرە وێنەیە پشتگیری ناکرێت. JPG یان PNG تاقی بکەرەوە.',eType:'وێنە یان ڤیدیۆیەک هەڵبژێرە.',eBig:'ئەم وێنەیە زۆر گەورەیە. وێنەیەکی کەمتر لە 40 MB بەکاربهێنە.',eVidBig:'ئەم ڤیدیۆیە زۆر گەورەیە. ڤیدیۆیەکی کەمتر لە 500 MB بەکاربهێنە.',eVidLong:'ئەم ڤیدیۆیە زۆر درێژە. ڤیدیۆیەکی کەمتر لە 10 خولەک بەکاربهێنە.',eHeic:'ئەم وێبگەڕە ناتوانێت وێنەی HEIC بکاتەوە. وێنەیەکی JPG هەڵبژێرە.',vMax:'تەنها 60 چرکە لە ڤیدیۆکە بەکاردێت. سەرەتاکەی لە خوارەوە هەڵبژێرە.',eGif:'لەم وێبگەڕەدا GIF دروست نەکرا.',eRec:'ڤیدیۆ لەم وێبگەڕەدا پشتگیری ناکرێت.',eSave:'لێرە پاشەکەوت نەکرا. پەنجە لەسەر ئەنجامەکە ڕابگرە بۆ پاشەکەوتکردن.',
   nextT:'ئێستا بیکە بە وێنەی پرۆفایلەکەت',challenge:'هاوڕێیەک بانگهێشت بکە',share:'ئاڵای کوردستانم خستە سەر وێنەی پرۆفایلەکەم. تۆش بەشداری بکە:',copied:'بەستەر کۆپی کرا',count:'{n} پرۆفایل ئاڵای لەسەر دانرا',
   storyTitle:'ئاڵای کوردستانم خستە سەر پرۆفایلەکەم',storyCta:'هی خۆت دروست بکە',
   a_play:'لێدان',a_pause:'وەستان',a_sound:'دەنگ',a_cmp:'ڕایبگرە بۆ بینینی وێنەی ئەسڵی',a_crop:'بازنە یان چوارگۆشە',a_undo:'گەڕانەوە',a_lang:'زمان',
@@ -260,7 +260,7 @@ const T={
   nPic:'وێنە: 1080 × 1080 بۆ هەمی پرۆفایلان. ستۆری: پۆستەکا 1080 × 1920 بۆ داخوازکرنا هەڤالان. بۆ GIF و ڤیدیۆ، لڤینێ چالاک بکە.',nAnim:'GIF و ڤیدیۆ لڤینێ دووبارە دکەن. وێنێ پرۆفایلێ دڤێت جێگیر بیت: «وێنە» بکاربینە.',nVid:'ڤیدیۆ: کلیپێ تە دگەل ئالایێ، هەتا 60 چرکە، دگەل دەنگی.',
   rPic:'بۆ وێنێ پرۆفایلێ یێ ئامادەیە.',rStory:'د ستۆریا خۆ دا بەلاڤ بکە دا هەڤالێن خۆ داخواز بکەی.',rGif:'GIF یا لڤۆک بۆ پۆست، ستۆری و چاتان. وێنێ پرۆفایلێ دڤێت جێگیر بیت.',rVid:'بۆ ستۆری، ریلز، ستاتوسێ واتسئاپێ و ڤیدیۆیا پرۆفایلا فەیسبووکێ.',
   recording:'تۆمار دبیت…',recClip:'کلیپێ تە د دەمێ راستەقینە دا تۆمار دبیت…',saved:'هاتە پاشەکەفتکرن',resetDone:'رێکخستن هاتنە زڤڕاندن',undone:'زڤڕی',face:'سەروچاڤ هاتە ناڤەندکرن',finding:'لێگەریان ل سەروچاڤان…',
-  eVideo:'ئەڤ جۆرێ ڤیدیۆیێ ل ڤێرە پشتەڤانی ناکەت.',ePhoto:'ئەڤ جۆرێ وێنەی پشتەڤانی ناکەت. JPG یان PNG تاقی بکە.',eType:'وێنەیەکێ یان ڤیدیۆیەکێ هەلبژێرە.',eGif:'د ڤێ وێبگەرێ دا GIF نەهاتە چێکرن.',eRec:'ڤیدیۆ د ڤێ وێبگەرێ دا پشتەڤانی ناکەت.',eSave:'ل ڤێرە پاشەکەفت نەبوو. تبلا خۆ ل سەر ئەنجامی بگرە دا پاشەکەفت بکەی.',
+  eVideo:'ئەڤ جۆرێ ڤیدیۆیێ ل ڤێرە پشتەڤانی ناکەت.',ePhoto:'ئەڤ جۆرێ وێنەی پشتەڤانی ناکەت. JPG یان PNG تاقی بکە.',eType:'وێنەیەکێ یان ڤیدیۆیەکێ هەلبژێرە.',eBig:'ئەڤ وێنە گەلەک مەزنە. وێنەیەکێ کێمتر ژ 40 MB بکاربینە.',eVidBig:'ئەڤ ڤیدیۆ گەلەک مەزنە. ڤیدیۆیەکێ کێمتر ژ 500 MB بکاربینە.',eVidLong:'ئەڤ ڤیدیۆ گەلەک درێژە. ڤیدیۆیەکێ کێمتر ژ 10 خولەکان بکاربینە.',eHeic:'ئەڤ وێبگەڕە نەشێت وێنێن HEIC ڤەکەت. وێنەیەکێ JPG هەلبژێرە.',vMax:'تنێ 60 چرکە ژ ڤیدیۆیێ دێ هێنە بکارئینان. دەستپێکێ ل خوارێ هەلبژێرە.',eGif:'د ڤێ وێبگەرێ دا GIF نەهاتە چێکرن.',eRec:'ڤیدیۆ د ڤێ وێبگەرێ دا پشتەڤانی ناکەت.',eSave:'ل ڤێرە پاشەکەفت نەبوو. تبلا خۆ ل سەر ئەنجامی بگرە دا پاشەکەفت بکەی.',
   nextT:'نوکە بکە وێنێ پرۆفایلا خۆ',challenge:'هەڤالەکی داخواز بکە',share:'من ئالایا کوردستانێ دانا سەر وێنێ پرۆفایلا خۆ. تو ژی بەشداربە:',copied:'لینک هاتە کۆپیکرن',count:'{n} پرۆفایل ب ئالایێ هاتنە خەملاندن',
   storyTitle:'من ئالایا کوردستانێ دانا سەر پرۆفایلا خۆ',storyCta:'یا خۆ چێکە',
   a_play:'لێدان',a_pause:'راوەستان',a_sound:'دەنگ',a_cmp:'بگرە دا وێنێ ئەسلی ببینی',a_crop:'بازنە یان چارگۆشە',a_undo:'زڤڕاندن',a_lang:'زمان',
@@ -270,7 +270,7 @@ const T={
   nPic:'صورة: 1080 × 1080 لأي حساب. ستوري: منشور 1080 × 1920 لدعوة أصدقائك. فعّل التحريك للحصول على GIF وفيديو.',nAnim:'يكرر GIF والفيديو الحركة. صورة الحساب يجب أن تكون ثابتة: استخدم «صورة».',nVid:'فيديو: مقطعك مع العلم، حتى 60 ثانية، مع الصوت.',
   rPic:'جاهزة لصورة حسابك.',rStory:'انشرها في الستوري لدعوة أصدقائك.',rGif:'صورة GIF متحركة للمنشورات والستوري والمحادثات. صورة الحساب يجب أن تكون ثابتة.',rVid:'للستوري والريلز وحالة واتساب وفيديو الملف الشخصي على فيسبوك.',
   recording:'جارٍ التسجيل…',recClip:'يتم تسجيل مقطعك في الوقت الحقيقي…',saved:'تم الحفظ',resetDone:'تمت إعادة الضبط',undone:'تم التراجع',face:'تم توسيط الوجه',finding:'جارٍ البحث عن الوجه…',
-  eVideo:'صيغة الفيديو هذه غير مدعومة هنا.',ePhoto:'صيغة الصورة هذه غير مدعومة. جرّب JPG أو PNG.',eType:'اختر صورة أو فيديو.',eGif:'تعذّر إنشاء GIF في هذا المتصفح.',eRec:'الفيديو غير مدعوم في هذا المتصفح.',eSave:'تعذّر الحفظ هنا. اضغط مطولاً على النتيجة لحفظها.',
+  eVideo:'صيغة الفيديو هذه غير مدعومة هنا.',ePhoto:'صيغة الصورة هذه غير مدعومة. جرّب JPG أو PNG.',eType:'اختر صورة أو فيديو.',eBig:'هذه الصورة كبيرة جدًا. استخدم صورة أصغر من 40 ميغابايت.',eVidBig:'هذا الفيديو كبير جدًا. استخدم فيديو أصغر من 500 ميغابايت.',eVidLong:'هذا الفيديو طويل جدًا. استخدم فيديو أقصر من 10 دقائق.',eHeic:'هذا المتصفح لا يفتح صور HEIC. اختر صورة JPG.',vMax:'يُستخدم 60 ثانية فقط من الفيديو. اختر البداية أدناه.',eGif:'تعذّر إنشاء GIF في هذا المتصفح.',eRec:'الفيديو غير مدعوم في هذا المتصفح.',eSave:'تعذّر الحفظ هنا. اضغط مطولاً على النتيجة لحفظها.',
   nextT:'الآن اجعلها صورة حسابك',challenge:'تحدَّ صديقاً',share:'وضعتُ علم كوردستان على صورة حسابي. شارك في التحدي:',copied:'تم نسخ الرابط',count:'{n} صورة بإطار العلم',
   storyTitle:'وضعتُ علم كوردستان على صورتي',storyCta:'اصنع صورتك',
   a_play:'تشغيل',a_pause:'إيقاف مؤقت',a_sound:'الصوت',a_cmp:'اضغط مطولاً لرؤية الأصل',a_crop:'دائرة أو مربع',a_undo:'تراجع',a_lang:'اللغة',
@@ -439,7 +439,7 @@ function buildChips(){const list=t('texts');$('chips').innerHTML=list.map(()=>'<
 function syncChips(){[...$('chips').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st.text))}
 function syncReset(){$('reset').disabled=Object.keys(DEF).every(k=>Math.abs(st[k]-DEF[k])<1e-6)}
 function setVal(id,v){$(id).value=v;$(id+'V').textContent=v+'%'}
-function toast(m){const e=$('toast');e.textContent=m;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),2200)}
+function toast(m){const e=$('toast');e.textContent=m;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),Math.max(2200,m.length*70))}
 function fmt(sec){sec=Math.max(0,Math.round(sec));return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')}
 function syncExport(){
  const isVid=st.kind==='video';
@@ -518,19 +518,51 @@ const urls={};
 function setUrl(owner,blob){if(urls[owner])URL.revokeObjectURL(urls[owner]);urls[owner]=blob?URL.createObjectURL(blob):null;return urls[owner]}
 function dropUrl(u){if(u)URL.revokeObjectURL(u)}
 function releaseVideo(){vid.pause();vid.onloadeddata=vid.onerror=null;vid.removeAttribute('src');vid.load()}
-function loadFile(f){
+/* import limits (issue #3) */
+const MB=1048576,LIM={photoBytes:40*MB,photoPixels:50e6,photoSide:2160,videoBytes:500*MB,videoSeconds:600};
+const HEIF=/^(heic|heix|hevc|heim|heis|mif1|msf1)$/;
+/* file kind from the MIME type, or from the first bytes when the type is empty or generic (some Android pickers) */
+async function sniff(f){
+ const type=f.type||'',heic=/hei[cf]/i.test(type)||/\.hei[cf]$/i.test(f.name||'');
+ if(/^image\//.test(type))return {kind:'image',heic};
+ if(/^video\//.test(type))return {kind:'video',heic:false};
+ let b;try{b=new Uint8Array(await f.slice(0,12).arrayBuffer())}catch(e){return {kind:'',heic}}
+ const str=(i,n)=>String.fromCharCode(...b.slice(i,i+n));
+ if(b[0]===0xFF&&b[1]===0xD8&&b[2]===0xFF||str(1,3)==='PNG'||str(0,4)==='GIF8'||str(0,4)==='RIFF'&&str(8,4)==='WEBP')return {kind:'image',heic:false};
+ if(str(4,4)==='ftyp'){const brand=str(8,4);if(HEIF.test(brand)||brand==='avif')return {kind:'image',heic:brand!=='avif'};return {kind:'video',heic:false}}
+ if(b[0]===0x1A&&b[1]===0x45&&b[2]===0xDF&&b[3]===0xA3)return {kind:'video',heic:false};
+ return {kind:'',heic};
+}
+async function loadFile(f){
  if(!f)return;
- if(/^video\//.test(f.type)){
+ if(!f.size){toast(t('eType'));return}
+ const {kind,heic}=await sniff(f);
+ if(kind==='video'){
+  if(f.size>LIM.videoBytes){toast(t('eVidBig'));return}
   const u=URL.createObjectURL(f);
+  /* read the duration with a separate element first, so a rejected video doesn't replace the current one */
+  const ok=await new Promise(r=>{const p=document.createElement('video');p.preload='metadata';p.muted=true;
+   const done=v=>{p.onloadedmetadata=p.onerror=null;p.removeAttribute('src');p.load();r(v)};
+   p.onloadedmetadata=()=>done(isFinite(p.duration)&&p.duration>LIM.videoSeconds?'long':'ok');p.onerror=()=>done('error');p.src=u});
+  if(ok!=='ok'){dropUrl(u);toast(t(ok==='long'?'eVidLong':'eVideo'));return}
   vid.pause();vid.src=u;vid.muted=!actx&&st.muted;
-  vid.onloadeddata=()=>{vid.onloadeddata=vid.onerror=null;dropUrl(urls.media);urls.media=u;st.media=vid;loaded('video',f.name);vid.play().then(syncPlay).catch(syncPlay)};
+  vid.onloadeddata=()=>{vid.onloadeddata=vid.onerror=null;dropUrl(urls.media);urls.media=u;st.media=vid;loaded('video',f.name);vid.play().then(syncPlay).catch(syncPlay);
+   if(isFinite(vid.duration)&&vid.duration>MAXVID+.5)setTimeout(()=>toast(t('vMax')),300)};
   vid.onerror=()=>{vid.onloadeddata=vid.onerror=null;dropUrl(u);toast(t('eVideo'))};
   vid.load();return;
  }
- if(!/^image\//.test(f.type)){toast(t('eType'));return}
- const im=new Image(),u=URL.createObjectURL(f);
- im.onload=()=>{if(vid.getAttribute('src'))releaseVideo();dropUrl(urls.media);urls.media=u;st.media=im;loaded('image',f.name)};
- im.onerror=()=>{dropUrl(u);toast(t('ePhoto'))};
+ if(kind!=='image'){toast(t('eType'));return}
+ if(f.size>LIM.photoBytes){toast(t('eBig'));return}
+ const im=new Image();let u=URL.createObjectURL(f);
+ im.onload=()=>{
+  const w=im.naturalWidth,h=im.naturalHeight;
+  if(w*h>LIM.photoPixels){dropUrl(u);toast(t('eBig'));return}
+  let media=im;
+  /* large camera photos are downscaled once, so every redraw stays fast */
+  if(Math.max(w,h)>LIM.photoSide){const k=LIM.photoSide/Math.max(w,h),c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);
+   const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(im,0,0,c.width,c.height);media=c;dropUrl(u);u=null}
+  if(vid.getAttribute('src'))releaseVideo();dropUrl(urls.media);urls.media=u;st.media=media;loaded('image',f.name)};
+ im.onerror=()=>{dropUrl(u);toast(t(heic?'eHeic':'ePhoto'))};
  im.src=u;
 }
 $('file').addEventListener('change',e=>{loadFile(e.target.files[0]);e.target.value=''});
