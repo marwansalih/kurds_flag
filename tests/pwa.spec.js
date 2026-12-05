@@ -2,7 +2,7 @@
 // Issue #8: service worker caching, offline use and the update prompt.
 // Each test uses its own scope under /h/<name>/, served as if hosted (see tests/serve.mjs).
 const path = require('node:path');
-const { test, expect, FIX, STYLES, exportFile } = require('./helpers');
+const { test, expect, faceDone, FIX, STYLES, exportFile } = require('./helpers');
 
 test.use({ serviceWorkers: 'allow' });
 
@@ -70,7 +70,8 @@ test('error responses and other sites are never cached', async ({ page }) => {
 test('face detection files are cached when first used', async ({ page }) => {
   await openHosted(page);
   await page.setInputFiles('#file', path.join(FIX, 'photo.jpg'));
-  await expect(page.locator('#busyTag')).toBeHidden({ timeout: 20_000 });
+  await expect(page.locator('#media')).toContainText('photo.jpg'); // face centring starts here
+  await faceDone(page);
   const urls = await cachedUrls(page);
   expect(urls.some((u) => u.endsWith('/lib/face-api.esm.js'))).toBe(true);
   expect(urls.some((u) => u.includes('/lib/model/'))).toBe(true);

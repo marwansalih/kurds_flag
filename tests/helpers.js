@@ -65,7 +65,8 @@ async function exportFile(page, buttonId, timeout = 30_000) {
   return { bytes, name: download.suggestedFilename() };
 }
 
-/** Face centring runs after each photo upload and may change zoom and position later; wait until it has finished. */
+/** Face centring runs after each photo upload and may change zoom and position later; wait until it has finished.
+ *  Call it only after the photo has loaded (its name shows in #media), which is when centring starts. */
 async function faceDone(page) {
   await expect(page.locator('#busyTag')).toBeHidden({ timeout: 20_000 });
 }
