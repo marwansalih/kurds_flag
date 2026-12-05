@@ -1,8 +1,9 @@
 // Kurdistan Flag Frame: the app (moved out of index.html, issue #15).
 // Loaded as an ES module: strict mode, runs after the page is parsed.
-// Constants and translations are modules in src/; the rest moves there step by step (see ARCHITECTURE.md).
+// Constants, translations and drawing primitives are modules in src/; the rest moves there step by step (see ARCHITECTURE.md).
 import { C, S, PERIOD, MAXVID, TAU, SITE, STYLES, SPECIAL, DEF, LIM } from './src/constants.js';
 import { loadStrings, t, lang, setLang, isLang, isRtl, allTexts, HTML_LANG } from './src/i18n.js';
+import { drawSun, stripes, font, flagCanvas, ripple, sample, arcText, flatText, annulus, corners, medal, pill, clearTextCaches } from './src/draw.js';
 
 await loadStrings();
 {
@@ -24,40 +25,7 @@ if(!st.style)st.style=seasonal();
 
 $('rays').innerHTML=Array.from({length:21},(_,i)=>`<polygon points="32,15 33.6,24 30.4,24" transform="rotate(${i*360/21} 32 32)"/>`).join('');
 
-/* drawing */
-function drawSun(c,x,y,r,rot=0){
- c.save();c.translate(x,y);c.rotate(rot);c.fillStyle=C.gold;c.beginPath();
- for(let i=0;i<42;i++){const a=-Math.PI/2+i*Math.PI/21,rr=i%2?r*.62:r;c.lineTo(rr*Math.cos(a),rr*Math.sin(a))}
- c.closePath();c.fill();c.beginPath();c.arc(0,0,r*.56,0,TAU);c.fill();c.restore();
-}
-function stripes(c,x,y,w,h){c.fillStyle=C.red;c.fillRect(x,y,w,h/3+1);c.fillStyle=C.white;c.fillRect(x,y+h/3,w,h/3+1);c.fillStyle=C.green;c.fillRect(x,y+2*h/3,w,h/3)}
-function font(px,w=800){return `${w} ${px}px Rubik,Vazirmatn,system-ui,sans-serif`}
-const fc=new Map();
-function flagCanvas(w,h,text){
- const k=w+'|'+h+'|'+text;if(fc.has(k))return fc.get(k);
- const o=document.createElement('canvas');o.width=w;o.height=h;const c=o.getContext('2d');
- stripes(c,0,0,w,h);
- if(text){drawSun(c,w*.5,h*.5,h*.19);let fs=h/3*.5;c.font=font(fs);const m=c.measureText(text).width;if(m>w*.8){fs*=w*.8/m;c.font=font(fs)}c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.fillText(text,w/2,h*5/6)}
- else drawSun(c,w*.5,h*.5,h*.22);
- fc.set(k,o);if(fc.size>8)fc.delete(fc.keys().next().value);return o;
-}
-function ripple(c,F,cx,cy,ang,amp,T,waves){
- const w=F.width,h=F.height,col=Math.max(2,Math.round(w/320));
- let fill=null;c.save();c.translate(cx,cy);c.rotate(ang);
- for(let x=0;x<w;x+=col){
-  const ph=x/w*Math.PI*waves-T*TAU,dy=Math.sin(ph)*amp*(.35+.65*x/w),sh=Math.cos(ph);
-  c.drawImage(F,x,0,col,h,x-w/2,dy-h/2,col+1,h);
-  const lit=sh>0;if(lit!==fill){fill=lit;c.fillStyle=lit?'#fff':'#000'}
-  c.globalAlpha=Math.round(+(lit?sh*.14:-sh*.2).toFixed(3)*255)/255;c.fillRect(x-w/2,dy-h/2,col+1,h);c.globalAlpha=1;
- }
- c.restore();
-}
-function sample(c,s){
- const g=c.createLinearGradient(0,0,0,s);g.addColorStop(0,'#d7e5ef');g.addColorStop(1,'#a7c0d3');c.fillStyle=g;c.fillRect(0,0,s,s);
- c.fillStyle='#6f8291';c.beginPath();c.ellipse(s*.5,s*1.04,s*.38,s*.4,0,Math.PI,0);c.fill();
- c.fillStyle='#d9ad8b';c.beginPath();c.ellipse(s*.5,s*.43,s*.15,s*.185,0,0,TAU);c.fill();
- c.fillStyle='#2f241e';c.beginPath();c.ellipse(s*.5,s*.33,s*.165,s*.12,0,Math.PI*.95,Math.PI*2.05);c.fill();
-}
+/* drawing: primitives are in src/draw.js */
 function dims(){const m=st.media;return m?[m.videoWidth||m.naturalWidth||m.width||0,m.videoHeight||m.naturalHeight||m.height||0]:[0,0]}
 function photo(c,s){
  const [mw,mh]=dims();
@@ -68,46 +36,6 @@ function photo(c,s){
  if(FILTER)c.filter='none';
 }
 const FILTER='filter' in CanvasRenderingContext2D.prototype;
-/* Small LRU caches for drawn text; cleared when a font finishes loading. */
-const strips=new Map(),arcs=new Map();
-function cached(m,k,make,max){let v=m.get(k);if(v){m.delete(k);m.set(k,v);return v}v=make();m.set(k,v);if(m.size>max)m.delete(m.keys().next().value);return v}
-function textStrip(fs,text,col,stroke){return cached(strips,[fs,text,col,stroke].join('|'),()=>makeStrip(fs,text,col,stroke),24)}
-function makeStrip(fs,text,col,stroke){
- const o=document.createElement('canvas'),oc=o.getContext('2d');oc.font=font(fs);
- o.width=Math.ceil(oc.measureText(text).width+fs);o.height=Math.ceil(fs*1.6);oc.font=font(fs);oc.textAlign='center';oc.textBaseline='middle';
- if(stroke){oc.lineJoin='round';oc.lineWidth=fs*.22;oc.strokeStyle=stroke;oc.strokeText(text,o.width/2,o.height/2)}
- oc.fillStyle=col;oc.fillText(text,o.width/2,o.height/2);return o;
-}
-/* Text along a circle, drawn as thin slices of a flat strip. The result is cached as one small canvas, so animation frames draw it with a single call. */
-function arcText(c,s,rad,fs,text,col,stroke,top){
- if(!text)return;
- const cpu=!!(c.getContextAttributes&&c.getContextAttributes().willReadFrequently);
- const a=cached(arcs,[s,rad,fs,text,col,stroke,top,cpu].join('|'),()=>makeArc(s,rad,fs,text,col,stroke,top,cpu),12);
- c.drawImage(a.o,a.x,a.y);
-}
-function makeArc(s,rad,fs,text,col,stroke,top,cpu){
- let o=textStrip(fs,text,col,stroke);const max=Math.PI*rad*.88;
- if(o.width>max)o=textStrip(fs*max/o.width,text,col,stroke);
- const th=o.height,step=2,R=s/2,hd=Math.hypot(step/2+.3,th/2)+1,sl=[];
- let x0=s,y0=s,x1=0,y1=0;
- for(let x=0;x<o.width;x+=step){
-  const a=top?-Math.PI/2-o.width/rad/2+(x+step/2)/rad:Math.PI/2+o.width/rad/2-(x+step/2)/rad,px=R+rad*Math.cos(a),py=R+rad*Math.sin(a);
-  sl.push([x,a,px,py]);x0=Math.min(x0,px-hd);y0=Math.min(y0,py-hd);x1=Math.max(x1,px+hd);y1=Math.max(y1,py+hd);
- }
- x0=Math.max(0,Math.floor(x0));y0=Math.max(0,Math.floor(y0));x1=Math.min(s,Math.ceil(x1));y1=Math.min(s,Math.ceil(y1));
- const out=document.createElement('canvas');out.width=Math.max(1,x1-x0);out.height=Math.max(1,y1-y0);
- const c=out.getContext('2d',cpu?{willReadFrequently:true}:undefined);
- for(const [x,a,px,py] of sl){c.save();c.translate(px-x0,py-y0);c.rotate(top?a+Math.PI/2:a-Math.PI/2);c.drawImage(o,x,0,step,th,-step/2-.3,-th/2,step+.6,th);c.restore()}
- return {o:out,x:x0,y:y0};
-}
-function flatText(c,x,y,fs,text,maxW){
- c.save();c.font=font(fs);const m=c.measureText(text).width;if(m>maxW)c.font=font(fs*maxW/m);
- c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';c.lineWidth=fs*.2;c.strokeStyle='rgba(0,0,0,.35)';c.strokeText(text,x,y);c.fillStyle='#fff';c.fillText(text,x,y);c.restore();
-}
-function annulus(c,R,r1,r2){c.beginPath();c.arc(R,R,r2,0,TAU);c.moveTo(R+r1,R);c.arc(R,R,r1,TAU,0,true);c.closePath()}
-function corners(c,s){const R=s/2;c.beginPath();c.rect(0,0,s,s);c.moveTo(R+R,R);c.arc(R,R,R,TAU,0,true);c.fillStyle='#fff';c.fill('evenodd')}
-function medal(c,x,y,r,ring){c.beginPath();c.arc(x,y,r,0,TAU);c.fillStyle='#fff';c.fill();c.lineWidth=r*.12;c.strokeStyle=ring;c.stroke()}
-function pill(c,s,rad,fs,txt,w,col){c.font=font(fs);const span=Math.min(c.measureText(txt).width/rad+fs*1.4/rad,Math.PI*.9);c.beginPath();c.arc(s/2,s/2,rad,Math.PI/2-span/2,Math.PI/2+span/2);c.lineWidth=w;c.lineCap='round';c.strokeStyle=col;c.stroke();arcText(c,s,rad,fs,txt,'#fff')}
 function frame(c,s,style,T,txt){
  const R=s/2,t=s*st.size/100,spin=T*TAU/21;
  if(style==='flagday'){
@@ -209,7 +137,7 @@ function applyLang(l){
  qsa('.sty').forEach(b=>{b.querySelector('span').textContent=t('s_'+b.dataset.s)});
  const all=allTexts();if(!st.text||all.includes(st.text))st.text=t('texts')[0];
  $('txt').value=st.text;buildChips();syncExport();$('ovClose').textContent=busy?t('cancel'):t('close');
- fc.clear();draw();drawThumbs();showCount();
+ clearTextCaches();draw();drawThumbs();showCount();
 }
 function setStyle(k){if(!STYLES.includes(k))k='ring';st.style=k;qsa('.sty').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.s===k)));draw();store.set()}
 function setAnim(on){st.anim=on;$('anim').checked=on;if(!on)st.t=.2;syncExport();draw();store.set()}
@@ -562,7 +490,7 @@ $('useText').checked=st.useText;$('txt').disabled=!st.useText;
 setVal('size',st.size);setVal('alpha',st.alpha);setVal('speed',st.speed);
 $('enh').checked=st.enhance;$('enhRow').hidden=!FILTER;syncMute();setStyle(st.style);setAnim(!!st.anim);syncReset();
 applyLang(detectLang());lastSnap=snap();
-if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{fc.clear();draw();drawThumbs()});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{clearTextCaches();draw();drawThumbs()});
 /* A font that loads later (Vazirmatn on a language switch) replaces text drawn with a fallback font. */
-if(document.fonts&&document.fonts.addEventListener)document.fonts.addEventListener('loadingdone',()=>{fc.clear();strips.clear();arcs.clear();draw();drawThumbs()});
+if(document.fonts&&document.fonts.addEventListener)document.fonts.addEventListener('loadingdone',()=>{clearTextCaches();draw();drawThumbs()});
 }
