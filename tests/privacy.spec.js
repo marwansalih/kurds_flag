@@ -37,7 +37,9 @@ test('fonts come from this site and cover Kurdish and Arabic', async ({ page }) 
 
 test('every Kurdish and Arabic character the app uses is in the self-hosted font (#35)', async ({ page }) => {
   // All Arabic-script characters in the app's source: interface strings and frame texts in every language.
-  const html = ['index.html', 'app.js'].map((f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8')).join('\n');
+  const html = ['index.html', 'app.js', 'i18n/ckb.json', 'i18n/bdn.json', 'i18n/ar.json', 'i18n/en.json']
+    .map((f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8'))
+    .join('\n');
   const chars = [...new Set(html.match(/[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFC]/g))].join('');
   expect(chars.length).toBeGreaterThan(40);
   await open(page);

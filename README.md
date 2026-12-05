@@ -25,6 +25,8 @@ npm run build        # static build in dist/, same file layout, works under /kur
 npm test             # Playwright tests; npm run test:dist runs them against dist/
 ```
 
+Interface text is in `i18n/<language>.json` (English, Sorani, Badini, Arabic), one file per language with the same keys.
+
 The move to modules and TypeScript is in progress (see [ARCHITECTURE.md](ARCHITECTURE.md), issue #15). Tests and CI are described in [TESTING.md](TESTING.md).
 
 Third-party code: [gifenc](https://github.com/mattdesl/gifenc) (MIT, `gifenc-LICENSE.md`) and

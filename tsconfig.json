@@ -12,5 +12,5 @@
     "strict": false,
     "skipLibCheck": true
   },
-  "include": ["app.js", "globals.d.ts"]
+  "include": ["app.js", "src/**/*.js", "globals.d.ts"]
 }

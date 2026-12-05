@@ -6,7 +6,7 @@
     "dev": "vite",
     "build": "vite build",
     "serve": "node tests/serve.mjs",
-    "typecheck": "tsc -p .",
+    "typecheck": "tsc -p . && tsc -p tsconfig.strict.json",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
