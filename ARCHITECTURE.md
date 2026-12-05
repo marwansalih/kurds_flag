@@ -33,7 +33,7 @@ kurds_flag/
 
 ```
 File input / drop / paste
-      │  (object URL, never revoked today)
+      │  (object URL; one per owner: current media and last result, revoked when replaced)
       ▼
 HTMLImageElement or <video>  ──►  st.media
       │
