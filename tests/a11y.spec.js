@@ -124,3 +124,91 @@ test('keyboard only: choose a photo, pick a frame and save the picture', async (
   await page.keyboard.press('Escape');
   await expect(page.locator('#pngBtn')).toBeFocused();
 });
+
+// Issue #13: moving the photo with the keyboard, Fit, and redo.
+const pos = (page) => page.evaluate(async () => {
+  await new Promise((r) => requestAnimationFrame(() => r(null)));
+  const cv = /** @type {HTMLCanvasElement} */ (document.getElementById('cv'));
+  const d = /** @type {CanvasRenderingContext2D} */ (cv.getContext('2d')).getImageData(0, 0, cv.width, cv.height).data;
+  let h = 0;
+  for (let i = 0; i < d.length; i += 4) h = (h * 31 + d[i] + d[i + 1] * 7 + d[i + 2] * 13) >>> 0;
+  return h;
+});
+
+/** A photo with detail, so moving it changes the picture (the fixture photo is one flat colour). */
+async function detailedPhoto(page) {
+  const b64 = await page.evaluate(async () => {
+    const c = new OffscreenCanvas(800, 600);
+    const x = /** @type {OffscreenCanvasRenderingContext2D} */ (c.getContext('2d'));
+    const g = x.createLinearGradient(0, 0, 800, 600);
+    g.addColorStop(0, '#c33');
+    g.addColorStop(0.5, '#3a6');
+    g.addColorStop(1, '#36c');
+    x.fillStyle = g;
+    x.fillRect(0, 0, 800, 600);
+    const bytes = new Uint8Array(await (await c.convertToBlob({ type: 'image/png' })).arrayBuffer());
+    let s = '';
+    for (const v of bytes) s += String.fromCharCode(v);
+    return btoa(s);
+  });
+  await page.setInputFiles('#file', { name: 'detail.png', mimeType: 'image/png', buffer: Buffer.from(b64, 'base64') });
+  await expect(page.locator('#media')).toContainText('detail.png');
+}
+
+test('arrow keys move the photo, + zooms, 0 fits it again', async ({ page }) => {
+  await detailedPhoto(page);
+  await expect(page.locator('#busyTag')).toBeHidden({ timeout: 20_000 });
+  if (await page.locator('#fit').isEnabled()) await page.click('#fit'); // face centring may have zoomed in; start from the fitted photo
+  await expect(page.locator('#fit')).toBeDisabled();
+  const fitted = await pos(page);
+  await page.focus('#stage');
+  await page.keyboard.press('ArrowRight');
+  const moved = await pos(page);
+  expect(moved).not.toBe(fitted);
+  await expect(page.locator('#fit')).toBeEnabled();
+  await page.keyboard.press('Shift+ArrowUp');
+  await page.keyboard.press('+');
+  await page.keyboard.press('+');
+  await expect(page.locator('#zoom')).toHaveValue('110');
+  await page.keyboard.press('-');
+  await expect(page.locator('#zoom')).toHaveValue('105');
+  await page.keyboard.press('0');
+  await expect(page.locator('#zoom')).toHaveValue('100');
+  expect(await pos(page)).toBe(fitted);
+  await expect(page.locator('#fit')).toBeDisabled();
+  await expect(page.locator('#stage')).toHaveAttribute('aria-label', /Arrow keys/);
+});
+
+test('the Fit button resets only position and zoom', async ({ page }) => {
+  await page.locator('#size').fill('20');
+  await page.focus('#stage');
+  await page.keyboard.press('ArrowLeft');
+  await page.keyboard.press('+');
+  await page.click('#fit');
+  await expect(page.locator('#zoom')).toHaveValue('100');
+  await expect(page.locator('#size')).toHaveValue('20'); // frame size kept
+});
+
+test('undo and redo, with buttons and keys', async ({ page }) => {
+  await expect(page.locator('#redo')).toBeDisabled();
+  await page.click('.sty[data-s=ring]');
+  await page.click('.sty[data-s=sun]');
+  const pressed = () => page.locator('.sty[aria-pressed=true]').getAttribute('data-s');
+  await page.click('#undo');
+  expect(await pressed()).toBe('ring');
+  await expect(page.locator('#redo')).toBeEnabled();
+  await page.click('#redo');
+  expect(await pressed()).toBe('sun');
+  await expect(page.locator('#redo')).toBeDisabled();
+  await page.keyboard.press('Control+z');
+  expect(await pressed()).toBe('ring');
+  await page.keyboard.press('Control+Shift+Z');
+  expect(await pressed()).toBe('sun');
+  await page.keyboard.press('Control+z');
+  await page.keyboard.press('Control+y');
+  expect(await pressed()).toBe('sun');
+  // A new change after undo clears the redo history.
+  await page.keyboard.press('Control+z');
+  await page.click('.sty[data-s=arc]');
+  await expect(page.locator('#redo')).toBeDisabled();
+});

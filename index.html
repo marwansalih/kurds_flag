@@ -57,7 +57,7 @@ header h1{font-size:19px;font-weight:800;letter-spacing:-.01em;margin:0;flex:1;l
 .ib{width:44px;height:44px;border-radius:50%;border:1px solid var(--edge);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer}
 .ib:hover{border-color:var(--mut)}
 .ib:disabled{opacity:.35;cursor:default}
-[dir=rtl] #undo svg{transform:scaleX(-1)}
+[dir=rtl] #undo svg,[dir=rtl] #redo svg{transform:scaleX(-1)}
 .ib:active{background:var(--edge)}
 .ib svg{width:20px;height:20px}
 .ib[hidden]{display:none}
@@ -105,7 +105,7 @@ input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(
 input[type=range]::-moz-range-progress{height:4px;border-radius:2px;background:var(--green)}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-9px;border-radius:50%;background:#fff;border:2px solid var(--green);box-shadow:0 1px 3px rgba(0,0,0,.25)}
 input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:2px solid var(--green)}
-.reset{display:flex;justify-content:flex-end;margin-top:4px}
+.reset{display:flex;justify-content:flex-end;gap:12px;margin-top:4px}
 .link{background:none;border:0;color:var(--sel);font-weight:500;font-size:14px;cursor:pointer;min-height:36px;padding:0 4px;display:inline-flex;align-items:center;gap:6px}
 .link svg{width:16px;height:16px}
 .link:disabled{color:var(--mut);opacity:.6;cursor:default}
@@ -167,7 +167,7 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:8px 16px 28px}
 </header>
 <main class="app">
  <section class="view">
-  <div class="stage" id="stage">
+  <div class="stage" id="stage" tabindex="0" role="group" data-ia="a_stage" aria-label="Photo. Arrow keys move it, plus and minus zoom, 0 fits it.">
    <canvas id="cv" width="1080" height="1080" aria-label="Preview"></canvas>
    <div class="mask"></div>
    <label class="add" for="file" id="addPill" tabindex="0" role="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg><span data-i="add">Add your photo or video</span></label>
@@ -176,6 +176,7 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:8px 16px 28px}
   </div>
   <div class="tools">
     <button class="ib" id="undo" type="button" data-ia="a_undo" aria-label="Undo" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+    <button class="ib" id="redo" type="button" data-ia="a_redo" aria-label="Redo" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
     <button class="ib" id="play" type="button" data-ia="a_pause" aria-label="Pause" hidden><svg viewBox="0 0 24 24" fill="currentColor" id="playIco"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
     <button class="ib" id="mute" type="button" data-ia="a_sound" aria-label="Sound" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="muteIco"><path d="M4 9h4l5-4v14l-5-4H4zM17 9l4 6M21 9l-4 6"/></svg></button>
     <button class="ib" id="cmp" type="button" data-ia="a_cmp" aria-label="Hold to compare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18M5 6h4v12H5zM15 6h4v12h-4z"/></svg></button>
@@ -210,7 +211,7 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:8px 16px 28px}
     <div class="row"><label for="vStart" data-i="start">Start</label><input id="vStart" type="range" min="0" max="10" step="0.1" value="0"><output id="vStartV">0:00</output></div>
     <div class="row"><label for="vLen" data-i="length">Length</label><input id="vLen" type="range" min="1" max="60" step="0.5" value="15"><output id="vLenV">15 s</output></div>
    </div>
-   <div class="reset"><button class="link" id="reset" type="button" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4"/></svg><span data-i="reset">Reset adjustments</span></button></div>
+   <div class="reset"><button class="link" id="fit" type="button" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span data-i="fit">Fit photo</span></button><button class="link" id="reset" type="button" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4"/></svg><span data-i="reset">Reset adjustments</span></button></div>
   </div>
   <div class="sec" data-tab="text" id="sec-text" role="tabpanel" aria-labelledby="tab-text">
    <div class="sh"><h2 data-i="text">Text</h2><label class="sw"><input id="useText" type="checkbox" checked> <span data-i="showText">Show text</span></label></div>
@@ -276,7 +277,7 @@ const T={
   eVideo:'This video format is not supported here.',ePhoto:'This photo format is not supported here. Try JPG or PNG.',eType:'Choose a photo or a video.',eBig:'This photo is too large. Use one under 40 MB.',eVidBig:'This video is too large. Use one under 500 MB.',eVidLong:'This video is too long. Use one under 10 minutes.',eHeic:'This browser can’t open HEIC photos. Choose a JPG photo.',vMax:'Up to 60 seconds of the video is used. Choose the start below.',eGif:'GIF could not be made in this browser.',eRec:'Video is not supported in this browser.',eRecFail:'Recording failed. Please try again.',upd:'A new version is available.',reload:'Reload',wCompat:'This browser saves a video format that iPhone and Instagram may not play. For best results, use Safari or Chrome on your phone.',eSave:'Could not save here. Press and hold the result to save it.',
   nextT:'Now set it as your profile picture',challenge:'Challenge a friend',share:'I put the Kurdistan flag on my profile picture. Join the challenge:',copied:'Link copied',count:'{n} profiles framed',
   storyTitle:'I put the Kurdistan flag on my profile',storyCta:'Make yours',
-  a_play:'Play',a_pause:'Pause',a_sound:'Sound on or off',a_cmp:'Hold to see the original',a_crop:'Round or square preview',a_undo:'Undo',a_lang:'Language',
+  a_play:'Play',a_pause:'Pause',a_sound:'Sound on or off',a_cmp:'Hold to see the original',a_crop:'Round or square preview',a_undo:'Undo',a_redo:'Redo',redone:'Redone',fit:'Fit photo',a_stage:'Photo. Arrow keys move it, plus and minus zoom, 0 fits it.',a_lang:'Language',
   s_flagday:'Flag Day',s_newroz:'Newroz',s_ring:'Ring',s_rings:'Stripes',s_arc:'Arc',s_sun:'Sun',s_wave:'Wave',s_flag:'Flag',s_sash:'Sash',s_corner:'Corner',
   flagDay:'Kurdistan Flag Day',newroz:'Happy Newroz',texts:['بژی کوردستان','BIJÎ KURDISTAN','Kurdistan']},
  ckb:{title:'چوارچێوەی ئاڵای کوردستان',install:'دابەزاندنی ئەپ',installT:'دامەزراندن لەسەر ئایفۆن',ios1:'لە Safari دوگمەی هاوبەشکردن (Share) دابگرە.',ios2:'«Add to Home Screen» هەڵبژێرە، پاشان Add دابگرە.',iosApp:'سەرەتا ئەم پەڕەیە لە Safari بکەرەوە (مێنیوی ••• ← Open in browser).',gotIt:'تێگەیشتم',add:'وێنە یان ڤیدیۆکەت زیاد بکە',upload:'وێنە یان ڤیدیۆ هەڵبژێرە',change:'گۆڕینی وێنە یان ڤیدیۆ',frame:'چوارچێوە',adjust:'ڕێکخستن',text:'نووسین',animate:'جووڵە',alpha:'ڕوونی ئاڵا',size:'قەبارەی چوارچێوە',zoom:'نزیککردنەوە',speed:'خێرایی',start:'دەستپێک',length:'درێژی',enhance:'جوانکردنی وێنە',reset:'گەڕاندنەوەی ڕێکخستنەکان',showText:'پیشاندانی نووسین',picture:'وێنە',story:'ستۆری',video:'ڤیدیۆ',save:'پاشەکەوتکردن',close:'داخستن',cancel:'هەڵوەشاندنەوە',footer:'وێنە و ڤیدیۆکانت هەرگیز ئامێرەکەت جێناهێڵن.',privacy:'تایبەتمەندی',privacy1:'وێنە و ڤیدیۆکانت هەرگیز ئامێرەکەت بەجێناهێڵن. هەموو شتێک لە وێبگەڕەکەتدا دروست دەکرێت.',privacy2:'سەردان و وێنە پاشەکەوتکراوەکان بە GoatCounter دەژمێرین، بەبێ کووکی یان زانیاری کەسی.',privacy3:'ڕێکخستنەکانت، وەک زمان، تەنها لەسەر ئەم ئامێرە پاشەکەوت دەکرێن.',
@@ -286,7 +287,7 @@ const T={
   eVideo:'ئەم جۆرە ڤیدیۆیە لێرە پشتگیری ناکرێت.',ePhoto:'ئەم جۆرە وێنەیە پشتگیری ناکرێت. JPG یان PNG تاقی بکەرەوە.',eType:'وێنە یان ڤیدیۆیەک هەڵبژێرە.',eBig:'ئەم وێنەیە زۆر گەورەیە. وێنەیەکی کەمتر لە 40 MB بەکاربهێنە.',eVidBig:'ئەم ڤیدیۆیە زۆر گەورەیە. ڤیدیۆیەکی کەمتر لە 500 MB بەکاربهێنە.',eVidLong:'ئەم ڤیدیۆیە زۆر درێژە. ڤیدیۆیەکی کەمتر لە 10 خولەک بەکاربهێنە.',eHeic:'ئەم وێبگەڕە ناتوانێت وێنەی HEIC بکاتەوە. وێنەیەکی JPG هەڵبژێرە.',vMax:'تەنها 60 چرکە لە ڤیدیۆکە بەکاردێت. سەرەتاکەی لە خوارەوە هەڵبژێرە.',eGif:'لەم وێبگەڕەدا GIF دروست نەکرا.',eRec:'ڤیدیۆ لەم وێبگەڕەدا پشتگیری ناکرێت.',eRecFail:'تۆمارکردن سەرکەوتوو نەبوو. دووبارە هەوڵ بدەرەوە.',upd:'وەشانێکی نوێ بەردەستە.',reload:'نوێکردنەوە',wCompat:'ئەم وێبگەڕە ڤیدیۆ بە جۆرێک پاشەکەوت دەکات کە لەوانەیە ئایفۆن و ئینستاگرام لێی نەدەن. باشترە Safari یان Chrome لە مۆبایلەکەت بەکاربهێنیت.',eSave:'لێرە پاشەکەوت نەکرا. پەنجە لەسەر ئەنجامەکە ڕابگرە بۆ پاشەکەوتکردن.',
   nextT:'ئێستا بیکە بە وێنەی پرۆفایلەکەت',challenge:'هاوڕێیەک بانگهێشت بکە',share:'ئاڵای کوردستانم خستە سەر وێنەی پرۆفایلەکەم. تۆش بەشداری بکە:',copied:'بەستەر کۆپی کرا',count:'{n} پرۆفایل ئاڵای لەسەر دانرا',
   storyTitle:'ئاڵای کوردستانم خستە سەر پرۆفایلەکەم',storyCta:'هی خۆت دروست بکە',
-  a_play:'لێدان',a_pause:'وەستان',a_sound:'دەنگ',a_cmp:'ڕایبگرە بۆ بینینی وێنەی ئەسڵی',a_crop:'بازنە یان چوارگۆشە',a_undo:'گەڕانەوە',a_lang:'زمان',
+  a_play:'لێدان',a_pause:'وەستان',a_sound:'دەنگ',a_cmp:'ڕایبگرە بۆ بینینی وێنەی ئەسڵی',a_crop:'بازنە یان چوارگۆشە',a_undo:'گەڕانەوە',a_redo:'دووبارەکردنەوە',redone:'دووبارە کرایەوە',fit:'گونجاندنی وێنە',a_stage:'وێنە. کلیلەکانی تیر دەیجوڵێنن، کۆ و کەم گەورە و بچووکی دەکەن، 0 دەیگونجێنێت.',a_lang:'زمان',
   s_flagday:'ڕۆژی ئاڵا',s_newroz:'نەورۆز',s_ring:'ئەڵقە',s_rings:'هێڵەکان',s_arc:'کەوان',s_sun:'خۆر',s_wave:'شەپۆل',s_flag:'ئاڵا',s_sash:'پشتێن',s_corner:'گۆشە',
   flagDay:'ڕۆژی ئاڵای کوردستان',newroz:'نەورۆزتان پیرۆز',texts:['بژی کوردستان','ئاڵای کوردستان','کوردستان']},
  bdn:{title:'چوارچوڤێ ئالایا کوردستانێ',install:'ئەپێ دابەزینە',installT:'دامەزراندن ل سەر ئایفۆنێ',ios1:'ل Safari دوگمەیا پارڤەکرنێ (Share) بکرتینە.',ios2:'«Add to Home Screen» هەلبژێرە، پاشان Add بکرتینە.',iosApp:'دەستپێکێ ئەڤێ پەرێ ل Safari ڤەکە (مێنیویا ••• ← Open in browser).',gotIt:'تێگەهشتم',add:'وێنە یان ڤیدیۆیا خۆ زێدە بکە',upload:'وێنە یان ڤیدیۆیەکێ هەلبژێرە',change:'وێنە یان ڤیدیۆیێ بگوهۆڕە',frame:'چوارچوڤە',adjust:'رێکخستن',text:'نڤیسین',animate:'لڤین',alpha:'رۆهنیا ئالایێ',size:'مەزناهیا چوارچوڤێ',zoom:'نێزیککرن',speed:'لەز',start:'دەستپێک',length:'درێژاهی',enhance:'جوانکرنا وێنەی',reset:'زڤڕاندنا رێکخستنان',showText:'نڤیسینێ نیشان بدە',picture:'وێنە',story:'ستۆری',video:'ڤیدیۆ',save:'پاشەکەفت بکە',close:'دابخە',cancel:'هەلوەشینە',footer:'وێنە و ڤیدیۆیێن تە چ جاران ژ ئامیرێ تە دەرناکەڤن.',privacy:'تایبەتمەندی',privacy1:'وێنە و ڤیدیۆیێن تە چ جاران ئامێرێ تە ناهێلن. هەمی تشت د وێبگەڕا تە دا دهێتە دروستکرن.',privacy2:'ئەم سەرەدان و وێنێن پاشەکەفتکری ب GoatCounter دهژمێرین، بێ کووکی و زانیاریێن کەسی.',privacy3:'ڕێکخستنێن تە، وەکی زمانی، تنێ ل سەر ڤی ئامێری دهێنە پاشەکەفتکرن.',
@@ -296,7 +297,7 @@ const T={
   eVideo:'ئەڤ جۆرێ ڤیدیۆیێ ل ڤێرە پشتەڤانی ناکەت.',ePhoto:'ئەڤ جۆرێ وێنەی پشتەڤانی ناکەت. JPG یان PNG تاقی بکە.',eType:'وێنەیەکێ یان ڤیدیۆیەکێ هەلبژێرە.',eBig:'ئەڤ وێنە گەلەک مەزنە. وێنەیەکێ کێمتر ژ 40 MB بکاربینە.',eVidBig:'ئەڤ ڤیدیۆ گەلەک مەزنە. ڤیدیۆیەکێ کێمتر ژ 500 MB بکاربینە.',eVidLong:'ئەڤ ڤیدیۆ گەلەک درێژە. ڤیدیۆیەکێ کێمتر ژ 10 خولەکان بکاربینە.',eHeic:'ئەڤ وێبگەڕە نەشێت وێنێن HEIC ڤەکەت. وێنەیەکێ JPG هەلبژێرە.',vMax:'تنێ 60 چرکە ژ ڤیدیۆیێ دێ هێنە بکارئینان. دەستپێکێ ل خوارێ هەلبژێرە.',eGif:'د ڤێ وێبگەرێ دا GIF نەهاتە چێکرن.',eRec:'ڤیدیۆ د ڤێ وێبگەرێ دا پشتەڤانی ناکەت.',eRecFail:'تۆمارکرن سەرنەکەفت. دووبارە هەول بدە.',upd:'وەشانەکا نوی بەردەستە.',reload:'نویکرن',wCompat:'ئەڤ وێبگەڕە ڤیدیۆیێ ب جۆرەکێ پاشەکەفت دکەت کو بەلکی ئایفۆن و ئینستاگرام لێ نەدەن. باشترە Safari یان Chrome ل مۆبایلا خۆ بکاربینی.',eSave:'ل ڤێرە پاشەکەفت نەبوو. تبلا خۆ ل سەر ئەنجامی بگرە دا پاشەکەفت بکەی.',
   nextT:'نوکە بکە وێنێ پرۆفایلا خۆ',challenge:'هەڤالەکی داخواز بکە',share:'من ئالایا کوردستانێ دانا سەر وێنێ پرۆفایلا خۆ. تو ژی بەشداربە:',copied:'لینک هاتە کۆپیکرن',count:'{n} پرۆفایل ب ئالایێ هاتنە خەملاندن',
   storyTitle:'من ئالایا کوردستانێ دانا سەر پرۆفایلا خۆ',storyCta:'یا خۆ چێکە',
-  a_play:'لێدان',a_pause:'راوەستان',a_sound:'دەنگ',a_cmp:'بگرە دا وێنێ ئەسلی ببینی',a_crop:'بازنە یان چارگۆشە',a_undo:'زڤڕاندن',a_lang:'زمان',
+  a_play:'لێدان',a_pause:'راوەستان',a_sound:'دەنگ',a_cmp:'بگرە دا وێنێ ئەسلی ببینی',a_crop:'بازنە یان چارگۆشە',a_undo:'زڤڕاندن',a_redo:'دووبارەکرن',redone:'هاتە دووبارەکرن',fit:'گونجاندنا وێنەی',a_stage:'وێنە. کلیلێن تیرێ وی دلڤینن، کۆ و کێم مەزن و بچویک دکەن، 0 وی دگونجینیت.',a_lang:'زمان',
   s_flagday:'رۆژا ئالایێ',s_newroz:'نەورۆز',s_ring:'ئەلقە',s_rings:'خەت',s_arc:'کەڤان',s_sun:'رۆژ',s_wave:'پێل',s_flag:'ئالا',s_sash:'پشتێن',s_corner:'قۆژبن',
   flagDay:'رۆژا ئالایا کوردستانێ',newroz:'نەورۆز پیرۆز بیت',texts:['بژی کوردستان','ئالایا کوردستانێ','کوردستان']},
  ar:{title:'إطار علم كوردستان',install:'تثبيت التطبيق',installT:'التثبيت على آيفون',ios1:'اضغط زر المشاركة (Share) في شريط Safari.',ios2:'اختر «إضافة إلى الشاشة الرئيسية»، ثم اضغط إضافة.',iosApp:'افتح هذه الصفحة في Safari أولاً (القائمة ••• ← فتح في المتصفح).',gotIt:'حسنًا',add:'أضف صورتك أو الفيديو',upload:'اختر صورة أو فيديو',change:'تغيير الصورة أو الفيديو',frame:'الإطار',adjust:'تعديل',text:'النص',animate:'تحريك',alpha:'وضوح العلم',size:'حجم الإطار',zoom:'تكبير',speed:'السرعة',start:'البداية',length:'المدة',enhance:'تحسين الصورة',reset:'إعادة الضبط',showText:'إظهار النص',picture:'صورة',story:'ستوري',video:'فيديو',save:'حفظ',close:'إغلاق',cancel:'إلغاء',footer:'صورك ومقاطعك لا تغادر جهازك أبداً.',privacy:'الخصوصية',privacy1:'صورك ومقاطع الفيديو لا تغادر جهازك أبدًا. كل شيء يُصنع داخل متصفحك.',privacy2:'نحصي الزيارات والصور المحفوظة باستخدام GoatCounter، دون ملفات تعريف الارتباط أو بيانات شخصية.',privacy3:'تُحفظ إعداداتك، مثل اللغة، على هذا الجهاز فقط.',
@@ -306,7 +307,7 @@ const T={
   eVideo:'صيغة الفيديو هذه غير مدعومة هنا.',ePhoto:'صيغة الصورة هذه غير مدعومة. جرّب JPG أو PNG.',eType:'اختر صورة أو فيديو.',eBig:'هذه الصورة كبيرة جدًا. استخدم صورة أصغر من 40 ميغابايت.',eVidBig:'هذا الفيديو كبير جدًا. استخدم فيديو أصغر من 500 ميغابايت.',eVidLong:'هذا الفيديو طويل جدًا. استخدم فيديو أقصر من 10 دقائق.',eHeic:'هذا المتصفح لا يفتح صور HEIC. اختر صورة JPG.',vMax:'يُستخدم 60 ثانية فقط من الفيديو. اختر البداية أدناه.',eGif:'تعذّر إنشاء GIF في هذا المتصفح.',eRec:'الفيديو غير مدعوم في هذا المتصفح.',eRecFail:'فشل التسجيل. حاول مرة أخرى.',upd:'يتوفر إصدار جديد.',reload:'إعادة التحميل',wCompat:'يحفظ هذا المتصفح الفيديو بصيغة قد لا يشغّلها آيفون وإنستغرام. للحصول على أفضل نتيجة استخدم Safari أو Chrome على هاتفك.',eSave:'تعذّر الحفظ هنا. اضغط مطولاً على النتيجة لحفظها.',
   nextT:'الآن اجعلها صورة حسابك',challenge:'تحدَّ صديقاً',share:'وضعتُ علم كوردستان على صورة حسابي. شارك في التحدي:',copied:'تم نسخ الرابط',count:'{n} صورة بإطار العلم',
   storyTitle:'وضعتُ علم كوردستان على صورتي',storyCta:'اصنع صورتك',
-  a_play:'تشغيل',a_pause:'إيقاف مؤقت',a_sound:'الصوت',a_cmp:'اضغط مطولاً لرؤية الأصل',a_crop:'دائرة أو مربع',a_undo:'تراجع',a_lang:'اللغة',
+  a_play:'تشغيل',a_pause:'إيقاف مؤقت',a_sound:'الصوت',a_cmp:'اضغط مطولاً لرؤية الأصل',a_crop:'دائرة أو مربع',a_undo:'تراجع',a_redo:'إعادة',redone:'تمت الإعادة',fit:'ملاءمة الصورة',a_stage:'الصورة. تحرّكها مفاتيح الأسهم، ويكبّرها ويصغّرها + و −، ويعيدها 0 إلى الوضع الملائم.',a_lang:'اللغة',
   s_flagday:'يوم العلم',s_newroz:'نوروز',s_ring:'حلقة',s_rings:'خطوط',s_arc:'قوس',s_sun:'شمس',s_wave:'موجة',s_flag:'علم',s_sash:'وشاح',s_corner:'زاوية',
   flagDay:'يوم علم كوردستان',newroz:'نوروز سعيد',texts:['بژی کوردستان','عاش كوردستان','كوردستان']}
 };
@@ -471,7 +472,7 @@ function drawThumbs(){document.querySelectorAll('.sty canvas').forEach(cn=>rende
 $('styles').innerHTML=STYLES.map(k=>`<button class="sty${SPECIAL.has(k)?' sp':''}" type="button" data-s="${k}" aria-pressed="false"><canvas width="150" height="150"></canvas><span></span></button>`).join('');
 function buildChips(){const list=t('texts');$('chips').innerHTML=list.map(()=>'<button class="chip" type="button" dir="auto"></button>').join('');[...$('chips').children].forEach((b,i)=>{b.textContent=list[i];b.dataset.v=list[i]});syncChips()}
 function syncChips(){[...$('chips').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st.text))}
-function syncReset(){$('reset').disabled=Object.keys(DEF).every(k=>Math.abs(st[k]-DEF[k])<1e-6)}
+function syncReset(){$('reset').disabled=Object.keys(DEF).every(k=>Math.abs(st[k]-DEF[k])<1e-6);$('fit').disabled=['zoom','ox','oy'].every(k=>Math.abs(st[k]-DEF[k])<1e-6)}
 function setVal(id,v){$(id).value=v;$(id+'V').textContent=v+'%'}
 function toast(m){const e=$('toast');e.textContent=m;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),Math.max(2200,m.length*70))}
 function fmt(sec){sec=Math.max(0,Math.round(sec));return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')}
@@ -635,6 +636,14 @@ stage.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set
  draw();syncReset()});
 const up=e=>{pts.delete(e.pointerId);g0=pts.size?gest():null;if(!pts.size)commit()};
 stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
+/* Keyboard: arrow keys move the photo (Shift: larger steps), + and − zoom, 0 fits it. Same limits as dragging and the wheel. */
+function fit(){st.moved=true;Object.assign(st,{zoom:1,ox:0,oy:0});setVal('zoom',100);draw();syncReset();commit()}
+$('fit').addEventListener('click',fit);
+stage.addEventListener('keydown',e=>{if(e.target!==stage||e.ctrlKey||e.metaKey||e.altKey)return;
+ const step=e.shiftKey?.05:.01,k=e.key;let z=st.zoom;
+ if(k==='ArrowLeft')st.ox-=step;else if(k==='ArrowRight')st.ox+=step;else if(k==='ArrowUp')st.oy-=step;else if(k==='ArrowDown')st.oy+=step;
+ else if(k==='+'||k==='=')z+=.05;else if(k==='-'||k==='_')z-=.05;else if(k==='0'){e.preventDefault();fit();return}else return;
+ e.preventDefault();st.moved=true;st.zoom=Math.min(3,Math.max(1,z));setVal('zoom',Math.round(st.zoom*100));draw();syncReset();clearTimeout(commit.h);commit.h=setTimeout(commit,400)});
 stage.addEventListener('wheel',e=>{e.preventDefault();st.moved=true;st.zoom=Math.min(3,Math.max(1,st.zoom-Math.sign(e.deltaY)*.08));setVal('zoom',Math.round(st.zoom*100));draw();syncReset();clearTimeout(commit.h);commit.h=setTimeout(commit,400)},{passive:false});
 
 /* export */
@@ -676,13 +685,17 @@ $('pngBtn').addEventListener('click',()=>{openSheet(t('picture'));draw();cv.toBl
 
 
 /* undo */
-const hist=[];let lastSnap='';
+const hist=[],fut=[];let lastSnap='';
 function snap(){return JSON.stringify({style:st.style,size:st.size,alpha:st.alpha,zoom:st.zoom,ox:st.ox,oy:st.oy,text:st.text,useText:st.useText,anim:st.anim,enhance:st.enhance})}
-function commit(){const x=snap();if(x===lastSnap)return;hist.push(lastSnap);if(hist.length>60)hist.shift();lastSnap=x;$('undo').disabled=false}
+function commit(){const x=snap();if(x===lastSnap)return;hist.push(lastSnap);if(hist.length>60)hist.shift();fut.length=0;lastSnap=x;syncHist()}
+function syncHist(){$('undo').disabled=!hist.length;$('redo').disabled=!fut.length}
 function syncAll(){setVal('zoom',Math.round(st.zoom*100));setVal('size',st.size);setVal('alpha',st.alpha);$('txt').value=st.text;$('useText').checked=st.useText;$('txt').disabled=!st.useText;$('enh').checked=st.enhance;syncChips();setStyle(st.style);setAnim(st.anim);syncReset();drawThumbs()}
-function undo(){if(!hist.length)return;Object.assign(st,JSON.parse(hist.pop()));lastSnap=snap();syncAll();$('undo').disabled=!hist.length;toast(t('undone'));buzz()}
-$('undo').addEventListener('click',undo);
-addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==='z'&&document.activeElement!==$('txt')){e.preventDefault();undo()}});
+function undo(){if(!hist.length)return;fut.push(lastSnap);Object.assign(st,JSON.parse(hist.pop()));lastSnap=snap();syncAll();syncHist();toast(t('undone'));buzz()}
+function redo(){if(!fut.length)return;hist.push(lastSnap);Object.assign(st,JSON.parse(fut.pop()));lastSnap=snap();syncAll();syncHist();toast(t('redone'));buzz()}
+$('undo').addEventListener('click',undo);$('redo').addEventListener('click',redo);
+/* Ctrl/Cmd+Z undoes; Ctrl/Cmd+Shift+Z and Ctrl+Y redo. Not while typing in the text box, which has its own undo. */
+addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey)||document.activeElement===$('txt'))return;const k=e.key.toLowerCase();
+ if(k==='z'&&!e.shiftKey){e.preventDefault();undo()}else if((k==='z'&&e.shiftKey)||(k==='y'&&!e.metaKey)){e.preventDefault();redo()}});
 function buzz(){try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}}
 
 /* story */
