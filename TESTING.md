@@ -26,6 +26,7 @@ npm test
 | languages | English, Sorani, Badini and Arabic set `lang` and `dir`, and the choice survives a reload |
 | resources (`tests/resources.spec.js`) | After 5 uploads and 8 exports only the current media keeps an object URL; a failed upload releases its URL and keeps the current photo; no canvas capture track stays live after a video export or a cancelled one; clip sound still works on a second export; a video replaced by a photo is fully released |
 | limits (`tests/limits.spec.js`) | 48 MP photo accepted and drawn from a 2160 px copy; over 50 MP, over 40 MB, video over 500 MB and over 10 minutes refused with the right message, keeping the current media; 90 s video accepted with the 60 s note; files with no type recognised; empty file and HEIC messages |
+| exports (`tests/export.spec.js`) | The PNG is pixel-for-pixel the preview for every frame, and with Enhance, text off and lower flag strength; Story is 1080 × 1920 in every language, with the stripes, the photo circle and its white edge in place |
 | accessibility | Runs axe-core and prints violations. Report only for now; it becomes blocking with issue #13 |
 
 Every test fails if the page throws an error or logs a console error. Requests to other sites (Google Fonts) are stubbed, so the tests don't need the internet.
