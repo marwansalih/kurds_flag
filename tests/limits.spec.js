@@ -67,18 +67,26 @@ test('a 48-megapixel photo is accepted and redraws fast (downscaled on import)',
       return draw.call(this, src, ...a);
     };
   });
+  // Time the redraw itself: the app redraws in the animation frame after a slider change (#12).
   const times = [];
   for (let i = 0; i < 5; i++) {
-    times.push(await page.evaluate((v) => {
+    times.push(await page.evaluate(async (v) => {
+      const raf = window.requestAnimationFrame;
+      let spent = 0;
+      // @ts-ignore
+      window.requestAnimationFrame = (cb) => raf.call(window, (t) => { const s = performance.now(); cb(t); spent += performance.now() - s; });
+      await new Promise((r) => raf.call(window, () => r(null))); // the loop now runs through the wrapper
+      spent = 0;
       const e = /** @type {HTMLInputElement} */ (document.getElementById('zoom'));
       e.value = String(v);
-      const t = performance.now();
       e.dispatchEvent(new Event('input'));
-      return performance.now() - t;
+      await new Promise((r) => raf.call(window, () => raf.call(window, () => r(null))));
+      window.requestAnimationFrame = raf;
+      return spent;
     }, 110 + i * 10));
   }
   times.sort((a, b) => a - b);
-  console.log('redraw ms with a 48 MP source:', times.map((x) => x.toFixed(1)).join(' '));
+  console.log('redraw ms with a 48 MP source (per frame after a slider change):', times.map((x) => x.toFixed(1)).join(' '));
   // @ts-ignore
   expect(await page.evaluate(() => window.__maxSide)).toBe(2160);
   expect(times[2]).toBeLessThan(40); // loose: CI machines vary

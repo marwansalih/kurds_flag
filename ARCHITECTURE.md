@@ -44,7 +44,7 @@ render(ctx, size, style, t, text)
   3. frame(): draws the chosen frame onto an offscreen layer canvas
   4. composite the layer with globalAlpha = flag strength
       │
-      ├─► preview canvas 1080 × 1080 (redrawn on every change and every animation frame)
+      ├─► preview canvas 1080 × 1080 (draw() marks it dirty; the animation loop redraws at most once per frame; curved text is cached per text, size and colour)
       ├─► thumbnails 150 × 150 × 10
       ├─► PNG: canvas.toBlob
       ├─► Story: new 1080 × 1920 canvas, 900 px render clipped to a circle

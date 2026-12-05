@@ -346,11 +346,12 @@ function flagCanvas(w,h,text){
 }
 function ripple(c,F,cx,cy,ang,amp,T,waves){
  const w=F.width,h=F.height,col=Math.max(2,Math.round(w/320));
- c.save();c.translate(cx,cy);c.rotate(ang);
+ let fill=null;c.save();c.translate(cx,cy);c.rotate(ang);
  for(let x=0;x<w;x+=col){
   const ph=x/w*Math.PI*waves-T*TAU,dy=Math.sin(ph)*amp*(.35+.65*x/w),sh=Math.cos(ph);
   c.drawImage(F,x,0,col,h,x-w/2,dy-h/2,col+1,h);
-  c.fillStyle=sh>0?`rgba(255,255,255,${(sh*.14).toFixed(3)})`:`rgba(0,0,0,${(-sh*.2).toFixed(3)})`;c.fillRect(x-w/2,dy-h/2,col+1,h);
+  const lit=sh>0;if(lit!==fill){fill=lit;c.fillStyle=lit?'#fff':'#000'}
+  c.globalAlpha=Math.round(+(lit?sh*.14:-sh*.2).toFixed(3)*255)/255;c.fillRect(x-w/2,dy-h/2,col+1,h);c.globalAlpha=1;
  }
  c.restore();
 }
@@ -370,21 +371,37 @@ function photo(c,s){
  if(FILTER)c.filter='none';
 }
 const FILTER='filter' in CanvasRenderingContext2D.prototype;
-function textStrip(fs,text,col,stroke){
+/* Small LRU caches for drawn text; cleared when a font finishes loading. */
+const strips=new Map(),arcs=new Map();
+function cached(m,k,make,max){let v=m.get(k);if(v){m.delete(k);m.set(k,v);return v}v=make();m.set(k,v);if(m.size>max)m.delete(m.keys().next().value);return v}
+function textStrip(fs,text,col,stroke){return cached(strips,[fs,text,col,stroke].join('|'),()=>makeStrip(fs,text,col,stroke),24)}
+function makeStrip(fs,text,col,stroke){
  const o=document.createElement('canvas'),oc=o.getContext('2d');oc.font=font(fs);
  o.width=Math.ceil(oc.measureText(text).width+fs);o.height=Math.ceil(fs*1.6);oc.font=font(fs);oc.textAlign='center';oc.textBaseline='middle';
  if(stroke){oc.lineJoin='round';oc.lineWidth=fs*.22;oc.strokeStyle=stroke;oc.strokeText(text,o.width/2,o.height/2)}
  oc.fillStyle=col;oc.fillText(text,o.width/2,o.height/2);return o;
 }
+/* Text along a circle, drawn as thin slices of a flat strip. The result is cached as one small canvas, so animation frames draw it with a single call. */
 function arcText(c,s,rad,fs,text,col,stroke,top){
  if(!text)return;
+ const cpu=!!(c.getContextAttributes&&c.getContextAttributes().willReadFrequently);
+ const a=cached(arcs,[s,rad,fs,text,col,stroke,top,cpu].join('|'),()=>makeArc(s,rad,fs,text,col,stroke,top,cpu),12);
+ c.drawImage(a.o,a.x,a.y);
+}
+function makeArc(s,rad,fs,text,col,stroke,top,cpu){
  let o=textStrip(fs,text,col,stroke);const max=Math.PI*rad*.88;
  if(o.width>max)o=textStrip(fs*max/o.width,text,col,stroke);
- const th=o.height,step=2,R=s/2;
+ const th=o.height,step=2,R=s/2,hd=Math.hypot(step/2+.3,th/2)+1,sl=[];
+ let x0=s,y0=s,x1=0,y1=0;
  for(let x=0;x<o.width;x+=step){
-  const a=top?-Math.PI/2-o.width/rad/2+(x+step/2)/rad:Math.PI/2+o.width/rad/2-(x+step/2)/rad;
-  c.save();c.translate(R+rad*Math.cos(a),R+rad*Math.sin(a));c.rotate(top?a+Math.PI/2:a-Math.PI/2);c.drawImage(o,x,0,step,th,-step/2-.3,-th/2,step+.6,th);c.restore();
+  const a=top?-Math.PI/2-o.width/rad/2+(x+step/2)/rad:Math.PI/2+o.width/rad/2-(x+step/2)/rad,px=R+rad*Math.cos(a),py=R+rad*Math.sin(a);
+  sl.push([x,a,px,py]);x0=Math.min(x0,px-hd);y0=Math.min(y0,py-hd);x1=Math.max(x1,px+hd);y1=Math.max(y1,py+hd);
  }
+ x0=Math.max(0,Math.floor(x0));y0=Math.max(0,Math.floor(y0));x1=Math.min(s,Math.ceil(x1));y1=Math.min(s,Math.ceil(y1));
+ const out=document.createElement('canvas');out.width=Math.max(1,x1-x0);out.height=Math.max(1,y1-y0);
+ const c=out.getContext('2d',cpu?{willReadFrequently:true}:undefined);
+ for(const [x,a,px,py] of sl){c.save();c.translate(px-x0,py-y0);c.rotate(top?a+Math.PI/2:a-Math.PI/2);c.drawImage(o,x,0,step,th,-step/2-.3,-th/2,step+.6,th);c.restore()}
+ return {o:out,x:x0,y:y0};
 }
 function flatText(c,x,y,fs,text,maxW){
  c.save();c.font=font(fs);const m=c.measureText(text).width;if(m>maxW)c.font=font(fs*maxW/m);
@@ -465,7 +482,10 @@ function render(c,s,style,T,showText,bare){
  frame(lc,s,style,T,showText?st.text.trim():'');
  c.save();c.globalAlpha=st.alpha/100;c.drawImage(Ly,0,0);c.restore();
 }
-function draw(){render(ctx,S,st.style,st.t,st.useText,st.compare)}
+/* draw() asks for a redraw on the next animation frame (at most one per frame); paint() redraws now. */
+let need=false;
+function draw(){need=true}
+function paint(){need=false;render(ctx,S,st.style,st.t,st.useText,st.compare)}
 function drawThumbs(){document.querySelectorAll('.sty canvas').forEach(cn=>render(cn.getContext('2d'),cn.width,cn.parentNode.dataset.s,.2,false))}
 
 /* UI */
@@ -503,7 +523,8 @@ $('enh').addEventListener('change',e=>{st.enhance=e.target.checked;draw();drawTh
 $('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;st.text=b.dataset.v;$('txt').value=st.text;if(!st.useText){st.useText=true;$('useText').checked=true;$('txt').disabled=false}syncChips();draw();store.set();commit()});
 $('txt').addEventListener('input',e=>{st.text=e.target.value;syncChips();draw();store.set();clearTimeout(commit.h);commit.h=setTimeout(commit,700)});
 $('useText').addEventListener('change',e=>{st.useText=e.target.checked;$('txt').disabled=!st.useText;draw();store.set();commit()});
-['zoom','size','speed','alpha'].forEach(id=>$(id).addEventListener('input',e=>{const v=+e.target.value;st[id]=id==='zoom'?v/100:v;$(id+'V').textContent=v+'%';if(id==='zoom')st.moved=true;draw();if(id==='size'||id==='alpha')drawThumbs();syncReset();store.set()}));
+['zoom','size','speed','alpha'].forEach(id=>$(id).addEventListener('input',e=>{const v=+e.target.value;st[id]=id==='zoom'?v/100:v;$(id+'V').textContent=v+'%';if(id==='zoom')st.moved=true;draw();syncReset();store.set()}));
+['size','alpha'].forEach(id=>$(id).addEventListener('change',drawThumbs));
 ['zoom','size','alpha'].forEach(id=>$(id).addEventListener('change',()=>commit()));
 $('reset').addEventListener('click',()=>{Object.assign(st,DEF);setVal('zoom',100);setVal('size',10);setVal('alpha',100);draw();drawThumbs();syncReset();store.set();commit();toast(t('resetDone'))});
 $('crop').addEventListener('click',()=>$('stage').classList.toggle('sq'));
@@ -681,7 +702,7 @@ $('challenge').addEventListener('click',async()=>{
  try{if(navigator.share){await navigator.share({title:t('title'),text,url});return}}catch(e){if(e&&e.name==='AbortError')return}
  try{await navigator.clipboard.writeText(text+' '+url);toast(t('copied'))}catch(e){location.href='https://wa.me/?text='+encodeURIComponent(text+' '+url)}
 });
-$('pngBtn').addEventListener('click',()=>{openSheet(t('picture'));draw();cv.toBlob(b=>ready(b,'kurdistan-profile.png','png'),'image/png')});
+$('pngBtn').addEventListener('click',()=>{openSheet(t('picture'));paint();cv.toBlob(b=>ready(b,'kurdistan-profile.png','png'),'image/png')});
 
 
 /* undo */
@@ -798,7 +819,7 @@ function loop(now){const dt=Math.min(.1,(now-last)/1000);last=now;let dirty=fals
   if(!busy&&!vid.paused&&(vid.currentTime>=st.vStart+st.vLen||vid.currentTime<st.vStart-.2||vid.ended)){vid.currentTime=st.vStart;if(vid.paused)vid.play().catch(()=>{})}
   if(!vid.paused)dirty=true;
  }
- if(dirty)draw();requestAnimationFrame(loop)}
+ if(dirty||need)paint();requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 vid.addEventListener('ended',()=>{if(!busy){vid.currentTime=st.vStart;vid.play().catch(()=>{})}});
 
@@ -844,6 +865,8 @@ setVal('size',st.size);setVal('alpha',st.alpha);setVal('speed',st.speed);
 $('enh').checked=st.enhance;$('enhRow').hidden=!FILTER;syncMute();setStyle(st.style);setAnim(!!st.anim);syncReset();
 applyLang(detectLang());lastSnap=snap();
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{fc.clear();draw();drawThumbs()});
+/* A font that loads later (Vazirmatn on a language switch) replaces text drawn with a fallback font. */
+if(document.fonts&&document.fonts.addEventListener)document.fonts.addEventListener('loadingdone',()=>{fc.clear();strips.clear();arcs.clear();draw();drawThumbs()});
 }
 </script>
 </body>

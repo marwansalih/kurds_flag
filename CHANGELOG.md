@@ -15,6 +15,11 @@
 - The Facebook button uses Facebook's current blue (#0866FF) and the Instagram gradient is slightly darker, so their white text meets WCAG AA.
 - The green behind white text on the main buttons and the selected text chip is slightly darker (#25863F, 4.6:1 contrast; was 4.2:1), so the text meets WCAG AA. The flag green in frames is unchanged (#13).
 
+### Changed (performance)
+- Curved frame text is drawn once and reused, so animated Flag Day, Newroz, Ring, Rings, Arc and Sun frames redraw 2–6 times faster (#12).
+- Sliders and dragging redraw at most once per screen refresh, and the frame thumbnails update when a slider is released instead of on every step (#12).
+- Text drawn before a font finished loading is redrawn with the right font.
+
 ### Changed (Kurdish font)
 - Kurdish and Arabic text now uses Vazirmatn (SIL OFL, self-hosted), which has every Kurdish letter. Before, the letters ڕ ۆ ڵ ێ ە came from each device's own font, so Kurdish words mixed two fonts. Rubik stays for Latin text (#35).
 
