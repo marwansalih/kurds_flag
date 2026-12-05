@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Fixed
+- Uploaded photos and videos, export previews and downloads no longer leak memory: old object URLs are released, the canvas capture track is stopped after recording or cancelling, and a replaced video releases its decoder. A failed upload releases its URL (#2).
+
 ### Added
 - Automated smoke tests (Playwright) around the current app, and CI on every pull request (#1). No change to the app itself.
 

@@ -1,68 +1,10 @@
 // @ts-check
 // Smoke tests around the current single-file app. They only use the public UI
 // and must keep passing through every refactor.
-const { test, expect } = require('@playwright/test');
-const fs = require('node:fs');
 const path = require('node:path');
+const { test, expect, open, FIX, STYLES, LANGS, fingerprint, setAnimate, exportFile } = require('./helpers');
 
-const FIX = path.join(__dirname, 'fixtures');
-const STYLES = ['flagday', 'newroz', 'ring', 'rings', 'arc', 'sun', 'wave', 'flag', 'sash', 'corner'];
-const LANGS = { en: 'ltr', ckb: 'rtl', bdn: 'rtl', ar: 'rtl' };
-
-// Third-party requests (Google Fonts) are stubbed so tests don't depend on the network.
-// Page errors and console errors are collected and checked after each test.
-test.beforeEach(async ({ page }, info) => {
-  await page.route(/^https?:\/\/(?!localhost)/, (route) =>
-    route.fulfill({ status: 200, contentType: route.request().resourceType() === 'stylesheet' ? 'text/css' : 'text/plain', body: '' }),
-  );
-  const errors = [];
-  page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
-  page.on('console', (m) => { if (m.type() === 'error') errors.push(`console: ${m.text()}`); });
-  // @ts-ignore
-  info.errors_ = errors;
-  await page.goto('/');
-  await expect(page.locator('.sty')).toHaveCount(STYLES.length);
-});
-
-test.afterEach(async ({}, info) => {
-  // @ts-ignore
-  const errors = info.errors_ || [];
-  // @ts-ignore
-  const allowed = info.allowedErrors || [];
-  expect(errors.filter((e) => !allowed.some((a) => a.test(e)))).toEqual([]);
-});
-
-/** Small fingerprint of the preview canvas (sampled grid of pixels). */
-const fingerprint = (page) =>
-  page.evaluate(() => {
-    const cv = /** @type {HTMLCanvasElement} */ (document.getElementById('cv'));
-    const c = document.createElement('canvas');
-    c.width = c.height = 32;
-    const x = /** @type {CanvasRenderingContext2D} */ (c.getContext('2d'));
-    x.drawImage(cv, 0, 0, 32, 32);
-    const d = x.getImageData(0, 0, 32, 32).data;
-    let h = 0;
-    for (let i = 0; i < d.length; i++) h = (h * 31 + d[i]) >>> 0;
-    const colours = new Set();
-    for (let i = 0; i < d.length; i += 4) colours.add((d[i] >> 4) * 256 + (d[i + 1] >> 4) * 16 + (d[i + 2] >> 4));
-    return { h, colours: colours.size };
-  });
-
-const setAnimate = async (page, on) => {
-  if ((await page.locator('#anim').isChecked()) !== on) await page.locator('.sw:has(#anim)').click();
-  await expect(page.locator('#anim')).toBeChecked({ checked: on });
-};
-
-/** Clicks an export button, waits for the result and returns the downloaded bytes and name. */
-async function exportFile(page, buttonId, timeout = 30_000) {
-  await page.click(`#${buttonId}`);
-  await expect(page.locator('#ovSave')).toBeEnabled({ timeout });
-  const [download] = await Promise.all([page.waitForEvent('download'), page.click('#ovSave')]);
-  const file = await download.path();
-  const bytes = fs.readFileSync(/** @type {string} */ (file));
-  await page.click('#ovClose');
-  return { bytes, name: download.suggestedFilename() };
-}
+test.beforeEach(({ page }) => open(page));
 
 const pngSize = (b) => ({ w: b.readUInt32BE(16), h: b.readUInt32BE(20) });
 

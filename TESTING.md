@@ -2,7 +2,7 @@
 
 ## Automated tests
 
-The smoke tests drive the real app in Chromium through its public UI. They don't change the app and need no build.
+The tests drive the real app in Chromium through its public UI. They don't change the app and need no build.
 
 ```sh
 npm install
@@ -24,6 +24,7 @@ npm test
 | animated video | Download is an MP4 or WebM file with the right signature |
 | clip | An uploaded WebM clip exports as a video |
 | languages | English, Sorani, Badini and Arabic set `lang` and `dir`, and the choice survives a reload |
+| resources (`tests/resources.spec.js`) | After 5 uploads and 8 exports only the current media keeps an object URL; a failed upload releases its URL and keeps the current photo; no canvas capture track stays live after a video export or a cancelled one; clip sound still works on a second export; a video replaced by a photo is fully released |
 | accessibility | Runs axe-core and prints violations. Report only for now; it becomes blocking with issue #13 |
 
 Every test fails if the page throws an error or logs a console error. Requests to other sites (Google Fonts) are stubbed, so the tests don't need the internet.
