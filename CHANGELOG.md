@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Added (keyboard)
+- Redo: a button next to Undo, and Ctrl+Shift+Z or Ctrl+Y. A new change clears the redo history (#13).
+- The photo can be positioned with the keyboard: focus the preview, then arrow keys move it (Shift for larger steps), + and − zoom, 0 fits it.
+- A Fit photo button next to Reset adjustments resets only the photo's position and zoom.
+
 ### Changed (accessibility)
 - The Upload buttons can now be reached and used with the keyboard (Enter or Space). Before, keyboard users couldn't add a photo (#13).
 - The result dialog moves focus to itself when it opens, keeps Tab inside, and returns focus to the button that opened it when closed.
