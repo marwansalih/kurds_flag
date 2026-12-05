@@ -1,6 +1,6 @@
 // Kurdistan Flag Frame: the app (moved out of index.html, issue #15).
 // Loaded as an ES module: strict mode, runs after the page is parsed.
-// Constants, translations, drawing, frames, media, export, state and the Story are modules in src/; the rest moves there step by step (see ARCHITECTURE.md).
+// Constants, translations, drawing, frames, media, export, state, the Story and the result sheet are modules in src/; the rest moves there step by step (see ARCHITECTURE.md).
 import { S, PERIOD, MAXVID, SITE, STYLES, SPECIAL, DEF, LIM } from './src/constants.js';
 import { loadStrings, t, lang, setLang, isRtl, allTexts, HTML_LANG } from './src/i18n.js';
 import { clearTextCaches } from './src/draw.js';
@@ -9,6 +9,7 @@ import { CAN_FILTER, mediaSize, drawMedia, faceFocus, sniff, probeVideo, loadIma
 import { gifEncoder, recType, inspectVideo } from './src/export.js';
 import { createState, loadPrefs, applyPrefs, savePrefs, detectLang, seasonal, snapshot, History } from './src/state.js';
 import { renderStory } from './src/story.js';
+import { createSheet } from './src/sheet.js';
 
 await loadStrings();
 {
@@ -193,22 +194,11 @@ stage.addEventListener('wheel',e=>{e.preventDefault();st.moved=true;st.zoom=Math
 
 /* export */
 let result=null,busy=false,cancelRec=null;
-/* Result sheet: focus moves in on open, Tab stays inside, focus returns to the button that opened it. */
-let opener=null;
-function focusables(){return [...$('ov').querySelectorAll('button,a[href],video[controls]')].filter(e=>!e.disabled&&e.offsetParent!==null)}
-function hideSheet(){$('ov').classList.remove('on');$('ov').removeAttribute('aria-busy');const o=opener;opener=null;if(o&&o.isConnected)o.focus()}
-function barDone(){$('bar').hidden=true;$('ov').removeAttribute('aria-busy')}
-function prog(f){const v=Math.round(Math.min(1,Math.max(0,f))*100);$('barI').style.width=v+'%';$('bar').setAttribute('aria-valuenow',v)}
-$('ov').addEventListener('keydown',e=>{if(e.key!=='Tab')return;const f=focusables();if(!f.length)return;const a=f[0],z=f[f.length-1];
- if(e.shiftKey&&(document.activeElement===a||!$('ov').contains(document.activeElement))){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}});
-function openSheet(title){if(!$('ov').classList.contains('on'))opener=document.activeElement;$('ovT').textContent=title;$('ov').classList.add('on');$('ov').setAttribute('aria-busy','true');$('ovSave').disabled=true;$('ovMsg').textContent='';$('bar').hidden=false;$('ovImg').hidden=false;$('ovImg').removeAttribute('src');$('ovVid').hidden=true;$('next').hidden=true;$('ovClose').textContent=busy?t('cancel'):t('close');prog(0);$('ovClose').focus()}
-function ready(blob,name,kind){
- result={blob,name,kind};const u=setUrl('result',blob);barDone();$('ovSave').disabled=false;$('ovClose').textContent=t('close');
- if(kind==='video'){$('ovVid').src=u;$('ovVid').hidden=false;$('ovImg').hidden=true}else $('ovImg').src=u;
- $('ovMsg').textContent=kind==='gif'?t('rGif'):kind==='video'?t('rVid'):kind==='story'?t('rStory'):t('rPic');$('ovImg').classList.toggle('tall',kind==='story');
- $('next').hidden=false;$('next').querySelector('strong').hidden=kind!=='png';$('ovSave').focus();
-}
-function closeSheet(){if(cancelRec){cancelRec();return}if(!$('ov').classList.contains('on'))return;hideSheet();const v=$('ovVid');v.pause();v.removeAttribute('src');v.load();$('ovImg').removeAttribute('src');result=null;setUrl('result',null)}
+/* result sheet: src/sheet.js (focus moves in on open, Tab stays inside, focus returns to the opener) */
+const sheet=createSheet();
+function openSheet(title){sheet.open(title,busy)}
+function ready(blob,name,kind){result={blob,name,kind};sheet.show(setUrl('result',blob),kind)}
+function closeSheet(){if(cancelRec){cancelRec();return}if(!sheet.isOpen())return;sheet.clear();result=null;setUrl('result',null)}
 $('ovClose').addEventListener('click',closeSheet);
 $('ov').addEventListener('click',e=>{if(e.target===$('ov')&&!busy)closeSheet()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!busy)closeSheet()});
@@ -219,7 +209,7 @@ $('ovSave').addEventListener('click',async()=>{
    if(navigator.canShare&&matchMedia('(pointer:coarse)').matches&&navigator.canShare({files:[file]}))await navigator.share({files:[file]});
    else{const a=document.createElement('a');a.href=urls.result;a.download=name;document.body.appendChild(a);a.click();a.remove()}}
   buzz();toast(t('saved'));track('save-'+name.split('.').pop());
- }catch(e){if(e&&e.name!=='AbortError')$('ovMsg').textContent=t('eSave')}
+ }catch(e){if(e&&e.name!=='AbortError')sheet.message(t('eSave'))}
 });
 $('challenge').addEventListener('click',async()=>{
  const url=/github\.io$/.test(location.hostname)?location.origin+location.pathname:SITE,text=t('share');
@@ -250,7 +240,7 @@ $('gifBtn').addEventListener('click',async()=>{
  if(busy)return;busy=true;openSheet('GIF');
  let cancelled=false,enc=null;
  const end=()=>{busy=false;cancelRec=null;if(enc)enc.stop()};
- cancelRec=()=>{cancelled=true;end();hideSheet()};
+ cancelRec=()=>{cancelled=true;end();sheet.hide()};
  try{
   const N=30,s=480,o=document.createElement('canvas');o.width=o.height=s;const oc=o.getContext('2d',{willReadFrequently:true});
   const grab=i=>{render(oc,s,st.style,i/N,st.useText);return oc.getImageData(0,0,s,s).data};
@@ -258,10 +248,10 @@ $('gifBtn').addEventListener('click',async()=>{
   const tick=()=>new Promise(r=>setTimeout(r)),f=[];for(const i of [0,10,20]){f.push(new Uint32Array(grab(i).buffer));await tick()}
   const mix=new Uint8ClampedArray(s*s*4),m32=new Uint32Array(mix.buffer);for(let j=0;j<s*s;j++)m32[j]=f[j%3][j];
   enc=await gifEncoder(mix,Math.round(PERIOD*1000/N/(st.speed/100)));
-  for(let i=0;i<N;i++){if(cancelled)return;await enc.add(grab(i),s,s);prog((i+1)/N)}
+  for(let i=0;i<N;i++){if(cancelled)return;await enc.add(grab(i),s,s);sheet.progress((i+1)/N)}
   if(cancelled)return;const bytes=await enc.finish();if(cancelled)return;
   end();ready(new Blob([bytes],{type:'image/gif'}),'kurdistan-profile.gif','gif');
- }catch(e){if(cancelled)return;end();barDone();$('ovMsg').textContent=t('eGif');$('ovClose').textContent=t('close')}
+ }catch(e){if(cancelled)return;end();sheet.fail(t('eGif'))}
 });
 function canRec(){return !!(cv.captureStream&&recType())}
 $('vidBtn').addEventListener('click',async()=>{
@@ -269,23 +259,23 @@ $('vidBtn').addEventListener('click',async()=>{
  const stream=cv.captureStream(30);
  if(isVid&&ensureAudio()){await actx.resume().catch(()=>{});mdest.stream.getAudioTracks().forEach(x=>stream.addTrack(x))}
  const endStream=()=>stream.getTracks().forEach(x=>{stream.removeTrack(x);if(x.kind==='video')x.stop()});
- let rec;try{rec=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:8e6})}catch(e){endStream();openSheet(t('video'));barDone();$('ovMsg').textContent=t('eRec');return}
- busy=true;openSheet(t('video'));$('ovMsg').textContent=(isVid?t('recClip'):t('recording'))+(/mp4/.test(type)?'':' '+t('wCompat'));
+ let rec;try{rec=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:8e6})}catch(e){endStream();openSheet(t('video'));sheet.done();sheet.message(t('eRec'));return}
+ busy=true;openSheet(t('video'));sheet.message((isVid?t('recClip'):t('recording'))+(/mp4/.test(type)?'':' '+t('wCompat')));
  const parts=[];let stopped=false,cancelled=false,failed=false;rec.ondataavailable=e=>{if(e.data.size)parts.push(e.data)};
  const dur=isVid?st.vLen:Math.min(8,2*PERIOD/(st.speed/100)),end=st.vStart+dur;
  const stop=()=>{if(stopped)return;stopped=true;rec.stop();if(isVid){vid.play().catch(()=>{});syncPlay()}};
  cancelRec=()=>{cancelled=true;stop()};
  rec.onerror=()=>{failed=true;stop()};
- const begin=()=>{try{rec.start(250);return true}catch(e){stopped=true;endStream();busy=false;cancelRec=null;barDone();$('ovMsg').textContent=t('eRecFail');$('ovClose').textContent=t('close');return false}};
- rec.onstop=async()=>{endStream();busy=false;cancelRec=null;if(cancelled){hideSheet();return}
+ const begin=()=>{try{rec.start(250);return true}catch(e){stopped=true;endStream();busy=false;cancelRec=null;sheet.fail(t('eRecFail'));return false}};
+ rec.onstop=async()=>{endStream();busy=false;cancelRec=null;if(cancelled){sheet.hide();return}
   const blob=new Blob(parts,{type:type.split(';')[0]});
-  if(failed||!blob.size){barDone();$('ovMsg').textContent=t('eRecFail');$('ovClose').textContent=t('close');return}
+  if(failed||!blob.size){sheet.fail(t('eRecFail'));return}
   const v=await inspectVideo(blob);ready(new Blob(parts,{type:v.mime}),'kurdistan-'+(isVid?'video':'profile')+'.'+v.ext,'video');
-  if(!v.compat)$('ovMsg').textContent=t('rVid')+' '+t('wCompat')};
+  if(!v.compat)sheet.message(t('rVid')+' '+t('wCompat'))};
  if(isVid){vid.pause();vid.currentTime=st.vStart;await /** @type {Promise<void>} */(new Promise(r=>{vid.onseeked=()=>{vid.onseeked=null;r()};setTimeout(r,800)}));vid.onended=stop;if(!begin())return;await vid.play().catch(()=>{});syncPlay()}
  else{st.t=0;if(!begin())return}
  const t0=performance.now();
- const tick=()=>{if(stopped)return;const p=isVid?(vid.currentTime-st.vStart)/dur:(performance.now()-t0)/1000/dur;prog(p);if(p>=1||(isVid&&vid.currentTime>=end-.03))stop();else requestAnimationFrame(tick)};requestAnimationFrame(tick);
+ const tick=()=>{if(stopped)return;const p=isVid?(vid.currentTime-st.vStart)/dur:(performance.now()-t0)/1000/dur;sheet.progress(p);if(p>=1||(isVid&&vid.currentTime>=end-.03))stop();else requestAnimationFrame(tick)};requestAnimationFrame(tick);
 });
 
 let last=performance.now();
