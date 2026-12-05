@@ -68,3 +68,14 @@ for (const lang of Object.keys(LANGS)) {
     expect(ring).toEqual([255, 255, 255]); // white edge around the photo
   });
 }
+
+// Golden images of the curved frame text in each language (self-hosted font, so stable across machines).
+// Update after an intended change with: npx playwright test tests/export.spec.js --update-snapshots
+for (const lang of Object.keys(LANGS)) {
+  test(`curved text renders correctly in ${lang}`, async ({ page }) => {
+    await page.selectOption('#lang', lang);
+    await page.click('.sty[data-s=flagday]');
+    await page.evaluate(() => document.fonts.ready);
+    await expect(page.locator('#cv')).toHaveScreenshot(`flagday-${lang}.png`, { maxDiffPixelRatio: 0.002, mask: [page.locator('#addPill')] });
+  });
+}
