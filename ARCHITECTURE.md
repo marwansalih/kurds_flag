@@ -20,9 +20,13 @@
 - **Service worker:** precaches the new files and serves them network-first, like the page and `app.js`.
 - **Strict types:** `src/` is checked by TypeScript in strict mode (`tsconfig.strict.json`). The modules stay JavaScript with JSDoc, so the repository root still runs without a build.
 
+**Step 3 (done):**
+- **Drawing primitives:** moved to `src/draw.js`, in strict TypeScript: the sun, stripes, flag canvas, waving flag (`ripple`), placeholder person, curved and flat text, rings, corners, medals and pills, with the text and flag caches. `clearTextCaches()` empties all of them when the language changes or a font loads.
+- **No visible change:** every frame in all four languages, the thumbnails and the Story were exported before and after, from the root and from `dist/`, and are byte-identical.
+- **Service worker:** v12 precaches `src/draw.js` and serves it network-first; `index.html` preloads it when served from the root.
+
 **Next steps:** one PR each, with the same tests passing.
-2. The rendering primitives.
-3. The frames registry.
+3. The frames registry (`frame`, `render` and the layer canvases).
 4. Media loading.
 5. Export.
 6. The UI.

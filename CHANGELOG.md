@@ -4,6 +4,7 @@
 
 ### Changed (code structure)
 - Translations are now one JSON file per language in `i18n/`, which is easier for translators to edit. A test checks that every language has the same keys and placeholders. Constants moved to `src/constants.js` (#15, step 2).
+- The drawing primitives (sun, stripes, waving flag, curved text, rings) moved to `src/draw.js`, checked in strict TypeScript. Frames look exactly the same (#15, step 3).
 - The app's CSS and JavaScript moved from `index.html` into `app.css` and `app.js`, an ES module. Nothing changes for users. The service worker loads both fresh together with the page, so an update never mixes a new page with old code (#15).
 - Development tooling: Vite (dev server and static build), TypeScript type checking, ESLint and Prettier, all run in CI.
 - A deploy workflow builds `dist/`, tests it and deploys it to GitHub Pages. It is used once the Pages source is set to GitHub Actions (#16).
