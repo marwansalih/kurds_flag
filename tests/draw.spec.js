@@ -1,5 +1,5 @@
 // @ts-check
-// The drawing primitives (src/draw.js) and the frames registry (src/frames.js), used on their own, without the app (issue #15).
+// The drawing primitives (src/draw.js), the frames registry (src/frames.js) and media loading (src/media.js), used on their own, without the app (issue #15).
 const { test, expect } = require('./helpers');
 
 test('the drawing module works on its own and its caches can be cleared', async ({ page }) => {
@@ -55,4 +55,42 @@ test('the frames registry has every frame style, and each one draws', async ({ p
   for (const n of r.counts) expect(n).toBeGreaterThan(500);
   expect(r.unknown).toBe(0);
   expect(r.proto).toBe(0);
+});
+
+test('the media module sniffs file kinds and places a face', async ({ page }) => {
+  await page.goto('/');
+  const r = await page.evaluate(async () => {
+    const m = await import('./src/media.js');
+    const file = (/** @type {number[]} */ bytes, /** @type {string} */ name, type = '') => new File([new Uint8Array(bytes)], name, { type });
+    const ascii = (/** @type {string} */ s) => [...s].map((c) => c.charCodeAt(0));
+    const kinds = await Promise.all([
+      m.sniff(file([0xff, 0xd8, 0xff, 0xe0], 'a')),
+      m.sniff(file([0x89, ...ascii('PNG')], 'a')),
+      m.sniff(file([0, 0, 0, 0, ...ascii('ftypheic')], 'a')),
+      m.sniff(file([0, 0, 0, 0, ...ascii('ftypavif')], 'a')),
+      m.sniff(file([0, 0, 0, 0, ...ascii('ftypisom')], 'a')),
+      m.sniff(file([0x1a, 0x45, 0xdf, 0xa3], 'a')),
+      m.sniff(file(ascii('hello'), 'a.txt')),
+      m.sniff(file([1], 'IMG_1.HEIC', 'image/heic')),
+      m.sniff(file([1], 'a', 'video/mp4')),
+    ]);
+    // A face in the middle of a 1000 × 1000 photo, 100 px high: zoomed in and moved up to the upper middle.
+    const f = m.faceFocus({ x: 450, y: 450, width: 100, height: 100 }, 1000, 1000, 1080);
+    return { kinds, f, none: m.mediaSize(null) };
+  });
+  expect(r.kinds).toEqual([
+    { kind: 'image', heic: false },
+    { kind: 'image', heic: false },
+    { kind: 'image', heic: true },
+    { kind: 'image', heic: false },
+    { kind: 'video', heic: false },
+    { kind: 'video', heic: false },
+    { kind: '', heic: false },
+    { kind: 'image', heic: true },
+    { kind: 'video', heic: false },
+  ]);
+  expect(r.f.zoom).toBeCloseTo(2.88, 2);
+  expect(r.f.ox).toBeCloseTo(0, 5);
+  expect(r.f.oy).toBeCloseTo(-0.04, 5); // negative: the photo moves up
+  expect(r.none).toEqual([0, 0]);
 });
