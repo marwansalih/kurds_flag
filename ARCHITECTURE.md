@@ -33,8 +33,18 @@
 - **No visible change:** the step 3 exports plus every frame at the largest size, 60% opacity and with the text off (69 files) are byte-identical before and after, from the root and from `dist/`.
 - **Service worker:** v13 precaches `src/frames.js` and serves it network-first.
 
+**Step 5 (done):**
+- **Media:** `src/media.js` (strict TypeScript) holds the parts of loading and drawing a photo or video that don't touch the page:
+  - `sniff()` tells photos from videos by MIME type or first bytes, and spots HEIC;
+  - `probeVideo()` reads a video's length before it replaces the current one;
+  - `loadImage()` opens a photo, refuses one over the pixel limit and downscales a large one once;
+  - `drawMedia()` draws the photo or video with zoom, position and Enhance, or the placeholder person;
+  - `faceFocus()` turns a detected face into zoom and position.
+- **`app.js` keeps:** the video element, object URL ownership, size checks against the limits, face detection itself and the messages.
+- **No visible change:** the step 4 exports, plus a small and a large photo (downscaled and face-centred) loaded, moved with the keyboard and enhanced, are byte-identical before and after, from the root and `dist/`.
+- **Service worker:** v14 precaches `src/media.js`.
+
 **Next steps:** one PR each, with the same tests passing.
-4. Media loading.
 5. Export.
 6. The UI.
 

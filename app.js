@@ -1,10 +1,11 @@
 // Kurdistan Flag Frame: the app (moved out of index.html, issue #15).
 // Loaded as an ES module: strict mode, runs after the page is parsed.
-// Constants, translations, drawing primitives and frames are modules in src/; the rest moves there step by step (see ARCHITECTURE.md).
+// Constants, translations, drawing, frames and media loading are modules in src/; the rest moves there step by step (see ARCHITECTURE.md).
 import { C, S, PERIOD, MAXVID, TAU, SITE, STYLES, SPECIAL, DEF, LIM } from './src/constants.js';
 import { loadStrings, t, lang, setLang, isLang, isRtl, allTexts, HTML_LANG } from './src/i18n.js';
-import { stripes, font, sample, clearTextCaches } from './src/draw.js';
+import { stripes, font, clearTextCaches } from './src/draw.js';
 import { overlayFrame } from './src/frames.js';
+import { CAN_FILTER, mediaSize, drawMedia, faceFocus, sniff, probeVideo, loadImage } from './src/media.js';
 
 await loadStrings();
 {
@@ -25,19 +26,9 @@ if(!st.style)st.style=seasonal();
 
 $('rays').innerHTML=Array.from({length:21},(_,i)=>`<polygon points="32,15 33.6,24 30.4,24" transform="rotate(${i*360/21} 32 32)"/>`).join('');
 
-/* drawing: primitives are in src/draw.js */
-function dims(){const m=st.media;return m?[m.videoWidth||m.naturalWidth||m.width||0,m.videoHeight||m.naturalHeight||m.height||0]:[0,0]}
-function photo(c,s){
- const [mw,mh]=dims();
- if(!mw){sample(c,s);return}
- const k=Math.max(s/mw,s/mh)*st.zoom,w=mw*k,h=mh*k;
- if(st.enhance&&FILTER)c.filter='brightness(1.05) contrast(1.08) saturate(1.2)';
- c.drawImage(st.media,(s-w)/2+st.ox*s,(s-h)/2+st.oy*s,w,h);
- if(FILTER)c.filter='none';
-}
-const FILTER='filter' in CanvasRenderingContext2D.prototype;
+/* drawing: primitives, frames and the photo are drawn by src/draw.js, src/frames.js and src/media.js */
 function render(c,s,style,T,showText,bare){
- c.fillStyle='#fff';c.fillRect(0,0,s,s);photo(c,s);
+ c.fillStyle='#fff';c.fillRect(0,0,s,s);drawMedia(c,s,st.media,st);
  if(bare)return;
  overlayFrame(c,s,style,T,showText?st.text.trim():'',st.size,st.alpha/100);
 }
@@ -112,11 +103,7 @@ async function centreFace(im){
    return faceMod.detectSingleFace(im,new faceMod.TinyFaceDetectorOptions({inputSize:416,scoreThreshold:.4}));
   })(),new Promise((_,no)=>setTimeout(()=>no(new Error('face timeout')),20000))]);
   if(!d||st.media!==im||st.moved)return;
-  const b=d.box,[mw,mh]=dims(),k0=Math.max(S/mw,S/mh);
-  const z=Math.min(3,Math.max(1,.36*S/(b.height*1.25*k0)));const k=k0*z,w=mw*k,h=mh*k;
-  const fx=(b.x+b.width/2)*k,fy=(b.y+b.height/2)*k;
-  let x0=S*.5-fx,y0=S*.46-fy;x0=Math.min(0,Math.max(S-w,x0));y0=Math.min(0,Math.max(S-h,y0));
-  st.zoom=z;st.ox=(x0-(S-w)/2)/S;st.oy=(y0-(S-h)/2)/S;setVal('zoom',Math.round(z*100));draw();syncReset();commit();toast(t('face'));
+  const [mw,mh]=mediaSize(st.media);Object.assign(st,faceFocus(d.box,mw,mh,S));setVal('zoom',Math.round(st.zoom*100));draw();syncReset();commit();toast(t('face'));
  }catch(e){faceReady=null;if(st.media===im)toast(t(navigator.onLine?'faceErr':'faceOff'))}
  finally{tag.hidden=true}
 }
@@ -144,20 +131,7 @@ const urls={};
 function setUrl(owner,blob){if(urls[owner])URL.revokeObjectURL(urls[owner]);urls[owner]=blob?URL.createObjectURL(blob):null;return urls[owner]}
 function dropUrl(u){if(u)URL.revokeObjectURL(u)}
 function releaseVideo(){vid.pause();vid.onloadeddata=vid.onerror=null;vid.removeAttribute('src');vid.load()}
-/* import limits (issue #3) */
-const HEIF=/^(heic|heix|hevc|heim|heis|mif1|msf1)$/;
-/* file kind from the MIME type, or from the first bytes when the type is empty or generic (some Android pickers) */
-async function sniff(f){
- const type=f.type||'',heic=/hei[cf]/i.test(type)||/\.hei[cf]$/i.test(f.name||'');
- if(/^image\//.test(type))return {kind:'image',heic};
- if(/^video\//.test(type))return {kind:'video',heic:false};
- let b;try{b=new Uint8Array(await f.slice(0,12).arrayBuffer())}catch(e){return {kind:'',heic}}
- const str=(i,n)=>String.fromCharCode(...b.slice(i,i+n));
- if(b[0]===0xFF&&b[1]===0xD8&&b[2]===0xFF||str(1,3)==='PNG'||str(0,4)==='GIF8'||str(0,4)==='RIFF'&&str(8,4)==='WEBP')return {kind:'image',heic:false};
- if(str(4,4)==='ftyp'){const brand=str(8,4);if(HEIF.test(brand)||brand==='avif')return {kind:'image',heic:brand!=='avif'};return {kind:'video',heic:false}}
- if(b[0]===0x1A&&b[1]===0x45&&b[2]===0xDF&&b[3]===0xA3)return {kind:'video',heic:false};
- return {kind:'',heic};
-}
+/* import limits (issue #3): checks are in src/media.js */
 async function loadFile(f){
  if(!f)return;
  if(!f.size){toast(t('eType'));return}
@@ -165,10 +139,7 @@ async function loadFile(f){
  if(kind==='video'){
   if(f.size>LIM.videoBytes){toast(t('eVidBig'));return}
   const u=URL.createObjectURL(f);
-  /* read the duration with a separate element first, so a rejected video doesn't replace the current one */
-  const ok=await new Promise(r=>{const p=document.createElement('video');p.preload='metadata';p.muted=true;
-   const done=v=>{p.onloadedmetadata=p.onerror=null;p.removeAttribute('src');p.load();r(v)};
-   p.onloadedmetadata=()=>done(isFinite(p.duration)&&p.duration>LIM.videoSeconds?'long':'ok');p.onerror=()=>done('error');p.src=u});
+  const ok=await probeVideo(u);
   if(ok!=='ok'){dropUrl(u);toast(t(ok==='long'?'eVidLong':'eVideo'));return}
   vid.pause();vid.src=u;vid.muted=!actx&&st.muted;
   vid.onloadeddata=()=>{vid.onloadeddata=vid.onerror=null;dropUrl(urls.media);urls.media=u;st.media=vid;loaded('video',f.name);vid.play().then(syncPlay).catch(syncPlay);
@@ -178,18 +149,9 @@ async function loadFile(f){
  }
  if(kind!=='image'){toast(t('eType'));return}
  if(f.size>LIM.photoBytes){toast(t('eBig'));return}
- const im=new Image();let u=URL.createObjectURL(f);
- im.onload=()=>{
-  const w=im.naturalWidth,h=im.naturalHeight;
-  if(w*h>LIM.photoPixels){dropUrl(u);toast(t('eBig'));return}
-  /** @type {HTMLImageElement|HTMLCanvasElement} */
-  let media=im;
-  /* large camera photos are downscaled once, so every redraw stays fast */
-  if(Math.max(w,h)>LIM.photoSide){const k=LIM.photoSide/Math.max(w,h),c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);
-   const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(im,0,0,c.width,c.height);media=c;dropUrl(u);u=null}
-  if(vid.getAttribute('src'))releaseVideo();dropUrl(urls.media);urls.media=u;st.media=media;loaded('image',f.name)};
- im.onerror=()=>{dropUrl(u);toast(t(heic?'eHeic':'ePhoto'))};
- im.src=u;
+ const r=await loadImage(f,heic);
+ if('error' in r){toast(t(r.error));return}
+ if(vid.getAttribute('src'))releaseVideo();dropUrl(urls.media);urls.media=r.url;st.media=r.media;loaded('image',f.name);
 }
 /* The upload labels act as buttons, so the keyboard can reach them (the file input itself is hidden). */
 qsa('label[for=file]').forEach(l=>l.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('file').click()}}));
@@ -422,7 +384,7 @@ if(hosted)Promise.all(['save-png','save-gif','save-mp4','save-webm'].map(p=>fetc
 /* boot */
 $('useText').checked=st.useText;$('txt').disabled=!st.useText;
 setVal('size',st.size);setVal('alpha',st.alpha);setVal('speed',st.speed);
-$('enh').checked=st.enhance;$('enhRow').hidden=!FILTER;syncMute();setStyle(st.style);setAnim(!!st.anim);syncReset();
+$('enh').checked=st.enhance;$('enhRow').hidden=!CAN_FILTER;syncMute();setStyle(st.style);setAnim(!!st.anim);syncReset();
 applyLang(detectLang());lastSnap=snap();
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{clearTextCaches();draw();drawThumbs()});
 /* A font that loads later (Vazirmatn on a language switch) replaces text drawn with a fallback font. */
