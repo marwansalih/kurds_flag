@@ -7,6 +7,7 @@
 - The drawing primitives (sun, stripes, waving flag, curved text, rings) moved to `src/draw.js`, checked in strict TypeScript. Frames look exactly the same (#15, step 3).
 - The ten frames are now a registry in `src/frames.js`, one function per frame, so adding a frame touches one place. Frames look exactly the same (#15, step 4).
 - Photo and video loading (file type detection, limits, downscaling, face centring) moved to `src/media.js`. Nothing changes for users (#15, step 5).
+- GIF encoding and the video format checks moved to `src/export.js`. Nothing changes for users (#15, step 6).
 - The app's CSS and JavaScript moved from `index.html` into `app.css` and `app.js`, an ES module. Nothing changes for users. The service worker loads both fresh together with the page, so an update never mixes a new page with old code (#15).
 - Development tooling: Vite (dev server and static build), TypeScript type checking, ESLint and Prettier, all run in CI.
 - A deploy workflow builds `dist/`, tests it and deploys it to GitHub Pages. It is used once the Pages source is set to GitHub Actions (#16).
