@@ -31,7 +31,7 @@
    COLOUR white app ground, flag red / green / sun gold as working colours
    TYPE Rubik 800 for the name, Rubik for controls (Latin and Arabic script)
    LAYOUT laptop: preview left, panel right; phone: preview, tabs, one tool group, sticky export bar */
-:root{color-scheme:light dark;--bg:light-dark(#f3f5f3,#0c100e);--card:light-dark(#ffffff,#151b17);--ink:light-dark(#111412,#eef2ef);--mut:light-dark(#5d6660,#9aa59d);--edge:light-dark(#e1e6e2,#252e28);--red:#ED2024;--green:#278E43;--gold:#FEBD11;--sel:light-dark(#278E43,#3fbf63)}
+:root{color-scheme:light dark;--bg:light-dark(#f3f5f3,#0c100e);--card:light-dark(#ffffff,#151b17);--ink:light-dark(#111412,#eef2ef);--mut:light-dark(#5d6660,#9aa59d);--edge:light-dark(#e1e6e2,#252e28);--red:#ED2024;--green:#278E43;--pri:#25863F;--gold:#FEBD11;--sel:light-dark(#278E43,#3fbf63)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -57,7 +57,7 @@ header h1{font-size:19px;font-weight:800;letter-spacing:-.01em;margin:0;flex:1;l
 .ib{width:44px;height:44px;border-radius:50%;border:1px solid var(--edge);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer}
 .ib:hover{border-color:var(--mut)}
 .ib:disabled{opacity:.35;cursor:default}
-[dir=rtl] #undo svg{transform:scaleX(-1)}
+[dir=rtl] #undo svg,[dir=rtl] #redo svg{transform:scaleX(-1)}
 .ib:active{background:var(--edge)}
 .ib svg{width:20px;height:20px}
 .ib[hidden]{display:none}
@@ -74,7 +74,7 @@ header h1{font-size:19px;font-weight:800;letter-spacing:-.01em;margin:0;flex:1;l
 .btn{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--edge);background:var(--card);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:500;white-space:nowrap;text-decoration:none}
 .btn:hover:not(:disabled){border-color:var(--mut)}
 .btn svg{width:18px;height:18px;flex:none}
-.btn.pri{background:var(--green);border-color:var(--green);color:#fff;font-weight:700}
+.btn.pri{background:var(--pri);border-color:var(--pri);color:#fff;font-weight:700}
 .btn.pri:hover:not(:disabled){filter:brightness(.92)}
 .btn:disabled{opacity:.4;cursor:not-allowed}
 .btn[hidden]{display:none}
@@ -105,13 +105,13 @@ input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(
 input[type=range]::-moz-range-progress{height:4px;border-radius:2px;background:var(--green)}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-9px;border-radius:50%;background:#fff;border:2px solid var(--green);box-shadow:0 1px 3px rgba(0,0,0,.25)}
 input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:2px solid var(--green)}
-.reset{display:flex;justify-content:flex-end;margin-top:4px}
+.reset{display:flex;justify-content:flex-end;gap:12px;margin-top:4px}
 .link{background:none;border:0;color:var(--sel);font-weight:500;font-size:14px;cursor:pointer;min-height:36px;padding:0 4px;display:inline-flex;align-items:center;gap:6px}
 .link svg{width:16px;height:16px}
 .link:disabled{color:var(--mut);opacity:.6;cursor:default}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
 .chip{min-height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--edge);background:var(--card);cursor:pointer;font-size:14px}
-.chip[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
+.chip[aria-pressed=true]{background:var(--pri);border-color:var(--pri);color:#fff}
 input[type=text]{font-size:16px;width:100%;min-height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--edge);background:var(--bg)}
 input[type=text]:disabled{opacity:.5}
 .export{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
@@ -133,8 +133,8 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:8px 16px 28px}
 .next[hidden]{display:none}
 .next strong{font-size:14px}
 .next .acts .btn{font-size:14px;padding:0 10px}
-.btn.ig{background:linear-gradient(45deg,#f58529,#dd2a7b 55%,#8134af);border:0;color:#fff}
-.btn.fb{background:#1877f2;border-color:#1877f2;color:#fff}
+.btn.ig{background:linear-gradient(45deg,#c26920,#c92670 55%,#8134af);border:0;color:#fff}
+.btn.fb{background:#0866FF;border-color:#0866FF;color:#fff}
 .btn.ch{background:var(--gold);border-color:var(--gold);color:#111412;font-weight:700}
 .bar{height:6px;width:100%;border-radius:3px;background:var(--edge);overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:var(--green);transition:width .1s}
@@ -167,15 +167,16 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:8px 16px 28px}
 </header>
 <main class="app">
  <section class="view">
-  <div class="stage" id="stage">
+  <div class="stage" id="stage" tabindex="0" role="group" data-ia="a_stage" aria-label="Photo. Arrow keys move it, plus and minus zoom, 0 fits it.">
    <canvas id="cv" width="1080" height="1080" aria-label="Preview"></canvas>
    <div class="mask"></div>
-   <label class="add" for="file" id="addPill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg><span data-i="add">Add your photo or video</span></label>
+   <label class="add" for="file" id="addPill" tabindex="0" role="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg><span data-i="add">Add your photo or video</span></label>
    <span class="busy" id="busyTag" hidden></span>
    <video id="vid" playsinline muted preload="auto"></video>
   </div>
   <div class="tools">
     <button class="ib" id="undo" type="button" data-ia="a_undo" aria-label="Undo" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+    <button class="ib" id="redo" type="button" data-ia="a_redo" aria-label="Redo" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
     <button class="ib" id="play" type="button" data-ia="a_pause" aria-label="Pause" hidden><svg viewBox="0 0 24 24" fill="currentColor" id="playIco"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
     <button class="ib" id="mute" type="button" data-ia="a_sound" aria-label="Sound" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="muteIco"><path d="M4 9h4l5-4v14l-5-4H4zM17 9l4 6M21 9l-4 6"/></svg></button>
     <button class="ib" id="cmp" type="button" data-ia="a_cmp" aria-label="Hold to compare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18M5 6h4v12H5zM15 6h4v12h-4z"/></svg></button>
@@ -185,21 +186,21 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:8px 16px 28px}
  <section class="panel">
   <div class="sec">
    <div class="photo">
-    <label class="btn pri" for="file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 16l4-4 4 4 3-3 5 5M4 4h16v16H4z"/><circle cx="15" cy="8" r="1.5"/></svg><span id="fileLbl" data-i="upload">Upload photo or video</span></label>
+    <label class="btn pri" for="file" tabindex="0" role="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 16l4-4 4 4 3-3 5 5M4 4h16v16H4z"/><circle cx="15" cy="8" r="1.5"/></svg><span id="fileLbl" data-i="upload">Upload photo or video</span></label>
     <input id="file" type="file" accept="image/*,video/*" hidden>
    </div>
    <p class="media" id="media" dir="auto"></p>
   </div>
   <div class="tabs" role="tablist">
-   <button class="tab" role="tab" data-t="frame" aria-selected="true" data-i="frame">Frame</button>
-   <button class="tab" role="tab" data-t="adjust" aria-selected="false" data-i="adjust">Adjust</button>
-   <button class="tab" role="tab" data-t="text" aria-selected="false" data-i="text">Text</button>
+   <button class="tab" role="tab" id="tab-frame" aria-controls="sec-frame" tabindex="0" data-t="frame" aria-selected="true" data-i="frame">Frame</button>
+   <button class="tab" role="tab" id="tab-adjust" aria-controls="sec-adjust" tabindex="-1" data-t="adjust" aria-selected="false" data-i="adjust">Adjust</button>
+   <button class="tab" role="tab" id="tab-text" aria-controls="sec-text" tabindex="-1" data-t="text" aria-selected="false" data-i="text">Text</button>
   </div>
-  <div class="sec on" data-tab="frame">
+  <div class="sec on" data-tab="frame" id="sec-frame" role="tabpanel" aria-labelledby="tab-frame">
    <div class="sh"><h2 data-i="frame">Frame</h2><label class="sw"><input id="anim" type="checkbox"> <span data-i="animate">Animate</span></label></div>
    <div class="styles" id="styles"></div>
   </div>
-  <div class="sec" data-tab="adjust">
+  <div class="sec" data-tab="adjust" id="sec-adjust" role="tabpanel" aria-labelledby="tab-adjust">
    <div class="sh solo"><h2 data-i="adjust">Adjust</h2></div>
    <div class="sh enh" id="enhRow"><label class="sw"><input id="enh" type="checkbox"> <span data-i="enhance">Enhance photo</span></label></div>
    <div class="row"><label for="alpha" data-i="alpha">Flag strength</label><input id="alpha" type="range" min="15" max="100" value="100"><output id="alphaV">100%</output></div>
@@ -210,9 +211,9 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:8px 16px 28px}
     <div class="row"><label for="vStart" data-i="start">Start</label><input id="vStart" type="range" min="0" max="10" step="0.1" value="0"><output id="vStartV">0:00</output></div>
     <div class="row"><label for="vLen" data-i="length">Length</label><input id="vLen" type="range" min="1" max="60" step="0.5" value="15"><output id="vLenV">15 s</output></div>
    </div>
-   <div class="reset"><button class="link" id="reset" type="button" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4"/></svg><span data-i="reset">Reset adjustments</span></button></div>
+   <div class="reset"><button class="link" id="fit" type="button" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span data-i="fit">Fit photo</span></button><button class="link" id="reset" type="button" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4"/></svg><span data-i="reset">Reset adjustments</span></button></div>
   </div>
-  <div class="sec" data-tab="text">
+  <div class="sec" data-tab="text" id="sec-text" role="tabpanel" aria-labelledby="tab-text">
    <div class="sh"><h2 data-i="text">Text</h2><label class="sw"><input id="useText" type="checkbox" checked> <span data-i="showText">Show text</span></label></div>
    <div class="chips" id="chips"></div>
    <input id="txt" type="text" maxlength="36" aria-label="Text" dir="auto">
@@ -250,8 +251,8 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:8px 16px 28px}
   <strong id="ovT"></strong>
   <img id="ovImg" alt="">
   <video id="ovVid" muted loop autoplay playsinline hidden></video>
-  <div class="bar" id="bar" hidden><i id="barI"></i></div>
-  <p id="ovMsg"></p>
+  <div class="bar" id="bar" role="progressbar" aria-labelledby="ovT" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden><i id="barI"></i></div>
+  <p id="ovMsg" role="status"></p>
   <div class="acts"><button class="btn" id="ovClose" type="button"></button><button class="btn pri" id="ovSave" type="button" data-i="save">Save</button></div>
   <div class="next" id="next" hidden>
    <strong data-i="nextT">Now set it as your profile picture</strong>
@@ -276,7 +277,7 @@ const T={
   eVideo:'This video format is not supported here.',ePhoto:'This photo format is not supported here. Try JPG or PNG.',eType:'Choose a photo or a video.',eBig:'This photo is too large. Use one under 40 MB.',eVidBig:'This video is too large. Use one under 500 MB.',eVidLong:'This video is too long. Use one under 10 minutes.',eHeic:'This browser can’t open HEIC photos. Choose a JPG photo.',vMax:'Up to 60 seconds of the video is used. Choose the start below.',eGif:'GIF could not be made in this browser.',eRec:'Video is not supported in this browser.',eRecFail:'Recording failed. Please try again.',upd:'A new version is available.',reload:'Reload',wCompat:'This browser saves a video format that iPhone and Instagram may not play. For best results, use Safari or Chrome on your phone.',eSave:'Could not save here. Press and hold the result to save it.',
   nextT:'Now set it as your profile picture',challenge:'Challenge a friend',share:'I put the Kurdistan flag on my profile picture. Join the challenge:',copied:'Link copied',count:'{n} profiles framed',
   storyTitle:'I put the Kurdistan flag on my profile',storyCta:'Make yours',
-  a_play:'Play',a_pause:'Pause',a_sound:'Sound on or off',a_cmp:'Hold to see the original',a_crop:'Round or square preview',a_undo:'Undo',a_lang:'Language',
+  a_play:'Play',a_pause:'Pause',a_sound:'Sound on or off',a_cmp:'Hold to see the original',a_crop:'Round or square preview',a_undo:'Undo',a_redo:'Redo',redone:'Redone',fit:'Fit photo',a_stage:'Photo. Arrow keys move it, plus and minus zoom, 0 fits it.',a_lang:'Language',
   s_flagday:'Flag Day',s_newroz:'Newroz',s_ring:'Ring',s_rings:'Stripes',s_arc:'Arc',s_sun:'Sun',s_wave:'Wave',s_flag:'Flag',s_sash:'Sash',s_corner:'Corner',
   flagDay:'Kurdistan Flag Day',newroz:'Happy Newroz',texts:['بژی کوردستان','BIJÎ KURDISTAN','Kurdistan']},
  ckb:{title:'چوارچێوەی ئاڵای کوردستان',install:'دابەزاندنی ئەپ',installT:'دامەزراندن لەسەر ئایفۆن',ios1:'لە Safari دوگمەی هاوبەشکردن (Share) دابگرە.',ios2:'«Add to Home Screen» هەڵبژێرە، پاشان Add دابگرە.',iosApp:'سەرەتا ئەم پەڕەیە لە Safari بکەرەوە (مێنیوی ••• ← Open in browser).',gotIt:'تێگەیشتم',add:'وێنە یان ڤیدیۆکەت زیاد بکە',upload:'وێنە یان ڤیدیۆ هەڵبژێرە',change:'گۆڕینی وێنە یان ڤیدیۆ',frame:'چوارچێوە',adjust:'ڕێکخستن',text:'نووسین',animate:'جووڵە',alpha:'ڕوونی ئاڵا',size:'قەبارەی چوارچێوە',zoom:'نزیککردنەوە',speed:'خێرایی',start:'دەستپێک',length:'درێژی',enhance:'جوانکردنی وێنە',reset:'گەڕاندنەوەی ڕێکخستنەکان',showText:'پیشاندانی نووسین',picture:'وێنە',story:'ستۆری',video:'ڤیدیۆ',save:'پاشەکەوتکردن',close:'داخستن',cancel:'هەڵوەشاندنەوە',footer:'وێنە و ڤیدیۆکانت هەرگیز ئامێرەکەت جێناهێڵن.',privacy:'تایبەتمەندی',privacy1:'وێنە و ڤیدیۆکانت هەرگیز ئامێرەکەت بەجێناهێڵن. هەموو شتێک لە وێبگەڕەکەتدا دروست دەکرێت.',privacy2:'سەردان و وێنە پاشەکەوتکراوەکان بە GoatCounter دەژمێرین، بەبێ کووکی یان زانیاری کەسی.',privacy3:'ڕێکخستنەکانت، وەک زمان، تەنها لەسەر ئەم ئامێرە پاشەکەوت دەکرێن.',
@@ -286,7 +287,7 @@ const T={
   eVideo:'ئەم جۆرە ڤیدیۆیە لێرە پشتگیری ناکرێت.',ePhoto:'ئەم جۆرە وێنەیە پشتگیری ناکرێت. JPG یان PNG تاقی بکەرەوە.',eType:'وێنە یان ڤیدیۆیەک هەڵبژێرە.',eBig:'ئەم وێنەیە زۆر گەورەیە. وێنەیەکی کەمتر لە 40 MB بەکاربهێنە.',eVidBig:'ئەم ڤیدیۆیە زۆر گەورەیە. ڤیدیۆیەکی کەمتر لە 500 MB بەکاربهێنە.',eVidLong:'ئەم ڤیدیۆیە زۆر درێژە. ڤیدیۆیەکی کەمتر لە 10 خولەک بەکاربهێنە.',eHeic:'ئەم وێبگەڕە ناتوانێت وێنەی HEIC بکاتەوە. وێنەیەکی JPG هەڵبژێرە.',vMax:'تەنها 60 چرکە لە ڤیدیۆکە بەکاردێت. سەرەتاکەی لە خوارەوە هەڵبژێرە.',eGif:'لەم وێبگەڕەدا GIF دروست نەکرا.',eRec:'ڤیدیۆ لەم وێبگەڕەدا پشتگیری ناکرێت.',eRecFail:'تۆمارکردن سەرکەوتوو نەبوو. دووبارە هەوڵ بدەرەوە.',upd:'وەشانێکی نوێ بەردەستە.',reload:'نوێکردنەوە',wCompat:'ئەم وێبگەڕە ڤیدیۆ بە جۆرێک پاشەکەوت دەکات کە لەوانەیە ئایفۆن و ئینستاگرام لێی نەدەن. باشترە Safari یان Chrome لە مۆبایلەکەت بەکاربهێنیت.',eSave:'لێرە پاشەکەوت نەکرا. پەنجە لەسەر ئەنجامەکە ڕابگرە بۆ پاشەکەوتکردن.',
   nextT:'ئێستا بیکە بە وێنەی پرۆفایلەکەت',challenge:'هاوڕێیەک بانگهێشت بکە',share:'ئاڵای کوردستانم خستە سەر وێنەی پرۆفایلەکەم. تۆش بەشداری بکە:',copied:'بەستەر کۆپی کرا',count:'{n} پرۆفایل ئاڵای لەسەر دانرا',
   storyTitle:'ئاڵای کوردستانم خستە سەر پرۆفایلەکەم',storyCta:'هی خۆت دروست بکە',
-  a_play:'لێدان',a_pause:'وەستان',a_sound:'دەنگ',a_cmp:'ڕایبگرە بۆ بینینی وێنەی ئەسڵی',a_crop:'بازنە یان چوارگۆشە',a_undo:'گەڕانەوە',a_lang:'زمان',
+  a_play:'لێدان',a_pause:'وەستان',a_sound:'دەنگ',a_cmp:'ڕایبگرە بۆ بینینی وێنەی ئەسڵی',a_crop:'بازنە یان چوارگۆشە',a_undo:'گەڕانەوە',a_redo:'دووبارەکردنەوە',redone:'دووبارە کرایەوە',fit:'گونجاندنی وێنە',a_stage:'وێنە. کلیلەکانی تیر دەیجوڵێنن، کۆ و کەم گەورە و بچووکی دەکەن، 0 دەیگونجێنێت.',a_lang:'زمان',
   s_flagday:'ڕۆژی ئاڵا',s_newroz:'نەورۆز',s_ring:'ئەڵقە',s_rings:'هێڵەکان',s_arc:'کەوان',s_sun:'خۆر',s_wave:'شەپۆل',s_flag:'ئاڵا',s_sash:'پشتێن',s_corner:'گۆشە',
   flagDay:'ڕۆژی ئاڵای کوردستان',newroz:'نەورۆزتان پیرۆز',texts:['بژی کوردستان','ئاڵای کوردستان','کوردستان']},
  bdn:{title:'چوارچوڤێ ئالایا کوردستانێ',install:'ئەپێ دابەزینە',installT:'دامەزراندن ل سەر ئایفۆنێ',ios1:'ل Safari دوگمەیا پارڤەکرنێ (Share) بکرتینە.',ios2:'«Add to Home Screen» هەلبژێرە، پاشان Add بکرتینە.',iosApp:'دەستپێکێ ئەڤێ پەرێ ل Safari ڤەکە (مێنیویا ••• ← Open in browser).',gotIt:'تێگەهشتم',add:'وێنە یان ڤیدیۆیا خۆ زێدە بکە',upload:'وێنە یان ڤیدیۆیەکێ هەلبژێرە',change:'وێنە یان ڤیدیۆیێ بگوهۆڕە',frame:'چوارچوڤە',adjust:'رێکخستن',text:'نڤیسین',animate:'لڤین',alpha:'رۆهنیا ئالایێ',size:'مەزناهیا چوارچوڤێ',zoom:'نێزیککرن',speed:'لەز',start:'دەستپێک',length:'درێژاهی',enhance:'جوانکرنا وێنەی',reset:'زڤڕاندنا رێکخستنان',showText:'نڤیسینێ نیشان بدە',picture:'وێنە',story:'ستۆری',video:'ڤیدیۆ',save:'پاشەکەفت بکە',close:'دابخە',cancel:'هەلوەشینە',footer:'وێنە و ڤیدیۆیێن تە چ جاران ژ ئامیرێ تە دەرناکەڤن.',privacy:'تایبەتمەندی',privacy1:'وێنە و ڤیدیۆیێن تە چ جاران ئامێرێ تە ناهێلن. هەمی تشت د وێبگەڕا تە دا دهێتە دروستکرن.',privacy2:'ئەم سەرەدان و وێنێن پاشەکەفتکری ب GoatCounter دهژمێرین، بێ کووکی و زانیاریێن کەسی.',privacy3:'ڕێکخستنێن تە، وەکی زمانی، تنێ ل سەر ڤی ئامێری دهێنە پاشەکەفتکرن.',
@@ -296,7 +297,7 @@ const T={
   eVideo:'ئەڤ جۆرێ ڤیدیۆیێ ل ڤێرە پشتەڤانی ناکەت.',ePhoto:'ئەڤ جۆرێ وێنەی پشتەڤانی ناکەت. JPG یان PNG تاقی بکە.',eType:'وێنەیەکێ یان ڤیدیۆیەکێ هەلبژێرە.',eBig:'ئەڤ وێنە گەلەک مەزنە. وێنەیەکێ کێمتر ژ 40 MB بکاربینە.',eVidBig:'ئەڤ ڤیدیۆ گەلەک مەزنە. ڤیدیۆیەکێ کێمتر ژ 500 MB بکاربینە.',eVidLong:'ئەڤ ڤیدیۆ گەلەک درێژە. ڤیدیۆیەکێ کێمتر ژ 10 خولەکان بکاربینە.',eHeic:'ئەڤ وێبگەڕە نەشێت وێنێن HEIC ڤەکەت. وێنەیەکێ JPG هەلبژێرە.',vMax:'تنێ 60 چرکە ژ ڤیدیۆیێ دێ هێنە بکارئینان. دەستپێکێ ل خوارێ هەلبژێرە.',eGif:'د ڤێ وێبگەرێ دا GIF نەهاتە چێکرن.',eRec:'ڤیدیۆ د ڤێ وێبگەرێ دا پشتەڤانی ناکەت.',eRecFail:'تۆمارکرن سەرنەکەفت. دووبارە هەول بدە.',upd:'وەشانەکا نوی بەردەستە.',reload:'نویکرن',wCompat:'ئەڤ وێبگەڕە ڤیدیۆیێ ب جۆرەکێ پاشەکەفت دکەت کو بەلکی ئایفۆن و ئینستاگرام لێ نەدەن. باشترە Safari یان Chrome ل مۆبایلا خۆ بکاربینی.',eSave:'ل ڤێرە پاشەکەفت نەبوو. تبلا خۆ ل سەر ئەنجامی بگرە دا پاشەکەفت بکەی.',
   nextT:'نوکە بکە وێنێ پرۆفایلا خۆ',challenge:'هەڤالەکی داخواز بکە',share:'من ئالایا کوردستانێ دانا سەر وێنێ پرۆفایلا خۆ. تو ژی بەشداربە:',copied:'لینک هاتە کۆپیکرن',count:'{n} پرۆفایل ب ئالایێ هاتنە خەملاندن',
   storyTitle:'من ئالایا کوردستانێ دانا سەر پرۆفایلا خۆ',storyCta:'یا خۆ چێکە',
-  a_play:'لێدان',a_pause:'راوەستان',a_sound:'دەنگ',a_cmp:'بگرە دا وێنێ ئەسلی ببینی',a_crop:'بازنە یان چارگۆشە',a_undo:'زڤڕاندن',a_lang:'زمان',
+  a_play:'لێدان',a_pause:'راوەستان',a_sound:'دەنگ',a_cmp:'بگرە دا وێنێ ئەسلی ببینی',a_crop:'بازنە یان چارگۆشە',a_undo:'زڤڕاندن',a_redo:'دووبارەکرن',redone:'هاتە دووبارەکرن',fit:'گونجاندنا وێنەی',a_stage:'وێنە. کلیلێن تیرێ وی دلڤینن، کۆ و کێم مەزن و بچویک دکەن، 0 وی دگونجینیت.',a_lang:'زمان',
   s_flagday:'رۆژا ئالایێ',s_newroz:'نەورۆز',s_ring:'ئەلقە',s_rings:'خەت',s_arc:'کەڤان',s_sun:'رۆژ',s_wave:'پێل',s_flag:'ئالا',s_sash:'پشتێن',s_corner:'قۆژبن',
   flagDay:'رۆژا ئالایا کوردستانێ',newroz:'نەورۆز پیرۆز بیت',texts:['بژی کوردستان','ئالایا کوردستانێ','کوردستان']},
  ar:{title:'إطار علم كوردستان',install:'تثبيت التطبيق',installT:'التثبيت على آيفون',ios1:'اضغط زر المشاركة (Share) في شريط Safari.',ios2:'اختر «إضافة إلى الشاشة الرئيسية»، ثم اضغط إضافة.',iosApp:'افتح هذه الصفحة في Safari أولاً (القائمة ••• ← فتح في المتصفح).',gotIt:'حسنًا',add:'أضف صورتك أو الفيديو',upload:'اختر صورة أو فيديو',change:'تغيير الصورة أو الفيديو',frame:'الإطار',adjust:'تعديل',text:'النص',animate:'تحريك',alpha:'وضوح العلم',size:'حجم الإطار',zoom:'تكبير',speed:'السرعة',start:'البداية',length:'المدة',enhance:'تحسين الصورة',reset:'إعادة الضبط',showText:'إظهار النص',picture:'صورة',story:'ستوري',video:'فيديو',save:'حفظ',close:'إغلاق',cancel:'إلغاء',footer:'صورك ومقاطعك لا تغادر جهازك أبداً.',privacy:'الخصوصية',privacy1:'صورك ومقاطع الفيديو لا تغادر جهازك أبدًا. كل شيء يُصنع داخل متصفحك.',privacy2:'نحصي الزيارات والصور المحفوظة باستخدام GoatCounter، دون ملفات تعريف الارتباط أو بيانات شخصية.',privacy3:'تُحفظ إعداداتك، مثل اللغة، على هذا الجهاز فقط.',
@@ -306,7 +307,7 @@ const T={
   eVideo:'صيغة الفيديو هذه غير مدعومة هنا.',ePhoto:'صيغة الصورة هذه غير مدعومة. جرّب JPG أو PNG.',eType:'اختر صورة أو فيديو.',eBig:'هذه الصورة كبيرة جدًا. استخدم صورة أصغر من 40 ميغابايت.',eVidBig:'هذا الفيديو كبير جدًا. استخدم فيديو أصغر من 500 ميغابايت.',eVidLong:'هذا الفيديو طويل جدًا. استخدم فيديو أقصر من 10 دقائق.',eHeic:'هذا المتصفح لا يفتح صور HEIC. اختر صورة JPG.',vMax:'يُستخدم 60 ثانية فقط من الفيديو. اختر البداية أدناه.',eGif:'تعذّر إنشاء GIF في هذا المتصفح.',eRec:'الفيديو غير مدعوم في هذا المتصفح.',eRecFail:'فشل التسجيل. حاول مرة أخرى.',upd:'يتوفر إصدار جديد.',reload:'إعادة التحميل',wCompat:'يحفظ هذا المتصفح الفيديو بصيغة قد لا يشغّلها آيفون وإنستغرام. للحصول على أفضل نتيجة استخدم Safari أو Chrome على هاتفك.',eSave:'تعذّر الحفظ هنا. اضغط مطولاً على النتيجة لحفظها.',
   nextT:'الآن اجعلها صورة حسابك',challenge:'تحدَّ صديقاً',share:'وضعتُ علم كوردستان على صورة حسابي. شارك في التحدي:',copied:'تم نسخ الرابط',count:'{n} صورة بإطار العلم',
   storyTitle:'وضعتُ علم كوردستان على صورتي',storyCta:'اصنع صورتك',
-  a_play:'تشغيل',a_pause:'إيقاف مؤقت',a_sound:'الصوت',a_cmp:'اضغط مطولاً لرؤية الأصل',a_crop:'دائرة أو مربع',a_undo:'تراجع',a_lang:'اللغة',
+  a_play:'تشغيل',a_pause:'إيقاف مؤقت',a_sound:'الصوت',a_cmp:'اضغط مطولاً لرؤية الأصل',a_crop:'دائرة أو مربع',a_undo:'تراجع',a_redo:'إعادة',redone:'تمت الإعادة',fit:'ملاءمة الصورة',a_stage:'الصورة. تحرّكها مفاتيح الأسهم، ويكبّرها ويصغّرها + و −، ويعيدها 0 إلى الوضع الملائم.',a_lang:'اللغة',
   s_flagday:'يوم العلم',s_newroz:'نوروز',s_ring:'حلقة',s_rings:'خطوط',s_arc:'قوس',s_sun:'شمس',s_wave:'موجة',s_flag:'علم',s_sash:'وشاح',s_corner:'زاوية',
   flagDay:'يوم علم كوردستان',newroz:'نوروز سعيد',texts:['بژی کوردستان','عاش كوردستان','كوردستان']}
 };
@@ -491,7 +492,7 @@ function drawThumbs(){document.querySelectorAll('.sty canvas').forEach(cn=>rende
 $('styles').innerHTML=STYLES.map(k=>`<button class="sty${SPECIAL.has(k)?' sp':''}" type="button" data-s="${k}" aria-pressed="false"><canvas width="150" height="150"></canvas><span></span></button>`).join('');
 function buildChips(){const list=t('texts');$('chips').innerHTML=list.map(()=>'<button class="chip" type="button" dir="auto"></button>').join('');[...$('chips').children].forEach((b,i)=>{b.textContent=list[i];b.dataset.v=list[i]});syncChips()}
 function syncChips(){[...$('chips').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st.text))}
-function syncReset(){$('reset').disabled=Object.keys(DEF).every(k=>Math.abs(st[k]-DEF[k])<1e-6)}
+function syncReset(){$('reset').disabled=Object.keys(DEF).every(k=>Math.abs(st[k]-DEF[k])<1e-6);$('fit').disabled=['zoom','ox','oy'].every(k=>Math.abs(st[k]-DEF[k])<1e-6)}
 function setVal(id,v){$(id).value=v;$(id+'V').textContent=v+'%'}
 function toast(m){const e=$('toast');e.textContent=m;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),Math.max(2200,m.length*70))}
 function fmt(sec){sec=Math.max(0,Math.round(sec));return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')}
@@ -530,7 +531,13 @@ $('crop').addEventListener('click',()=>$('stage').classList.toggle('sq'));
 const cmpOn=e=>{e.preventDefault();st.compare=true;draw()},cmpOff=()=>{if(st.compare){st.compare=false;draw()}};
 $('cmp').addEventListener('pointerdown',cmpOn);['pointerup','pointerleave','pointercancel'].forEach(ev=>$('cmp').addEventListener(ev,cmpOff));
 $('cmp').addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter')cmpOn(e)});$('cmp').addEventListener('keyup',cmpOff);
-document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x===b));document.querySelectorAll('.sec[data-tab]').forEach(x=>x.classList.toggle('on',x.dataset.tab===b.dataset.t))});
+/* Tabs (WAI-ARIA tabs pattern): one tab in the Tab order, arrow keys move between tabs (mirrored right to left), Home and End. */
+function selectTab(b,focus){document.querySelectorAll('.tab').forEach(x=>{x.setAttribute('aria-selected',x===b);x.tabIndex=x===b?0:-1});document.querySelectorAll('.sec[data-tab]').forEach(x=>x.classList.toggle('on',x.dataset.tab===b.dataset.t));if(focus)b.focus()}
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(b)selectTab(b)});
+document.querySelector('.tabs').addEventListener('keydown',e=>{const tabs=[...document.querySelectorAll('.tab')],i=tabs.indexOf(document.activeElement);if(i<0)return;
+ const rtl=document.dir==='rtl',k=e.key,n=tabs.length;let j=-1;
+ if(k==='ArrowRight')j=rtl?i-1:i+1;else if(k==='ArrowLeft')j=rtl?i+1:i-1;else if(k==='Home')j=0;else if(k==='End')j=n-1;else return;
+ e.preventDefault();selectTab(tabs[(j+n)%n],true)});
 
 /* media */
 let faceMod=null,faceReady=null;
@@ -624,6 +631,8 @@ async function loadFile(f){
  im.onerror=()=>{dropUrl(u);toast(t(heic?'eHeic':'ePhoto'))};
  im.src=u;
 }
+/* The upload labels act as buttons, so the keyboard can reach them (the file input itself is hidden). */
+document.querySelectorAll('label[for=file]').forEach(l=>l.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('file').click()}}));
 $('file').addEventListener('change',e=>{loadFile(e.target.files[0]);e.target.value=''});
 document.addEventListener('dragover',e=>e.preventDefault());
 document.addEventListener('drop',e=>{e.preventDefault();loadFile(e.dataTransfer.files[0])});
@@ -648,18 +657,34 @@ stage.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set
  draw();syncReset()});
 const up=e=>{pts.delete(e.pointerId);g0=pts.size?gest():null;if(!pts.size)commit()};
 stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
+/* Keyboard: arrow keys move the photo (Shift: larger steps), + and − zoom, 0 fits it. Same limits as dragging and the wheel. */
+function fit(){st.moved=true;Object.assign(st,{zoom:1,ox:0,oy:0});setVal('zoom',100);draw();syncReset();commit()}
+$('fit').addEventListener('click',fit);
+stage.addEventListener('keydown',e=>{if(e.target!==stage||e.ctrlKey||e.metaKey||e.altKey)return;
+ const step=e.shiftKey?.05:.01,k=e.key;let z=st.zoom;
+ if(k==='ArrowLeft')st.ox-=step;else if(k==='ArrowRight')st.ox+=step;else if(k==='ArrowUp')st.oy-=step;else if(k==='ArrowDown')st.oy+=step;
+ else if(k==='+'||k==='=')z+=.05;else if(k==='-'||k==='_')z-=.05;else if(k==='0'){e.preventDefault();fit();return}else return;
+ e.preventDefault();st.moved=true;st.zoom=Math.min(3,Math.max(1,z));setVal('zoom',Math.round(st.zoom*100));draw();syncReset();clearTimeout(commit.h);commit.h=setTimeout(commit,400)});
 stage.addEventListener('wheel',e=>{e.preventDefault();st.moved=true;st.zoom=Math.min(3,Math.max(1,st.zoom-Math.sign(e.deltaY)*.08));setVal('zoom',Math.round(st.zoom*100));draw();syncReset();clearTimeout(commit.h);commit.h=setTimeout(commit,400)},{passive:false});
 
 /* export */
 let result=null,busy=false,cancelRec=null;
-function openSheet(title){$('ovT').textContent=title;$('ov').classList.add('on');$('ovSave').disabled=true;$('ovMsg').textContent='';$('bar').hidden=false;$('barI').style.width='0';$('ovImg').hidden=false;$('ovImg').removeAttribute('src');$('ovVid').hidden=true;$('next').hidden=true;$('ovClose').textContent=busy?t('cancel'):t('close')}
+/* Result sheet: focus moves in on open, Tab stays inside, focus returns to the button that opened it. */
+let opener=null;
+function focusables(){return [...$('ov').querySelectorAll('button,a[href],video[controls]')].filter(e=>!e.disabled&&e.offsetParent!==null)}
+function hideSheet(){$('ov').classList.remove('on');$('ov').removeAttribute('aria-busy');const o=opener;opener=null;if(o&&o.isConnected)o.focus()}
+function barDone(){$('bar').hidden=true;$('ov').removeAttribute('aria-busy')}
+function prog(f){const v=Math.round(Math.min(1,Math.max(0,f))*100);$('barI').style.width=v+'%';$('bar').setAttribute('aria-valuenow',v)}
+$('ov').addEventListener('keydown',e=>{if(e.key!=='Tab')return;const f=focusables();if(!f.length)return;const a=f[0],z=f[f.length-1];
+ if(e.shiftKey&&(document.activeElement===a||!$('ov').contains(document.activeElement))){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}});
+function openSheet(title){if(!$('ov').classList.contains('on'))opener=document.activeElement;$('ovT').textContent=title;$('ov').classList.add('on');$('ov').setAttribute('aria-busy','true');$('ovSave').disabled=true;$('ovMsg').textContent='';$('bar').hidden=false;$('ovImg').hidden=false;$('ovImg').removeAttribute('src');$('ovVid').hidden=true;$('next').hidden=true;$('ovClose').textContent=busy?t('cancel'):t('close');prog(0);$('ovClose').focus()}
 function ready(blob,name,kind){
- result={blob,name,kind};const u=setUrl('result',blob);$('bar').hidden=true;$('ovSave').disabled=false;$('ovClose').textContent=t('close');
+ result={blob,name,kind};const u=setUrl('result',blob);barDone();$('ovSave').disabled=false;$('ovClose').textContent=t('close');
  if(kind==='video'){$('ovVid').src=u;$('ovVid').hidden=false;$('ovImg').hidden=true}else $('ovImg').src=u;
  $('ovMsg').textContent=kind==='gif'?t('rGif'):kind==='video'?t('rVid'):kind==='story'?t('rStory'):t('rPic');$('ovImg').classList.toggle('tall',kind==='story');
- $('next').hidden=false;$('next').querySelector('strong').hidden=kind!=='png';
+ $('next').hidden=false;$('next').querySelector('strong').hidden=kind!=='png';$('ovSave').focus();
 }
-function closeSheet(){if(cancelRec){cancelRec();return}$('ov').classList.remove('on');const v=$('ovVid');v.pause();v.removeAttribute('src');v.load();$('ovImg').removeAttribute('src');result=null;setUrl('result',null)}
+function closeSheet(){if(cancelRec){cancelRec();return}if(!$('ov').classList.contains('on'))return;hideSheet();const v=$('ovVid');v.pause();v.removeAttribute('src');v.load();$('ovImg').removeAttribute('src');result=null;setUrl('result',null)}
 $('ovClose').addEventListener('click',closeSheet);
 $('ov').addEventListener('click',e=>{if(e.target===$('ov')&&!busy)closeSheet()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!busy)closeSheet()});
@@ -681,13 +706,17 @@ $('pngBtn').addEventListener('click',()=>{openSheet(t('picture'));paint();cv.toB
 
 
 /* undo */
-const hist=[];let lastSnap='';
+const hist=[],fut=[];let lastSnap='';
 function snap(){return JSON.stringify({style:st.style,size:st.size,alpha:st.alpha,zoom:st.zoom,ox:st.ox,oy:st.oy,text:st.text,useText:st.useText,anim:st.anim,enhance:st.enhance})}
-function commit(){const x=snap();if(x===lastSnap)return;hist.push(lastSnap);if(hist.length>60)hist.shift();lastSnap=x;$('undo').disabled=false}
+function commit(){const x=snap();if(x===lastSnap)return;hist.push(lastSnap);if(hist.length>60)hist.shift();fut.length=0;lastSnap=x;syncHist()}
+function syncHist(){$('undo').disabled=!hist.length;$('redo').disabled=!fut.length}
 function syncAll(){setVal('zoom',Math.round(st.zoom*100));setVal('size',st.size);setVal('alpha',st.alpha);$('txt').value=st.text;$('useText').checked=st.useText;$('txt').disabled=!st.useText;$('enh').checked=st.enhance;syncChips();setStyle(st.style);setAnim(st.anim);syncReset();drawThumbs()}
-function undo(){if(!hist.length)return;Object.assign(st,JSON.parse(hist.pop()));lastSnap=snap();syncAll();$('undo').disabled=!hist.length;toast(t('undone'));buzz()}
-$('undo').addEventListener('click',undo);
-addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==='z'&&document.activeElement!==$('txt')){e.preventDefault();undo()}});
+function undo(){if(!hist.length)return;fut.push(lastSnap);Object.assign(st,JSON.parse(hist.pop()));lastSnap=snap();syncAll();syncHist();toast(t('undone'));buzz()}
+function redo(){if(!fut.length)return;hist.push(lastSnap);Object.assign(st,JSON.parse(fut.pop()));lastSnap=snap();syncAll();syncHist();toast(t('redone'));buzz()}
+$('undo').addEventListener('click',undo);$('redo').addEventListener('click',redo);
+/* Ctrl/Cmd+Z undoes; Ctrl/Cmd+Shift+Z and Ctrl+Y redo. Not while typing in the text box, which has its own undo. */
+addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey)||document.activeElement===$('txt'))return;const k=e.key.toLowerCase();
+ if(k==='z'&&!e.shiftKey){e.preventDefault();undo()}else if((k==='z'&&e.shiftKey)||(k==='y'&&!e.metaKey)){e.preventDefault();redo()}});
 function buzz(){try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}}
 
 /* story */
@@ -735,7 +764,7 @@ $('gifBtn').addEventListener('click',async()=>{
  if(busy)return;busy=true;openSheet('GIF');
  let cancelled=false,enc=null;
  const end=()=>{busy=false;cancelRec=null;if(enc)enc.stop()};
- cancelRec=()=>{cancelled=true;end();$('ov').classList.remove('on')};
+ cancelRec=()=>{cancelled=true;end();hideSheet()};
  try{
   const N=30,s=480,o=document.createElement('canvas');o.width=o.height=s;const oc=o.getContext('2d',{willReadFrequently:true});
   const grab=i=>{render(oc,s,st.style,i/N,st.useText);return oc.getImageData(0,0,s,s).data};
@@ -743,10 +772,10 @@ $('gifBtn').addEventListener('click',async()=>{
   const tick=()=>new Promise(r=>setTimeout(r)),f=[];for(const i of [0,10,20]){f.push(new Uint32Array(grab(i).buffer));await tick()}
   const mix=new Uint8ClampedArray(s*s*4),m32=new Uint32Array(mix.buffer);for(let j=0;j<s*s;j++)m32[j]=f[j%3][j];
   enc=await gifEncoder(mix,Math.round(PERIOD*1000/N/(st.speed/100)));
-  for(let i=0;i<N;i++){if(cancelled)return;await enc.add(grab(i),s,s);$('barI').style.width=((i+1)/N*100)+'%'}
+  for(let i=0;i<N;i++){if(cancelled)return;await enc.add(grab(i),s,s);prog((i+1)/N)}
   if(cancelled)return;const bytes=await enc.finish();if(cancelled)return;
   end();ready(new Blob([bytes],{type:'image/gif'}),'kurdistan-profile.gif','gif');
- }catch(e){if(cancelled)return;end();$('bar').hidden=true;$('ovMsg').textContent=t('eGif');$('ovClose').textContent=t('close')}
+ }catch(e){if(cancelled)return;end();barDone();$('ovMsg').textContent=t('eGif');$('ovClose').textContent=t('close')}
 });
 function recType(){if(!window.MediaRecorder)return '';for(const x of ['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4;codecs=avc1,mp4a.40.2','video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9,opus','video/webm'])if(MediaRecorder.isTypeSupported(x))return x;return ''}
 /* what was actually recorded: the container from the file's first bytes, and whether it is H.264 in MP4,
@@ -763,23 +792,23 @@ $('vidBtn').addEventListener('click',async()=>{
  const stream=cv.captureStream(30);
  if(isVid&&ensureAudio()){await actx.resume().catch(()=>{});mdest.stream.getAudioTracks().forEach(x=>stream.addTrack(x))}
  const endStream=()=>stream.getTracks().forEach(x=>{stream.removeTrack(x);if(x.kind==='video')x.stop()});
- let rec;try{rec=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:8e6})}catch(e){endStream();openSheet(t('video'));$('bar').hidden=true;$('ovMsg').textContent=t('eRec');return}
+ let rec;try{rec=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:8e6})}catch(e){endStream();openSheet(t('video'));barDone();$('ovMsg').textContent=t('eRec');return}
  busy=true;openSheet(t('video'));$('ovMsg').textContent=(isVid?t('recClip'):t('recording'))+(/mp4/.test(type)?'':' '+t('wCompat'));
  const parts=[];let stopped=false,cancelled=false,failed=false;rec.ondataavailable=e=>{if(e.data.size)parts.push(e.data)};
  const dur=isVid?st.vLen:Math.min(8,2*PERIOD/(st.speed/100)),end=st.vStart+dur;
  const stop=()=>{if(stopped)return;stopped=true;rec.stop();if(isVid){vid.play().catch(()=>{});syncPlay()}};
  cancelRec=()=>{cancelled=true;stop()};
  rec.onerror=()=>{failed=true;stop()};
- const begin=()=>{try{rec.start(250);return true}catch(e){stopped=true;endStream();busy=false;cancelRec=null;$('bar').hidden=true;$('ovMsg').textContent=t('eRecFail');$('ovClose').textContent=t('close');return false}};
- rec.onstop=async()=>{endStream();busy=false;cancelRec=null;if(cancelled){$('ov').classList.remove('on');return}
+ const begin=()=>{try{rec.start(250);return true}catch(e){stopped=true;endStream();busy=false;cancelRec=null;barDone();$('ovMsg').textContent=t('eRecFail');$('ovClose').textContent=t('close');return false}};
+ rec.onstop=async()=>{endStream();busy=false;cancelRec=null;if(cancelled){hideSheet();return}
   const blob=new Blob(parts,{type:type.split(';')[0]});
-  if(failed||!blob.size){$('bar').hidden=true;$('ovMsg').textContent=t('eRecFail');$('ovClose').textContent=t('close');return}
+  if(failed||!blob.size){barDone();$('ovMsg').textContent=t('eRecFail');$('ovClose').textContent=t('close');return}
   const v=await inspectVideo(blob);ready(new Blob(parts,{type:v.mime}),'kurdistan-'+(isVid?'video':'profile')+'.'+v.ext,'video');
   if(!v.compat)$('ovMsg').textContent=t('rVid')+' '+t('wCompat')};
  if(isVid){vid.pause();vid.currentTime=st.vStart;await new Promise(r=>{vid.onseeked=()=>{vid.onseeked=null;r()};setTimeout(r,800)});vid.onended=stop;if(!begin())return;await vid.play().catch(()=>{});syncPlay()}
  else{st.t=0;if(!begin())return}
  const t0=performance.now();
- const tick=()=>{if(stopped)return;const p=isVid?(vid.currentTime-st.vStart)/dur:(performance.now()-t0)/1000/dur;$('barI').style.width=Math.min(100,Math.max(0,p*100))+'%';if(p>=1||(isVid&&vid.currentTime>=end-.03))stop();else requestAnimationFrame(tick)};requestAnimationFrame(tick);
+ const tick=()=>{if(stopped)return;const p=isVid?(vid.currentTime-st.vStart)/dur:(performance.now()-t0)/1000/dur;prog(p);if(p>=1||(isVid&&vid.currentTime>=end-.03))stop();else requestAnimationFrame(tick)};requestAnimationFrame(tick);
 });
 
 let last=performance.now();

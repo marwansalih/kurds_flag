@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+### Added (keyboard)
+- Redo: a button next to Undo, and Ctrl+Shift+Z or Ctrl+Y. A new change clears the redo history (#13).
+- The photo can be positioned with the keyboard: focus the preview, then arrow keys move it (Shift for larger steps), + and − zoom, 0 fits it.
+- A Fit photo button next to Reset adjustments resets only the photo's position and zoom.
+
+### Changed (accessibility)
+- The Upload buttons can now be reached and used with the keyboard (Enter or Space). Before, keyboard users couldn't add a photo (#13).
+- The result dialog moves focus to itself when it opens, keeps Tab inside, and returns focus to the button that opened it when closed.
+- Export progress is a real progress bar for screen readers, and the result message is announced.
+- On phones the Frame, Adjust and Text tabs follow the standard tabs pattern: arrow keys (mirrored in Kurdish and Arabic), Home and End.
+- The Facebook button uses Facebook's current blue (#0866FF) and the Instagram gradient is slightly darker, so their white text meets WCAG AA.
+- The green behind white text on the main buttons and the selected text chip is slightly darker (#25863F, 4.6:1 contrast; was 4.2:1), so the text meets WCAG AA. The flag green in frames is unchanged (#13).
+
 ### Changed (performance)
 - Curved frame text is drawn once and reused, so animated Flag Day, Newroz, Ring, Rings, Arc and Sun frames redraw 2–6 times faster (#12).
 - Sliders and dragging redraw at most once per screen refresh, and the frame thumbnails update when a slider is released instead of on every step (#12).
