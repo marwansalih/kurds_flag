@@ -65,4 +65,9 @@ async function exportFile(page, buttonId, timeout = 30_000) {
   return { bytes, name: download.suggestedFilename() };
 }
 
-module.exports = { test, expect, open, FIX, STYLES, LANGS, fingerprint, setAnimate, exportFile };
+/** Face centring runs after each photo upload and may change zoom and position later; wait until it has finished. */
+async function faceDone(page) {
+  await expect(page.locator('#busyTag')).toBeHidden({ timeout: 20_000 });
+}
+
+module.exports = { test, expect, open, faceDone, FIX, STYLES, LANGS, fingerprint, setAnimate, exportFile };
