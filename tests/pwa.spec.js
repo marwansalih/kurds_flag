@@ -101,3 +101,38 @@ test('the first visit shows no update prompt', async ({ page }) => {
   await page.waitForTimeout(500);
   await expect(page.locator('#upd')).toBeHidden();
 });
+
+// Issue #9: face centring offline.
+const INSTALLED = () => {
+  const mm = window.matchMedia.bind(window);
+  // @ts-ignore
+  window.matchMedia = (q) => (q.includes('display-mode: standalone')
+    ? { matches: true, media: q, onchange: null, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, dispatchEvent: () => false }
+    : mm(q));
+};
+const FACE_OFFLINE = 'Automatic face centring isn’t available offline.';
+
+test('installed app: face files are fetched in the background and centring works offline', async ({ page, context }) => {
+  await page.addInitScript(INSTALLED);
+  await openHosted(page);
+  // Fetched without any photo being uploaded.
+  await expect.poll(async () => (await cachedUrls(page)).filter((u) => u.includes('/lib/')).length, { timeout: 15_000 }).toBe(3);
+  await context.setOffline(true);
+  await page.reload();
+  await page.setInputFiles('#file', path.join(FIX, 'photo.jpg'));
+  await expect(page.locator('#media')).toContainText('photo.jpg');
+  await faceDone(page);
+  await page.waitForTimeout(500);
+  await expect(page.locator('#toast')).not.toHaveText(FACE_OFFLINE);
+  await context.setOffline(false);
+});
+
+test('browser tab never used online: a clear message instead of silence', async ({ page, context }) => {
+  await openHosted(page);
+  expect((await cachedUrls(page)).some((u) => u.includes('/lib/'))).toBe(false); // nothing fetched in a tab
+  await context.setOffline(true);
+  await page.setInputFiles('#file', path.join(FIX, 'photo.jpg'));
+  await expect(page.locator('#media')).toContainText('photo.jpg');
+  await expect(page.locator('#toast')).toHaveText(FACE_OFFLINE, { timeout: 10_000 });
+  await context.setOffline(false);
+});
