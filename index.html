@@ -39,7 +39,9 @@ header svg{width:34px;height:34px;flex:none}
 header h1{font-size:19px;font-weight:800;letter-spacing:-.01em;margin:0;flex:1;line-height:1.15}
 #count{display:block;font-size:12.5px;font-weight:500;color:var(--mut);letter-spacing:0}
 #count:empty{display:none}
-.lang{min-height:40px;padding:0 10px;border-radius:12px;border:1px solid var(--edge);background:var(--card);font-size:14px;cursor:pointer}
+.langw{position:relative;display:inline-flex;align-items:center}
+.langw svg{position:absolute;inset-inline-start:10px;width:17px;height:17px;pointer-events:none;color:var(--mut)}
+.lang{appearance:none;-webkit-appearance:none;min-height:40px;padding-inline:34px 12px;border-radius:20px;border:1px solid var(--edge);background:var(--card);font-size:14px;font-weight:500;cursor:pointer;max-width:42vw}
 .app{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:24px;max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) 32px;align-items:start}
 .view{background:var(--card);border:1px solid var(--edge);border-radius:20px;padding:clamp(12px,2.5vw,28px);position:sticky;top:12px}
 .stage{position:relative;aspect-ratio:1;width:100%;max-width:620px;margin:0 auto;overflow:hidden;border-radius:14px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
@@ -50,6 +52,8 @@ header h1{font-size:19px;font-weight:800;letter-spacing:-.01em;margin:0;flex:1;l
 .tools{display:flex;justify-content:center;gap:8px;margin-top:12px}
 .ib{width:44px;height:44px;border-radius:50%;border:1px solid var(--edge);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer}
 .ib:hover{border-color:var(--mut)}
+.ib:disabled{opacity:.35;cursor:default}
+[dir=rtl] #undo svg{transform:scaleX(-1)}
 .ib:active{background:var(--edge)}
 .ib svg{width:20px;height:20px}
 .ib[hidden]{display:none}
@@ -106,7 +110,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .chip[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
 input[type=text]{font-size:16px;width:100%;min-height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--edge);background:var(--bg)}
 input[type=text]:disabled{opacity:.5}
-.export{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.export{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .export .btn{padding:0 8px}
 .note{font-size:12.5px;color:var(--mut);margin:10px 0 0}
 footer{text-align:center;color:var(--mut);font-size:13px;padding:8px 16px 28px}
@@ -114,6 +118,7 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:8px 16px 28px}
 .ov.on{display:grid}
 .sheet{background:var(--card);border-radius:20px;padding:18px;width:min(400px,100%);max-height:calc(100svh - 32px);overflow:auto;display:grid;gap:14px;justify-items:center;text-align:center}
 .sheet img,.sheet video{width:min(240px,62vw);aspect-ratio:1;border-radius:50%;object-fit:cover;border:1px solid var(--edge);background:#fff}
+.sheet img.tall{width:auto;height:min(360px,48svh);aspect-ratio:9/16;border-radius:14px;object-fit:contain}
 .sheet p{margin:0;color:var(--mut);font-size:14px}
 .acts{display:flex;gap:8px;width:100%}
 .acts .btn{flex:1}
@@ -130,7 +135,7 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:8px 16px 28px}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 #vid{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 @media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}.view{position:static}.ex{position:sticky;bottom:0;z-index:5;background:var(--card);box-shadow:0 -6px 20px rgba(0,0,0,.08);padding-bottom:max(16px,env(safe-area-inset-bottom))}.ex .note{display:none}}
-@media(max-width:600px){.tools{margin-top:8px}.ib{width:42px;height:42px}header{padding:10px 16px}header h1{font-size:17px}.app{padding:0;gap:0}.view{border-radius:0;border-width:0 0 1px;padding:12px}.panel{border-radius:0;border-width:0}.tabs{display:flex;border-bottom:1px solid var(--edge);position:sticky;top:0;background:var(--card);z-index:4}.tab{flex:1;min-height:48px;background:none;border:0;border-bottom:3px solid transparent;font-weight:500;color:var(--mut);cursor:pointer}.tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--green)}.sec[data-tab]{display:none;border-bottom:0;min-height:190px}.sec[data-tab].on{display:block}.sec[data-tab] .sh h2{display:none}.sh.solo{display:none}.styles{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:6px;padding-bottom:4px}.sty{flex:0 0 76px;scroll-snap-align:start}footer{padding-bottom:16px}}
+@media(max-width:600px){.tools{margin-top:8px}.ib{width:42px;height:42px}header{padding:10px 16px}header h1{font-size:17px}.app{padding:0;gap:0}.view{border-radius:0;border-width:0 0 1px;padding:12px}.panel{border-radius:0;border-width:0}.tabs{display:flex;border-bottom:1px solid var(--edge);position:sticky;top:0;background:var(--card);z-index:4}.tab{flex:1;min-height:48px;background:none;border:0;border-bottom:3px solid transparent;font-weight:500;color:var(--mut);cursor:pointer}.tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--green)}.sec[data-tab]{display:none;border-bottom:0;min-height:190px}.sec[data-tab].on{display:block}.sec[data-tab] .sh h2{display:none}.sh.solo{display:none}.sh.enh{margin-bottom:4px}.sh[hidden]{display:none}.styles{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:6px;padding-bottom:4px}.sty{flex:0 0 76px;scroll-snap-align:start}footer{padding-bottom:16px}}
 @media(prefers-reduced-motion:reduce){.mask,.sw input,.sw input::after,.toast{transition:none}}
 </style>
 </head>
@@ -140,7 +145,7 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:8px 16px 28px}
  <svg viewBox="0 0 64 64" aria-hidden="true"><defs><clipPath id="lc"><circle cx="32" cy="32" r="31"/></clipPath></defs><g clip-path="url(#lc)"><rect width="64" height="22" fill="#ED2024"/><rect y="21" width="64" height="22" fill="#fff"/><rect y="42" width="64" height="22" fill="#278E43"/></g><circle cx="32" cy="32" r="23" fill="#fff"/><circle cx="32" cy="32" r="10" fill="#FEBD11"/><g fill="#FEBD11" id="rays"></g><circle cx="32" cy="32" r="31" fill="none" stroke="rgba(0,0,0,.12)"/></svg>
  <h1><span data-i="title">Kurdistan Flag Frame</span><span id="count"></span></h1>
  <button class="btn" id="install" type="button" hidden data-i="install">Install app</button>
- <select class="lang" id="lang" aria-label="Language"><option value="ckb">کوردی</option><option value="kmr">Kurmancî</option><option value="en">English</option></select>
+ <label class="langw"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg><select class="lang" id="lang" data-ia="a_lang" aria-label="Language"><option value="ckb">کوردی سۆرانی</option><option value="bdn">کوردی بادینی</option><option value="en">English</option><option value="ar">العربية</option></select></label>
 </header>
 <main class="app">
  <section class="view">
@@ -152,10 +157,11 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:8px 16px 28px}
    <video id="vid" playsinline muted preload="auto"></video>
   </div>
   <div class="tools">
-    <button class="ib" id="play" type="button" aria-label="Pause" hidden><svg viewBox="0 0 24 24" fill="currentColor" id="playIco"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
-    <button class="ib" id="mute" type="button" aria-label="Sound" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="muteIco"><path d="M4 9h4l5-4v14l-5-4H4zM17 9l4 6M21 9l-4 6"/></svg></button>
-    <button class="ib" id="cmp" type="button" aria-label="Hold to compare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18M5 6h4v12H5zM15 6h4v12h-4z"/></svg></button>
-    <button class="ib" id="crop" type="button" aria-label="Round or square"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><rect x="3" y="3" width="18" height="18" rx="2" stroke-dasharray="3 3"/></svg></button>
+    <button class="ib" id="undo" type="button" data-ia="a_undo" aria-label="Undo" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+    <button class="ib" id="play" type="button" data-ia="a_pause" aria-label="Pause" hidden><svg viewBox="0 0 24 24" fill="currentColor" id="playIco"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
+    <button class="ib" id="mute" type="button" data-ia="a_sound" aria-label="Sound" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="muteIco"><path d="M4 9h4l5-4v14l-5-4H4zM17 9l4 6M21 9l-4 6"/></svg></button>
+    <button class="ib" id="cmp" type="button" data-ia="a_cmp" aria-label="Hold to compare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18M5 6h4v12H5zM15 6h4v12h-4z"/></svg></button>
+    <button class="ib" id="crop" type="button" data-ia="a_crop" aria-label="Round or square"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><rect x="3" y="3" width="18" height="18" rx="2" stroke-dasharray="3 3"/></svg></button>
    </div>
  </section>
  <section class="panel">
@@ -177,6 +183,7 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:8px 16px 28px}
   </div>
   <div class="sec" data-tab="adjust">
    <div class="sh solo"><h2 data-i="adjust">Adjust</h2></div>
+   <div class="sh enh" id="enhRow"><label class="sw"><input id="enh" type="checkbox"> <span data-i="enhance">Enhance photo</span></label></div>
    <div class="row"><label for="alpha" data-i="alpha">Flag strength</label><input id="alpha" type="range" min="15" max="100" value="100"><output id="alphaV">100%</output></div>
    <div class="row"><label for="size" data-i="size">Frame size</label><input id="size" type="range" min="5" max="20" value="10"><output id="sizeV">10%</output></div>
    <div class="row"><label for="zoom" data-i="zoom">Zoom</label><input id="zoom" type="range" min="100" max="300" value="100"><output id="zoomV">100%</output></div>
@@ -195,6 +202,7 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:8px 16px 28px}
   <div class="sec ex">
    <div class="export">
     <button class="btn pri" id="pngBtn" type="button" data-i="picture">Picture</button>
+    <button class="btn" id="storyBtn" type="button" data-i="story">Story</button>
     <button class="btn" id="gifBtn" type="button" disabled>GIF</button>
     <button class="btn" id="vidBtn" type="button" disabled data-i="video">Video</button>
    </div>
@@ -228,30 +236,46 @@ const cv=$('cv'),ctx=cv.getContext('2d'),vid=$('vid');
 
 /* language */
 const T={
- en:{title:'Kurdistan Flag Frame',install:'Install app',add:'Add your photo or video',upload:'Upload photo or video',change:'Change photo or video',frame:'Frame',adjust:'Adjust',text:'Text',animate:'Animate',alpha:'Flag strength',size:'Frame size',zoom:'Zoom',speed:'Speed',start:'Start',length:'Length',reset:'Reset adjustments',showText:'Show text',picture:'Picture',video:'Video',save:'Save',close:'Close',cancel:'Cancel',footer:'Your photos and videos never leave your device.',
-  nPic:'Picture: 1080 × 1080 PNG for any profile. Turn on Animate for GIF and video.',nAnim:'GIF and video loop the animation. Profile pictures must be still: use Picture.',nVid:'Video: your clip with the flag, up to 60 s, with sound.',
-  rPic:'Ready for any profile picture.',rGif:'Moving GIF for posts, Stories and chats. Profile pictures must be still: use Picture.',rVid:'For Stories, Reels, WhatsApp status and Facebook profile video.',
-  recording:'Recording…',recClip:'Recording your clip in real time…',saved:'Saved',resetDone:'Adjustments reset',face:'Face centred',finding:'Finding face…',
+ en:{title:'Kurdistan Flag Frame',install:'Install app',add:'Add your photo or video',upload:'Upload photo or video',change:'Change photo or video',frame:'Frame',adjust:'Adjust',text:'Text',animate:'Animate',alpha:'Flag strength',size:'Frame size',zoom:'Zoom',speed:'Speed',start:'Start',length:'Length',enhance:'Enhance photo',reset:'Reset adjustments',showText:'Show text',picture:'Picture',story:'Story',video:'Video',save:'Save',close:'Close',cancel:'Cancel',footer:'Your photos and videos never leave your device.',
+  nPic:'Picture: 1080 × 1080 for any profile. Story: a 1080 × 1920 post that invites friends. Turn on Animate for GIF and video.',nAnim:'GIF and video loop the animation. Profile pictures must be still: use Picture.',nVid:'Video: your clip with the flag, up to 60 s, with sound.',
+  rPic:'Ready for any profile picture.',rStory:'Post it to your Story to invite friends.',rGif:'Moving GIF for posts, Stories and chats. Profile pictures must be still: use Picture.',rVid:'For Stories, Reels, WhatsApp status and Facebook profile video.',
+  recording:'Recording…',recClip:'Recording your clip in real time…',saved:'Saved',resetDone:'Adjustments reset',undone:'Undone',face:'Face centred',finding:'Finding face…',
   eVideo:'This video format is not supported here.',ePhoto:'This photo format is not supported here. Try JPG or PNG.',eType:'Choose a photo or a video.',eGif:'GIF could not be made in this browser.',eRec:'Video is not supported in this browser.',eSave:'Could not save here. Press and hold the result to save it.',
-  nextT:'Now set it as your profile picture',challenge:'Challenge a friend',share:'I put the Kurdistan flag on my profile picture. Join the challenge:',copied:'Link copied',count:'{n} profiles framed',used:'first 60 s used',
+  nextT:'Now set it as your profile picture',challenge:'Challenge a friend',share:'I put the Kurdistan flag on my profile picture. Join the challenge:',copied:'Link copied',count:'{n} profiles framed',
+  storyTitle:'I put the Kurdistan flag on my profile',storyCta:'Make yours',
+  a_play:'Play',a_pause:'Pause',a_sound:'Sound on or off',a_cmp:'Hold to see the original',a_crop:'Round or square preview',a_undo:'Undo',a_lang:'Language',
   s_flagday:'Flag Day',s_newroz:'Newroz',s_ring:'Ring',s_rings:'Stripes',s_arc:'Arc',s_sun:'Sun',s_wave:'Wave',s_flag:'Flag',s_sash:'Sash',s_corner:'Corner',
   flagDay:'Kurdistan Flag Day',newroz:'Happy Newroz',texts:['بژی کوردستان','BIJÎ KURDISTAN','Kurdistan']},
- ckb:{title:'چوارچێوەی ئاڵای کوردستان',install:'دابەزاندنی ئەپ',add:'وێنە یان ڤیدیۆکەت زیاد بکە',upload:'وێنە یان ڤیدیۆ هەڵبژێرە',change:'گۆڕینی وێنە یان ڤیدیۆ',frame:'چوارچێوە',adjust:'ڕێکخستن',text:'نووسین',animate:'جووڵە',alpha:'ڕوونی ئاڵا',size:'قەبارەی چوارچێوە',zoom:'نزیککردنەوە',speed:'خێرایی',start:'دەستپێک',length:'درێژی',reset:'گەڕاندنەوەی ڕێکخستنەکان',showText:'پیشاندانی نووسین',picture:'وێنە',video:'ڤیدیۆ',save:'پاشەکەوتکردن',close:'داخستن',cancel:'هەڵوەشاندنەوە',footer:'وێنە و ڤیدیۆکانت هەرگیز ئامێرەکەت جێناهێڵن.',
-  nPic:'وێنە: PNG بە قەبارەی 1080 × 1080 بۆ هەموو پرۆفایلێک. بۆ GIF و ڤیدیۆ، جووڵە چالاک بکە.',nAnim:'GIF و ڤیدیۆ جووڵەکە دووبارە دەکەنەوە. وێنەی پرۆفایل دەبێت جێگیر بێت: «وێنە» بەکاربهێنە.',nVid:'ڤیدیۆ: کلیپەکەت لەگەڵ ئاڵا، تا 60 چرکە، لەگەڵ دەنگ.',
-  rPic:'ئامادەیە بۆ وێنەی پرۆفایل.',rGif:'GIF ی جووڵاو بۆ پۆست، ستۆری و چات. وێنەی پرۆفایل دەبێت جێگیر بێت.',rVid:'بۆ ستۆری، ڕیلز، ستاتوسی واتسئاپ و ڤیدیۆی پرۆفایلی فەیسبووک.',
-  recording:'تۆمارکردن…',recClip:'کلیپەکەت لە کاتی ڕاستەقینەدا تۆمار دەکرێت…',saved:'پاشەکەوت کرا',resetDone:'ڕێکخستنەکان گەڕێندرانەوە',face:'ڕووخسار ناوەند کرا',finding:'گەڕان بۆ ڕووخسار…',
+ ckb:{title:'چوارچێوەی ئاڵای کوردستان',install:'دابەزاندنی ئەپ',add:'وێنە یان ڤیدیۆکەت زیاد بکە',upload:'وێنە یان ڤیدیۆ هەڵبژێرە',change:'گۆڕینی وێنە یان ڤیدیۆ',frame:'چوارچێوە',adjust:'ڕێکخستن',text:'نووسین',animate:'جووڵە',alpha:'ڕوونی ئاڵا',size:'قەبارەی چوارچێوە',zoom:'نزیککردنەوە',speed:'خێرایی',start:'دەستپێک',length:'درێژی',enhance:'جوانکردنی وێنە',reset:'گەڕاندنەوەی ڕێکخستنەکان',showText:'پیشاندانی نووسین',picture:'وێنە',story:'ستۆری',video:'ڤیدیۆ',save:'پاشەکەوتکردن',close:'داخستن',cancel:'هەڵوەشاندنەوە',footer:'وێنە و ڤیدیۆکانت هەرگیز ئامێرەکەت جێناهێڵن.',
+  nPic:'وێنە: 1080 × 1080 بۆ هەموو پرۆفایلێک. ستۆری: پۆستێکی 1080 × 1920 بۆ بانگهێشتکردنی هاوڕێیان. بۆ GIF و ڤیدیۆ، جووڵە چالاک بکە.',nAnim:'GIF و ڤیدیۆ جووڵەکە دووبارە دەکەنەوە. وێنەی پرۆفایل دەبێت جێگیر بێت: «وێنە» بەکاربهێنە.',nVid:'ڤیدیۆ: کلیپەکەت لەگەڵ ئاڵا، تا 60 چرکە، لەگەڵ دەنگ.',
+  rPic:'ئامادەیە بۆ وێنەی پرۆفایل.',rStory:'لە ستۆرییەکەتدا بڵاوی بکەرەوە بۆ بانگهێشتکردنی هاوڕێیان.',rGif:'GIF ی جووڵاو بۆ پۆست، ستۆری و چات. وێنەی پرۆفایل دەبێت جێگیر بێت.',rVid:'بۆ ستۆری، ڕیلز، ستاتوسی واتسئاپ و ڤیدیۆی پرۆفایلی فەیسبووک.',
+  recording:'تۆمارکردن…',recClip:'کلیپەکەت لە کاتی ڕاستەقینەدا تۆمار دەکرێت…',saved:'پاشەکەوت کرا',resetDone:'ڕێکخستنەکان گەڕێندرانەوە',undone:'گەڕایەوە',face:'ڕووخسار ناوەند کرا',finding:'گەڕان بۆ ڕووخسار…',
   eVideo:'ئەم جۆرە ڤیدیۆیە لێرە پشتگیری ناکرێت.',ePhoto:'ئەم جۆرە وێنەیە پشتگیری ناکرێت. JPG یان PNG تاقی بکەرەوە.',eType:'وێنە یان ڤیدیۆیەک هەڵبژێرە.',eGif:'لەم وێبگەڕەدا GIF دروست نەکرا.',eRec:'ڤیدیۆ لەم وێبگەڕەدا پشتگیری ناکرێت.',eSave:'لێرە پاشەکەوت نەکرا. پەنجە لەسەر ئەنجامەکە ڕابگرە بۆ پاشەکەوتکردن.',
-  nextT:'ئێستا بیکە بە وێنەی پرۆفایلەکەت',challenge:'هاوڕێیەک بانگهێشت بکە',share:'ئاڵای کوردستانم خستە سەر وێنەی پرۆفایلەکەم. تۆش بەشداری بکە:',copied:'بەستەر کۆپی کرا',count:'{n} پرۆفایل ئاڵای لەسەر دانرا',used:'تەنها 60 چرکەی یەکەم',
+  nextT:'ئێستا بیکە بە وێنەی پرۆفایلەکەت',challenge:'هاوڕێیەک بانگهێشت بکە',share:'ئاڵای کوردستانم خستە سەر وێنەی پرۆفایلەکەم. تۆش بەشداری بکە:',copied:'بەستەر کۆپی کرا',count:'{n} پرۆفایل ئاڵای لەسەر دانرا',
+  storyTitle:'ئاڵای کوردستانم خستە سەر پرۆفایلەکەم',storyCta:'هی خۆت دروست بکە',
+  a_play:'لێدان',a_pause:'وەستان',a_sound:'دەنگ',a_cmp:'ڕایبگرە بۆ بینینی وێنەی ئەسڵی',a_crop:'بازنە یان چوارگۆشە',a_undo:'گەڕانەوە',a_lang:'زمان',
   s_flagday:'ڕۆژی ئاڵا',s_newroz:'نەورۆز',s_ring:'ئەڵقە',s_rings:'هێڵەکان',s_arc:'کەوان',s_sun:'خۆر',s_wave:'شەپۆل',s_flag:'ئاڵا',s_sash:'پشتێن',s_corner:'گۆشە',
   flagDay:'ڕۆژی ئاڵای کوردستان',newroz:'نەورۆزتان پیرۆز',texts:['بژی کوردستان','ئاڵای کوردستان','کوردستان']},
- kmr:{title:'Çarçoveya Ala Kurdistanê',install:'Sepanê saz bike',add:'Wêne an vîdyoya xwe zêde bike',upload:'Wêne an vîdyo hilbijêre',change:'Wêne an vîdyoyê biguherîne',frame:'Çarçove',adjust:'Eyar',text:'Nivîs',animate:'Tevger',alpha:'Zelaliya alê',size:'Mezinahiya çarçoveyê',zoom:'Nêzîkkirin',speed:'Lez',start:'Destpêk',length:'Dirêjahî',reset:'Eyaran vegerîne',showText:'Nivîsê nîşan bide',picture:'Wêne',video:'Vîdyo',save:'Tomar bike',close:'Bigire',cancel:'Betal bike',footer:'Wêne û vîdyoyên te qet ji cîhaza te dernakevin.',
-  nPic:'Wêne: PNG 1080 × 1080 ji bo her profîlê. Ji bo GIF û vîdyoyê Tevgerê veke.',nAnim:'GIF û vîdyo tevgerê dubare dikin. Wêneya profîlê divê sabît be: Wêne bi kar bîne.',nVid:'Vîdyo: klîba te bi alê re, heta 60 çirke, bi deng.',
-  rPic:'Ji bo wêneya profîlê amade ye.',rGif:'GIF-a tevger ji bo post, story û sohbetan. Wêneya profîlê divê sabît be.',rVid:'Ji bo Story, Reels, statûya WhatsAppê û vîdyoya profîla Facebookê.',
-  recording:'Tomar dibe…',recClip:'Klîba te di dema rast de tê tomarkirin…',saved:'Hate tomarkirin',resetDone:'Eyar hatin vegerandin',face:'Rû hate navendkirin',finding:'Li rû digere…',
-  eVideo:'Ev formata vîdyoyê li vir nayê piştgirîkirin.',ePhoto:'Ev formata wêneyê nayê piştgirîkirin. JPG an PNG biceribîne.',eType:'Wêneyek an vîdyoyek hilbijêre.',eGif:'Di vê gerokê de GIF nehat çêkirin.',eRec:'Vîdyo di vê gerokê de nayê piştgirîkirin.',eSave:'Li vir nehat tomarkirin. Tiliya xwe li ser encamê bigire û tomar bike.',
-  nextT:'Niha wek wêneya profîla xwe deyne',challenge:'Hevalekî vexwîne',share:'Min ala Kurdistanê danî ser wêneya profîla xwe. Tu jî beşdar bibe:',copied:'Girêdan hate kopîkirin',count:'{n} profîl bi alê hatin xemilandin',used:'tenê 60 çirkeyên pêşîn',
-  s_flagday:'Roja Alê',s_newroz:'Newroz',s_ring:'Xelek',s_rings:'Xet',s_arc:'Kevan',s_sun:'Roj',s_wave:'Pêl',s_flag:'Al',s_sash:'Şerîd',s_corner:'Quncik',
-  flagDay:'Roja Ala Kurdistanê',newroz:'Newroz pîroz be',texts:['BIJÎ KURDISTAN','Ala Kurdistanê','Kurdistan']}
+ bdn:{title:'چوارچوڤێ ئالایا کوردستانێ',install:'ئەپێ دابەزینە',add:'وێنە یان ڤیدیۆیا خۆ زێدە بکە',upload:'وێنە یان ڤیدیۆیەکێ هەلبژێرە',change:'وێنە یان ڤیدیۆیێ بگوهۆڕە',frame:'چوارچوڤە',adjust:'رێکخستن',text:'نڤیسین',animate:'لڤین',alpha:'رۆهنیا ئالایێ',size:'مەزناهیا چوارچوڤێ',zoom:'نێزیککرن',speed:'لەز',start:'دەستپێک',length:'درێژاهی',enhance:'جوانکرنا وێنەی',reset:'زڤڕاندنا رێکخستنان',showText:'نڤیسینێ نیشان بدە',picture:'وێنە',story:'ستۆری',video:'ڤیدیۆ',save:'پاشەکەفت بکە',close:'دابخە',cancel:'هەلوەشینە',footer:'وێنە و ڤیدیۆیێن تە چ جاران ژ ئامیرێ تە دەرناکەڤن.',
+  nPic:'وێنە: 1080 × 1080 بۆ هەمی پرۆفایلان. ستۆری: پۆستەکا 1080 × 1920 بۆ داخوازکرنا هەڤالان. بۆ GIF و ڤیدیۆ، لڤینێ چالاک بکە.',nAnim:'GIF و ڤیدیۆ لڤینێ دووبارە دکەن. وێنێ پرۆفایلێ دڤێت جێگیر بیت: «وێنە» بکاربینە.',nVid:'ڤیدیۆ: کلیپێ تە دگەل ئالایێ، هەتا 60 چرکە، دگەل دەنگی.',
+  rPic:'بۆ وێنێ پرۆفایلێ یێ ئامادەیە.',rStory:'د ستۆریا خۆ دا بەلاڤ بکە دا هەڤالێن خۆ داخواز بکەی.',rGif:'GIF یا لڤۆک بۆ پۆست، ستۆری و چاتان. وێنێ پرۆفایلێ دڤێت جێگیر بیت.',rVid:'بۆ ستۆری، ریلز، ستاتوسێ واتسئاپێ و ڤیدیۆیا پرۆفایلا فەیسبووکێ.',
+  recording:'تۆمار دبیت…',recClip:'کلیپێ تە د دەمێ راستەقینە دا تۆمار دبیت…',saved:'هاتە پاشەکەفتکرن',resetDone:'رێکخستن هاتنە زڤڕاندن',undone:'زڤڕی',face:'سەروچاڤ هاتە ناڤەندکرن',finding:'لێگەریان ل سەروچاڤان…',
+  eVideo:'ئەڤ جۆرێ ڤیدیۆیێ ل ڤێرە پشتەڤانی ناکەت.',ePhoto:'ئەڤ جۆرێ وێنەی پشتەڤانی ناکەت. JPG یان PNG تاقی بکە.',eType:'وێنەیەکێ یان ڤیدیۆیەکێ هەلبژێرە.',eGif:'د ڤێ وێبگەرێ دا GIF نەهاتە چێکرن.',eRec:'ڤیدیۆ د ڤێ وێبگەرێ دا پشتەڤانی ناکەت.',eSave:'ل ڤێرە پاشەکەفت نەبوو. تبلا خۆ ل سەر ئەنجامی بگرە دا پاشەکەفت بکەی.',
+  nextT:'نوکە بکە وێنێ پرۆفایلا خۆ',challenge:'هەڤالەکی داخواز بکە',share:'من ئالایا کوردستانێ دانا سەر وێنێ پرۆفایلا خۆ. تو ژی بەشداربە:',copied:'لینک هاتە کۆپیکرن',count:'{n} پرۆفایل ب ئالایێ هاتنە خەملاندن',
+  storyTitle:'من ئالایا کوردستانێ دانا سەر پرۆفایلا خۆ',storyCta:'یا خۆ چێکە',
+  a_play:'لێدان',a_pause:'راوەستان',a_sound:'دەنگ',a_cmp:'بگرە دا وێنێ ئەسلی ببینی',a_crop:'بازنە یان چارگۆشە',a_undo:'زڤڕاندن',a_lang:'زمان',
+  s_flagday:'رۆژا ئالایێ',s_newroz:'نەورۆز',s_ring:'ئەلقە',s_rings:'خەت',s_arc:'کەڤان',s_sun:'رۆژ',s_wave:'پێل',s_flag:'ئالا',s_sash:'پشتێن',s_corner:'قۆژبن',
+  flagDay:'رۆژا ئالایا کوردستانێ',newroz:'نەورۆز پیرۆز بیت',texts:['بژی کوردستان','ئالایا کوردستانێ','کوردستان']},
+ ar:{title:'إطار علم كوردستان',install:'تثبيت التطبيق',add:'أضف صورتك أو الفيديو',upload:'اختر صورة أو فيديو',change:'تغيير الصورة أو الفيديو',frame:'الإطار',adjust:'تعديل',text:'النص',animate:'تحريك',alpha:'وضوح العلم',size:'حجم الإطار',zoom:'تكبير',speed:'السرعة',start:'البداية',length:'المدة',enhance:'تحسين الصورة',reset:'إعادة الضبط',showText:'إظهار النص',picture:'صورة',story:'ستوري',video:'فيديو',save:'حفظ',close:'إغلاق',cancel:'إلغاء',footer:'صورك ومقاطعك لا تغادر جهازك أبداً.',
+  nPic:'صورة: 1080 × 1080 لأي حساب. ستوري: منشور 1080 × 1920 لدعوة أصدقائك. فعّل التحريك للحصول على GIF وفيديو.',nAnim:'يكرر GIF والفيديو الحركة. صورة الحساب يجب أن تكون ثابتة: استخدم «صورة».',nVid:'فيديو: مقطعك مع العلم، حتى 60 ثانية، مع الصوت.',
+  rPic:'جاهزة لصورة حسابك.',rStory:'انشرها في الستوري لدعوة أصدقائك.',rGif:'صورة GIF متحركة للمنشورات والستوري والمحادثات. صورة الحساب يجب أن تكون ثابتة.',rVid:'للستوري والريلز وحالة واتساب وفيديو الملف الشخصي على فيسبوك.',
+  recording:'جارٍ التسجيل…',recClip:'يتم تسجيل مقطعك في الوقت الحقيقي…',saved:'تم الحفظ',resetDone:'تمت إعادة الضبط',undone:'تم التراجع',face:'تم توسيط الوجه',finding:'جارٍ البحث عن الوجه…',
+  eVideo:'صيغة الفيديو هذه غير مدعومة هنا.',ePhoto:'صيغة الصورة هذه غير مدعومة. جرّب JPG أو PNG.',eType:'اختر صورة أو فيديو.',eGif:'تعذّر إنشاء GIF في هذا المتصفح.',eRec:'الفيديو غير مدعوم في هذا المتصفح.',eSave:'تعذّر الحفظ هنا. اضغط مطولاً على النتيجة لحفظها.',
+  nextT:'الآن اجعلها صورة حسابك',challenge:'تحدَّ صديقاً',share:'وضعتُ علم كوردستان على صورة حسابي. شارك في التحدي:',copied:'تم نسخ الرابط',count:'{n} صورة بإطار العلم',
+  storyTitle:'وضعتُ علم كوردستان على صورتي',storyCta:'اصنع صورتك',
+  a_play:'تشغيل',a_pause:'إيقاف مؤقت',a_sound:'الصوت',a_cmp:'اضغط مطولاً لرؤية الأصل',a_crop:'دائرة أو مربع',a_undo:'تراجع',a_lang:'اللغة',
+  s_flagday:'يوم العلم',s_newroz:'نوروز',s_ring:'حلقة',s_rings:'خطوط',s_arc:'قوس',s_sun:'شمس',s_wave:'موجة',s_flag:'علم',s_sash:'وشاح',s_corner:'زاوية',
+  flagDay:'يوم علم كوردستان',newroz:'نوروز سعيد',texts:['بژی کوردستان','عاش كوردستان','كوردستان']}
 };
 let L='en';
 const t=k=>(T[L]&&T[L][k])!=null?T[L][k]:T.en[k];
@@ -260,10 +284,10 @@ const tx=t;
 const STYLES=['flagday','newroz','ring','rings','arc','sun','wave','flag','sash','corner'];
 const SPECIAL=new Set(['flagday','newroz']);
 const DEF={zoom:1,ox:0,oy:0,size:10,alpha:100};
-const st={style:'',media:null,kind:'',zoom:1,ox:0,oy:0,size:10,alpha:100,speed:100,t:.2,anim:false,useText:true,text:'',compare:false,muted:true,vStart:0,vLen:15,moved:false};
-const store={get(){try{return JSON.parse(localStorage.getItem('kff')||'{}')}catch(e){return {}}},set(){try{localStorage.setItem('kff',JSON.stringify({style:st.style,size:st.size,alpha:st.alpha,speed:st.speed,anim:st.anim,useText:st.useText,text:st.text,lang:L}))}catch(e){}}};
-const saved=store.get();for(const k of ['style','size','alpha','speed','anim','useText','text'])if(k in saved)st[k]=saved[k];
-function detectLang(){if(saved.lang&&T[saved.lang])return saved.lang;for(const l of navigator.languages||[navigator.language||'']){const x=l.toLowerCase();if(x.startsWith('ckb'))return 'ckb';if(x.startsWith('ku')||x.startsWith('kmr'))return 'kmr';if(x.startsWith('ar')||x.startsWith('fa'))return 'ckb';if(x.startsWith('en'))return 'en'}return 'en'}
+const st={enhance:false,style:'',media:null,kind:'',zoom:1,ox:0,oy:0,size:10,alpha:100,speed:100,t:.2,anim:false,useText:true,text:'',compare:false,muted:true,vStart:0,vLen:15,moved:false};
+const store={get(){try{return JSON.parse(localStorage.getItem('kff')||'{}')}catch(e){return {}}},set(){try{localStorage.setItem('kff',JSON.stringify({enhance:st.enhance,style:st.style,size:st.size,alpha:st.alpha,speed:st.speed,anim:st.anim,useText:st.useText,text:st.text,lang:L}))}catch(e){}}};
+const saved=store.get();for(const k of ['style','size','alpha','speed','anim','useText','text','enhance'])if(k in saved)st[k]=saved[k];
+function detectLang(){if(saved.lang==='kmr')return 'bdn';if(saved.lang&&T[saved.lang])return saved.lang;for(const l of navigator.languages||[navigator.language||'']){const x=l.toLowerCase();if(x.startsWith('ckb'))return 'ckb';if(x.startsWith('ku')||x.startsWith('kmr'))return 'bdn';if(x.startsWith('ar'))return 'ar';if(x.startsWith('fa'))return 'ckb';if(x.startsWith('en'))return 'en'}return 'en'}
 function seasonal(){const d=new Date(),m=d.getMonth()+1,day=d.getDate();if(m===12&&day<=24)return 'flagday';if(m===3&&day>=10&&day<=25)return 'newroz';return 'ring'}
 if(!st.style)st.style=seasonal();
 
@@ -307,8 +331,11 @@ function photo(c,s){
  const [mw,mh]=dims();
  if(!mw){sample(c,s);return}
  const k=Math.max(s/mw,s/mh)*st.zoom,w=mw*k,h=mh*k;
+ if(st.enhance&&FILTER)c.filter='brightness(1.05) contrast(1.08) saturate(1.2)';
  c.drawImage(st.media,(s-w)/2+st.ox*s,(s-h)/2+st.oy*s,w,h);
+ if(FILTER)c.filter='none';
 }
+const FILTER='filter' in CanvasRenderingContext2D.prototype;
 function textStrip(fs,text,col,stroke){
  const o=document.createElement('canvas'),oc=o.getContext('2d');oc.font=font(fs);
  o.width=Math.ceil(oc.measureText(text).width+fs);o.height=Math.ceil(fs*1.6);oc.font=font(fs);oc.textAlign='center';oc.textBaseline='middle';
@@ -422,8 +449,8 @@ function syncExport(){
  $('exNote').textContent=isVid?t('nVid'):st.anim?t('nAnim'):t('nPic');
 }
 function applyLang(l){
- L=T[l]?l:'en';const h=document.documentElement;h.lang=L;h.dir=L==='ckb'?'rtl':'ltr';$('lang').value=L;
- document.querySelectorAll('[data-i]').forEach(e=>{e.textContent=t(e.dataset.i)});
+ L=T[l]?l:'en';const h=document.documentElement;h.lang={ckb:'ckb',bdn:'kmr-Arab',en:'en',ar:'ar'}[L];h.dir=L==='en'?'ltr':'rtl';$('lang').value=L;
+ document.querySelectorAll('[data-i]').forEach(e=>{e.textContent=t(e.dataset.i)});document.querySelectorAll('[data-ia]').forEach(e=>{e.setAttribute('aria-label',t(e.dataset.ia));e.title=t(e.dataset.ia)});
  if(st.media)$('fileLbl').textContent=t('change');
  document.title=t('title');
  document.querySelectorAll('.sty').forEach(b=>{b.querySelector('span').textContent=t('s_'+b.dataset.s)});
@@ -435,13 +462,15 @@ function setStyle(k){if(!STYLES.includes(k))k='ring';st.style=k;document.querySe
 function setAnim(on){st.anim=on;$('anim').checked=on;if(!on)st.t=.2;syncExport();draw();store.set()}
 
 $('lang').addEventListener('change',e=>{applyLang(e.target.value);store.set();track('lang-'+L)});
-$('styles').addEventListener('click',e=>{const b=e.target.closest('.sty');if(b){setStyle(b.dataset.s);track('style-'+b.dataset.s)}});
-$('anim').addEventListener('change',e=>setAnim(e.target.checked));
-$('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;st.text=b.dataset.v;$('txt').value=st.text;if(!st.useText){st.useText=true;$('useText').checked=true;$('txt').disabled=false}syncChips();draw();store.set()});
-$('txt').addEventListener('input',e=>{st.text=e.target.value;syncChips();draw();store.set()});
-$('useText').addEventListener('change',e=>{st.useText=e.target.checked;$('txt').disabled=!st.useText;draw();store.set()});
+$('styles').addEventListener('click',e=>{const b=e.target.closest('.sty');if(b){setStyle(b.dataset.s);buzz();commit();track('style-'+b.dataset.s)}});
+$('anim').addEventListener('change',e=>{setAnim(e.target.checked);commit()});
+$('enh').addEventListener('change',e=>{st.enhance=e.target.checked;draw();drawThumbs();store.set();commit()});
+$('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;st.text=b.dataset.v;$('txt').value=st.text;if(!st.useText){st.useText=true;$('useText').checked=true;$('txt').disabled=false}syncChips();draw();store.set();commit()});
+$('txt').addEventListener('input',e=>{st.text=e.target.value;syncChips();draw();store.set();clearTimeout(commit.h);commit.h=setTimeout(commit,700)});
+$('useText').addEventListener('change',e=>{st.useText=e.target.checked;$('txt').disabled=!st.useText;draw();store.set();commit()});
 ['zoom','size','speed','alpha'].forEach(id=>$(id).addEventListener('input',e=>{const v=+e.target.value;st[id]=id==='zoom'?v/100:v;$(id+'V').textContent=v+'%';if(id==='zoom')st.moved=true;draw();if(id==='size'||id==='alpha')drawThumbs();syncReset();store.set()}));
-$('reset').addEventListener('click',()=>{Object.assign(st,DEF);setVal('zoom',100);setVal('size',10);setVal('alpha',100);draw();drawThumbs();syncReset();store.set();toast(t('resetDone'))});
+['zoom','size','alpha'].forEach(id=>$(id).addEventListener('change',()=>commit()));
+$('reset').addEventListener('click',()=>{Object.assign(st,DEF);setVal('zoom',100);setVal('size',10);setVal('alpha',100);draw();drawThumbs();syncReset();store.set();commit();toast(t('resetDone'))});
 $('crop').addEventListener('click',()=>$('stage').classList.toggle('sq'));
 const cmpOn=e=>{e.preventDefault();st.compare=true;draw()},cmpOff=()=>{if(st.compare){st.compare=false;draw()}};
 $('cmp').addEventListener('pointerdown',cmpOn);['pointerup','pointerleave','pointercancel'].forEach(ev=>$('cmp').addEventListener(ev,cmpOff));
@@ -461,7 +490,7 @@ async function centreFace(im){
   const z=Math.min(3,Math.max(1,.36*S/(b.height*1.25*k0)));const k=k0*z,w=mw*k,h=mh*k;
   const fx=(b.x+b.width/2)*k,fy=(b.y+b.height/2)*k;
   let x0=S*.5-fx,y0=S*.46-fy;x0=Math.min(0,Math.max(S-w,x0));y0=Math.min(0,Math.max(S-h,y0));
-  st.zoom=z;st.ox=(x0-(S-w)/2)/S;st.oy=(y0-(S-h)/2)/S;setVal('zoom',Math.round(z*100));draw();syncReset();toast(t('face'));track('face-centred');
+  st.zoom=z;st.ox=(x0-(S-w)/2)/S;st.oy=(y0-(S-h)/2)/S;setVal('zoom',Math.round(z*100));draw();syncReset();commit();toast(t('face'));track('face-centred');
  }catch(e){}
  finally{tag.hidden=true}
 }
@@ -520,9 +549,9 @@ stage.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set
  st.ox=g0.ox+(g.cx-g0.cx)/w;st.oy=g0.oy+(g.cy-g0.cy)/w;st.moved=true;
  if(g0.d&&g.d){st.zoom=Math.min(3,Math.max(1,g0.zoom*g.d/g0.d));setVal('zoom',Math.round(st.zoom*100))}
  draw();syncReset()});
-const up=e=>{pts.delete(e.pointerId);g0=pts.size?gest():null};
+const up=e=>{pts.delete(e.pointerId);g0=pts.size?gest():null;if(!pts.size)commit()};
 stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
-stage.addEventListener('wheel',e=>{e.preventDefault();st.moved=true;st.zoom=Math.min(3,Math.max(1,st.zoom-Math.sign(e.deltaY)*.08));setVal('zoom',Math.round(st.zoom*100));draw();syncReset()},{passive:false});
+stage.addEventListener('wheel',e=>{e.preventDefault();st.moved=true;st.zoom=Math.min(3,Math.max(1,st.zoom-Math.sign(e.deltaY)*.08));setVal('zoom',Math.round(st.zoom*100));draw();syncReset();clearTimeout(commit.h);commit.h=setTimeout(commit,400)},{passive:false});
 
 /* export */
 let dl=null;
@@ -532,7 +561,7 @@ function openSheet(title){$('ovT').textContent=title;$('ov').classList.add('on')
 function ready(blob,name,kind){
  result={blob,name,kind};const u=URL.createObjectURL(blob);$('bar').hidden=true;$('ovSave').disabled=false;$('ovClose').textContent=t('close');
  if(kind==='video'){$('ovVid').src=u;$('ovVid').hidden=false;$('ovImg').hidden=true}else $('ovImg').src=u;
- $('ovMsg').textContent=kind==='gif'?t('rGif'):kind==='video'?t('rVid'):t('rPic');
+ $('ovMsg').textContent=kind==='gif'?t('rGif'):kind==='video'?t('rVid'):kind==='story'?t('rStory'):t('rPic');$('ovImg').classList.toggle('tall',kind==='story');
  $('next').hidden=false;$('next').querySelector('strong').hidden=kind!=='png';
 }
 function closeSheet(){if(cancelRec){cancelRec();return}$('ov').classList.remove('on');$('ovVid').pause()}
@@ -546,7 +575,7 @@ $('ovSave').addEventListener('click',async()=>{
   else{const file=new File([blob],name,{type:blob.type});
    if(navigator.canShare&&matchMedia('(pointer:coarse)').matches&&navigator.canShare({files:[file]}))await navigator.share({files:[file]});
    else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove()}}
-  toast(t('saved'));track('save-'+name.split('.').pop());
+  buzz();toast(t('saved'));track('save-'+name.split('.').pop());
  }catch(e){if(e&&e.name!=='AbortError')$('ovMsg').textContent=t('eSave')}
 });
 $('challenge').addEventListener('click',async()=>{
@@ -556,6 +585,39 @@ $('challenge').addEventListener('click',async()=>{
 });
 document.querySelectorAll('.next a').forEach(a=>a.addEventListener('click',()=>track('open-'+a.textContent.toLowerCase())));
 $('pngBtn').addEventListener('click',()=>{openSheet(t('picture'));draw();cv.toBlob(b=>ready(b,'kurdistan-profile.png','png'),'image/png');track('export-png')});
+
+
+/* undo */
+const hist=[];let lastSnap='';
+function snap(){return JSON.stringify({style:st.style,size:st.size,alpha:st.alpha,zoom:st.zoom,ox:st.ox,oy:st.oy,text:st.text,useText:st.useText,anim:st.anim,enhance:st.enhance})}
+function commit(){const x=snap();if(x===lastSnap)return;hist.push(lastSnap);if(hist.length>60)hist.shift();lastSnap=x;$('undo').disabled=false}
+function syncAll(){setVal('zoom',Math.round(st.zoom*100));setVal('size',st.size);setVal('alpha',st.alpha);$('txt').value=st.text;$('useText').checked=st.useText;$('txt').disabled=!st.useText;$('enh').checked=st.enhance;syncChips();setStyle(st.style);setAnim(st.anim);syncReset();drawThumbs()}
+function undo(){if(!hist.length)return;Object.assign(st,JSON.parse(hist.pop()));lastSnap=snap();syncAll();$('undo').disabled=!hist.length;toast(t('undone'));buzz()}
+$('undo').addEventListener('click',undo);
+addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==='z'&&document.activeElement!==$('txt')){e.preventDefault();undo()}});
+function buzz(){try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}}
+
+/* story */
+function wrap(c,text,maxW){const words=text.split(' '),lines=[];let cur='';for(const w of words){const n=cur?cur+' '+w:w;if(c.measureText(n).width>maxW&&cur){lines.push(cur);cur=w}else cur=n}if(cur)lines.push(cur);return lines}
+function renderStory(){
+ const W=1080,H=1920,o=document.createElement('canvas');o.width=W;o.height=H;const c=o.getContext('2d');
+ stripes(c,0,0,W,H);
+ const cy=H/2,r=450;
+ c.fillStyle=C.gold;for(let i=0;i<21;i++){const a=i*TAU/21-Math.PI/2,hw=Math.PI/21*.5;c.beginPath();c.moveTo(W/2+(r+10)*Math.cos(a-hw),cy+(r+10)*Math.sin(a-hw));c.lineTo(W/2+(r+170)*Math.cos(a),cy+(r+170)*Math.sin(a));c.lineTo(W/2+(r+10)*Math.cos(a+hw),cy+(r+10)*Math.sin(a+hw));c.fill()}
+ const p=document.createElement('canvas');p.width=p.height=900;render(p.getContext('2d'),900,st.style,st.t,st.useText);
+ c.save();c.shadowColor='rgba(0,0,0,.35)';c.shadowBlur=40;c.shadowOffsetY=12;c.beginPath();c.arc(W/2,cy,r+14,0,TAU);c.fillStyle='#fff';c.fill();c.restore();
+ c.save();c.beginPath();c.arc(W/2,cy,r,0,TAU);c.clip();c.drawImage(p,W/2-r,cy-r,2*r,2*r);c.restore();
+ const rtl=L!=='en';c.direction=rtl?'rtl':'ltr';c.textAlign='center';c.textBaseline='middle';
+ c.font=font(78);let lines=wrap(c,t('storyTitle'),920);if(lines.length>1)lines=wrap(c,t('storyTitle'),Math.min(920,c.measureText(t('storyTitle')).width/lines.length*1.12));lines=lines.slice(0,3);c.fillStyle='#fff';c.shadowColor='rgba(0,0,0,.25)';c.shadowBlur=12;
+ lines.forEach((ln,i)=>c.fillText(ln,W/2,250-(lines.length-1)*48+i*96));c.shadowBlur=0;
+ c.font=font(56);c.fillText(t('storyCta'),W/2,1560);
+ const url=SITE.replace('https://','').replace(/\/$/,'');c.font=font(44);const uw=c.measureText(url).width+70;
+ c.fillStyle=C.gold;c.beginPath();c.roundRect?c.roundRect(W/2-uw/2,1625,uw,96,48):c.rect(W/2-uw/2,1625,uw,96);c.fill();
+ c.direction='ltr';c.fillStyle='#111412';c.fillText(url,W/2,1675);
+ c.fillStyle='#fff';c.font=font(40,500);c.fillText('#KurdistanFlag',W/2,1790);
+ return o;
+}
+$('storyBtn').addEventListener('click',()=>{openSheet(t('story'));const o=renderStory();o.toBlob(b=>{ready(b,'kurdistan-story.png','story')},'image/png');track('export-story')});
 
 let gifMod=null;
 $('gifBtn').addEventListener('click',async()=>{
@@ -613,14 +675,14 @@ const GC='kurdsflag';
 if(hosted){const sc=document.createElement('script');sc.async=true;sc.src='https://gc.zgo.at/count.js';sc.dataset.goatcounter=`https://${GC}.goatcounter.com/count`;document.head.appendChild(sc)}
 function track(name){try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:name,title:name,event:true})}catch(e){}}
 let countN=0;
-function showCount(){$('count').textContent=countN>=25?t('count').replace('{n}',countN.toLocaleString(L==='en'?'en':L==='ckb'?'ar-IQ':'en')):''}
+function showCount(){$('count').textContent=countN>=25?t('count').replace('{n}',countN.toLocaleString(L==='en'?'en':'ar-IQ')):''}
 if(hosted)Promise.all(['save-png','save-gif','save-mp4','save-webm'].map(p=>fetch(`https://${GC}.goatcounter.com/counter/${p}.json`).then(r=>r.ok?r.json():{count:'0'}).then(j=>parseInt(String(j.count).replace(/\D/g,''))||0).catch(()=>0))).then(a=>{countN=a.reduce((x,y)=>x+y,0);showCount()});
 
 /* boot */
 $('useText').checked=st.useText;$('txt').disabled=!st.useText;
 setVal('size',st.size);setVal('alpha',st.alpha);setVal('speed',st.speed);
-syncMute();setStyle(st.style);setAnim(!!st.anim);syncReset();
-applyLang(detectLang());
+$('enh').checked=st.enhance;$('enhRow').hidden=!FILTER;syncMute();setStyle(st.style);setAnim(!!st.anim);syncReset();
+applyLang(detectLang());lastSnap=snap();
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{fc.clear();draw();drawThumbs()});
 }
 </script>
