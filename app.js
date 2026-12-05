@@ -1,9 +1,10 @@
 // Kurdistan Flag Frame: the app (moved out of index.html, issue #15).
 // Loaded as an ES module: strict mode, runs after the page is parsed.
-// Constants, translations and drawing primitives are modules in src/; the rest moves there step by step (see ARCHITECTURE.md).
+// Constants, translations, drawing primitives and frames are modules in src/; the rest moves there step by step (see ARCHITECTURE.md).
 import { C, S, PERIOD, MAXVID, TAU, SITE, STYLES, SPECIAL, DEF, LIM } from './src/constants.js';
 import { loadStrings, t, lang, setLang, isLang, isRtl, allTexts, HTML_LANG } from './src/i18n.js';
-import { drawSun, stripes, font, flagCanvas, ripple, sample, arcText, flatText, annulus, corners, medal, pill, clearTextCaches } from './src/draw.js';
+import { stripes, font, sample, clearTextCaches } from './src/draw.js';
+import { overlayFrame } from './src/frames.js';
 
 await loadStrings();
 {
@@ -14,7 +15,6 @@ const qsa=sel=>document.querySelectorAll(sel);
 const cv=$('cv'),ctx=cv.getContext('2d'),vid=$('vid');
 
 /* language: strings are in i18n/<language>.json, loaded by src/i18n.js */
-const tx=t;
 
 const st={enhance:false,style:'',media:null,kind:'',zoom:1,ox:0,oy:0,size:10,alpha:100,speed:100,t:.2,anim:false,useText:true,text:'',compare:false,muted:true,vStart:0,vLen:15,moved:false};
 const store={get(){try{return JSON.parse(localStorage.getItem('kff')||'{}')}catch(e){return {}}},set(){try{localStorage.setItem('kff',JSON.stringify({enhance:st.enhance,style:st.style,size:st.size,alpha:st.alpha,speed:st.speed,anim:st.anim,useText:st.useText,text:st.text,lang:lang()}))}catch(e){}}};
@@ -36,76 +36,10 @@ function photo(c,s){
  if(FILTER)c.filter='none';
 }
 const FILTER='filter' in CanvasRenderingContext2D.prototype;
-function frame(c,s,style,T,txt){
- const R=s/2,t=s*st.size/100,spin=T*TAU/21;
- if(style==='flagday'){
-  const w=t*1.25;corners(c,s);c.save();annulus(c,R,R-w,R);c.clip();stripes(c,0,0,s,s);c.restore();
-  arcText(c,s,R-w/2,w*.36,tx('flagDay'),'#fff','rgba(0,0,0,.5)',true);
-  arcText(c,s,R-w/2,w*.4,txt,'#fff');
-  const r=Math.max(w*.62,s*.06);
-  const mx=Math.min(R-w/2,R-r*1.06-s*.012);
-  medal(c,R+mx,R,r,C.red);c.fillStyle=C.red;c.font=font(r*.9);c.textAlign='center';c.textBaseline='middle';c.fillText('17',R+mx,R+r*.04);
-  medal(c,R-mx,R,r,C.green);drawSun(c,R-mx,R,r*.78,spin*3);
- }else if(style==='newroz'){
-  corners(c,s);annulus(c,R,R-t,R);c.fillStyle='#2a0d05';c.fill();
-  const g=c.createRadialGradient(R,R,R-t,R,R,R);g.addColorStop(0,C.red);g.addColorStop(.55,'#ff7a00');g.addColorStop(1,C.gold);c.fillStyle=g;
-  const N=42;for(let i=0;i<N;i++){const a=i*TAU/N,hw=TAU/N*.62,ri=R-t,ro=R-t+t*(.62+.3*Math.sin(T*TAU*2+i*1.7)+.08*Math.sin(i*2.3));
-   const p=(r,an)=>[R+r*Math.cos(an),R+r*Math.sin(an)];const [x1,y1]=p(ri,a-hw),[x2,y2]=p(ri,a+hw),[xt,yt]=p(ro,a+.05*Math.sin(T*TAU+i)),[cx1,cy1]=p(ri+(ro-ri)*.55,a-hw*.9),[cx2,cy2]=p(ri+(ro-ri)*.55,a+hw*.9);
-   c.beginPath();c.moveTo(x1,y1);c.quadraticCurveTo(cx1,cy1,xt,yt);c.quadraticCurveTo(cx2,cy2,x2,y2);c.closePath();c.fill()}
-  annulus(c,R,R-t,R-t*.88);c.fillStyle=C.green;c.fill();
-  arcText(c,s,R-t*.5,t*.4,tx('newroz'),'#fff','rgba(0,0,0,.6)',true);
-  if(txt)pill(c,s,R-t*.55,t*.42,txt,t*.7,C.green);
- }else if(style==='ring'){
-  corners(c,s);c.save();annulus(c,R,R-t,R);c.clip();stripes(c,0,0,s,s);c.restore();
-  arcText(c,s,R-t/2,t*.46,txt,'#fff');
-  const br=Math.max(t*1.05,s*.075),a=-Math.PI/4,bd=Math.min(R-t/2,R-br-s*.012),bx=R+bd*Math.cos(a),by=R+bd*Math.sin(a);
-  c.beginPath();c.arc(bx,by,br,0,TAU);c.fillStyle='#fff';c.fill();c.lineWidth=s*.007;c.strokeStyle=C.red;c.stroke();drawSun(c,bx,by,br*.78,spin*3);
- }else if(style==='rings'){
-  corners(c,s);
-  /** @type {[string,number,number][]} */([[C.red,R-t/3,R],[C.white,R-2*t/3,R-t/3],[C.green,R-t,R-2*t/3]]).forEach(([col,a,b])=>{annulus(c,R,a,b+.5);c.fillStyle=col;c.fill()});
-  arcText(c,s,R-t/2,t*.42,txt,'#fff','rgba(0,0,0,.55)');
-  const br=Math.max(t*.9,s*.06),by=Math.max(t/2,br+s*.012);c.beginPath();c.arc(R,by,br,0,TAU);c.fillStyle='#fff';c.fill();drawSun(c,R,by,br*.8,spin*3);
- }else if(style==='arc'){
-  const bw=t*1.5,rc=R-bw/2-s*.012,a0=Math.PI*.06,a1=Math.PI*.94;
-  c.lineCap='butt';
-  [[C.green,rc+bw/3],[C.white,rc],[C.red,rc-bw/3]].forEach(([col,r])=>{c.beginPath();c.arc(R,R,r,a0,a1);c.lineWidth=bw/3+1;c.strokeStyle=col;c.stroke()});
-  if(txt)arcText(c,s,rc,bw*.22,txt,'#1d6b33');
-  [a0,a1].forEach(a=>{const x=R+rc*Math.cos(a),y=R+rc*Math.sin(a),r=bw*.62;medal(c,x,y,r,C.green);drawSun(c,x,y,r*.8,spin*3)});
- }else if(style==='sun'){
-  corners(c,s);annulus(c,R,R-t,R);c.fillStyle='#fff';c.fill();
-  c.fillStyle=C.gold;
-  for(let i=0;i<21;i++){const a=i*TAU/21+spin,hw=Math.PI/21*.55,ri=R-t,ro=R-t*.14;c.beginPath();c.moveTo(R+ri*Math.cos(a-hw),R+ri*Math.sin(a-hw));c.lineTo(R+ro*Math.cos(a),R+ro*Math.sin(a));c.lineTo(R+ri*Math.cos(a+hw),R+ri*Math.sin(a+hw));c.fill()}
-  annulus(c,R,R-t*.14,R);c.fillStyle=C.red;c.fill();
-  annulus(c,R,R-t,R-t*.86);c.fillStyle=C.green;c.fill();
-  if(txt)pill(c,s,R-t*.55,t*.44,txt,t*.7,C.green);
- }else if(style==='wave'){
-  const h=s*(.16+st.size/100*1.15),y0=s-h,k=Math.sin(T*TAU)*h*.14,k2=Math.cos(T*TAU)*h*.14;
-  c.save();c.beginPath();c.moveTo(0,y0+h*.25+k2*.5);c.bezierCurveTo(s*.3,y0-h*.15+k,s*.6,y0+h*.45-k,s,y0+k2*.5);c.lineTo(s,s);c.lineTo(0,s);c.closePath();c.clip();
-  c.translate(0,y0-h*.2);c.fillStyle=C.red;c.fillRect(0,0,s,h*.42);c.fillStyle=C.white;c.fillRect(0,h*.42,s,h*.3);c.fillStyle=C.green;c.fillRect(0,h*.72,s,h*.6);
-  drawSun(c,s*.72,h*.57,h*.13,spin*3);c.restore();
-  if(txt)flatText(c,R,s-h*.19,Math.min(s*.045,h*.16),txt,s*.62);
- }else if(style==='flag'){
-  const h=Math.round(s*(.26+st.size/100*1.1)),F=flagCanvas(Math.round(s*1.12),h,txt);
-  ripple(c,F,R,s-h*.56,0,h*.09,T,3);
- }else if(style==='sash'){
-  const h=Math.round(s*(.12+st.size/100*.9)),F=flagCanvas(Math.round(s*1.1),h,txt);
-  ripple(c,F,R+R*.6*Math.SQRT1_2,R+R*.6*Math.SQRT1_2,-Math.PI/4,h*.07,T,2.4);
- }else if(style==='corner'){
-  const fw=s*(.26+st.size/100*1.1),fh=fw*.66,px=s*.2,py=s*.86,top=py-fw*1.15;
-  c.fillStyle='#c9cdd1';c.fillRect(px-s*.007,top,s*.014,py-top+s*.2);c.beginPath();c.arc(px,top,s*.016,0,TAU);c.fillStyle=C.gold;c.fill();
-  ripple(c,flagCanvas(Math.round(fw),Math.round(fh),''),px+fw/2,top+fh/2+s*.012,0,fh*.06,T,2);
-  if(txt)flatText(c,R+s*.12,s*.86,s*.045,txt,s*.5);
- }
-}
-const layers=new Map();
-/* cpu: a layer for a CPU-backed target (GIF frames), so compositing doesn't force a GPU read-back each frame */
-function layer(s,cpu){const k=cpu?s+'c':s;let Lc=layers.get(k);if(!Lc){Lc=document.createElement('canvas');Lc.width=Lc.height=s;if(cpu)Lc.getContext('2d',{willReadFrequently:true});layers.set(k,Lc)}return Lc}
 function render(c,s,style,T,showText,bare){
  c.fillStyle='#fff';c.fillRect(0,0,s,s);photo(c,s);
  if(bare)return;
- const cpu=!!(c.getContextAttributes&&c.getContextAttributes().willReadFrequently),Ly=layer(s,cpu),lc=Ly.getContext('2d');lc.clearRect(0,0,s,s);
- frame(lc,s,style,T,showText?st.text.trim():'');
- c.save();c.globalAlpha=st.alpha/100;c.drawImage(Ly,0,0);c.restore();
+ overlayFrame(c,s,style,T,showText?st.text.trim():'',st.size,st.alpha/100);
 }
 /* draw() asks for a redraw on the next animation frame (at most one per frame); paint() redraws now. */
 let need=false;
