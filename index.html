@@ -133,6 +133,14 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:8px 16px 28px}
 .bar i{display:block;height:100%;width:0;background:var(--green);transition:width .1s}
 .toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,20px);background:#111412;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:20;width:max-content;max-width:calc(100vw - 32px);text-align:center}
 .toast.on{opacity:1;transform:translate(-50%,0)}
+.help{border:0;border-radius:18px;padding:22px;max-width:min(92vw,380px);background:var(--card);color:var(--ink);box-shadow:0 12px 40px rgba(0,0,0,.3)}
+.help::backdrop{background:rgba(0,0,0,.45)}
+.help h2{font-size:18px;margin:0 0 14px}
+.help ol{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:14px}
+.help li{display:flex;gap:12px;align-items:center;line-height:1.4}
+.help li[hidden]{display:none}
+.help .hi{flex:none;width:32px;height:32px;padding:5px;border-radius:9px;background:var(--bg);color:#0a7aff;font-weight:700;display:grid;place-items:center;font-size:13px}
+.help form{display:flex;justify-content:flex-end}
 .upd{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;background:#111412;color:#fff;padding:8px 8px 8px 16px;border-radius:12px;font-size:14px;z-index:21;width:max-content;max-width:calc(100vw - 32px);box-shadow:0 6px 24px rgba(0,0,0,.25)}
 .upd[hidden]{display:none}
 .upd button{font:inherit;font-weight:600;background:#FEBD11;color:#111412;border:0;border-radius:8px;padding:8px 14px;cursor:pointer}
@@ -215,6 +223,15 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:8px 16px 28px}
 </main>
 <footer data-i="footer">Your photos and videos never leave your device.</footer>
 <div class="toast" id="toast" role="status"></div>
+<dialog class="help" id="iosHelp" aria-labelledby="iosHelpT">
+ <h2 id="iosHelpT" data-i="installT">Install on iPhone</h2>
+ <ol>
+  <li id="iosApp" hidden><span class="hi" aria-hidden="true">•••</span><span data-i="iosApp"></span></li>
+  <li><svg class="hi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4M5 11v9h14v-9"/></svg><span data-i="ios1"></span></li>
+  <li><svg class="hi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/></svg><span data-i="ios2"></span></li>
+ </ol>
+ <form method="dialog"><button class="btn pri" id="iosOk" data-i="gotIt">Got it</button></form>
+</dialog>
 <div class="upd" id="upd" role="status" hidden><span data-i="upd">A new version is available.</span><button type="button" id="updBtn" data-i="reload">Reload</button></div>
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="ovT">
  <div class="sheet">
@@ -240,7 +257,7 @@ const cv=$('cv'),ctx=cv.getContext('2d'),vid=$('vid');
 
 /* language */
 const T={
- en:{title:'Kurdistan Flag Frame',install:'Install app',add:'Add your photo or video',upload:'Upload photo or video',change:'Change photo or video',frame:'Frame',adjust:'Adjust',text:'Text',animate:'Animate',alpha:'Flag strength',size:'Frame size',zoom:'Zoom',speed:'Speed',start:'Start',length:'Length',enhance:'Enhance photo',reset:'Reset adjustments',showText:'Show text',picture:'Picture',story:'Story',video:'Video',save:'Save',close:'Close',cancel:'Cancel',footer:'Your photos and videos never leave your device.',
+ en:{title:'Kurdistan Flag Frame',install:'Install app',installT:'Install on iPhone',ios1:'Tap the Share button in Safari’s toolbar.',ios2:'Choose “Add to Home Screen”, then tap Add.',iosApp:'First open this page in Safari (menu ••• → Open in browser).',gotIt:'Got it',add:'Add your photo or video',upload:'Upload photo or video',change:'Change photo or video',frame:'Frame',adjust:'Adjust',text:'Text',animate:'Animate',alpha:'Flag strength',size:'Frame size',zoom:'Zoom',speed:'Speed',start:'Start',length:'Length',enhance:'Enhance photo',reset:'Reset adjustments',showText:'Show text',picture:'Picture',story:'Story',video:'Video',save:'Save',close:'Close',cancel:'Cancel',footer:'Your photos and videos never leave your device.',
   nPic:'Picture: 1080 × 1080 for any profile. Story: a 1080 × 1920 post that invites friends. Turn on Animate for GIF and video.',nAnim:'GIF and video loop the animation. Profile pictures must be still: use Picture.',nVid:'Video: your clip with the flag, up to 60 s, with sound.',
   rPic:'Ready for any profile picture.',rStory:'Post it to your Story to invite friends.',rGif:'Moving GIF for posts, Stories and chats. Profile pictures must be still: use Picture.',rVid:'For Stories, Reels, WhatsApp status and Facebook profile video.',
   recording:'Recording…',recClip:'Recording your clip in real time…',saved:'Saved',resetDone:'Adjustments reset',undone:'Undone',face:'Face centred',faceOff:'Automatic face centring isn’t available offline.',faceErr:'Automatic face centring isn’t available right now.',finding:'Finding face…',
@@ -250,7 +267,7 @@ const T={
   a_play:'Play',a_pause:'Pause',a_sound:'Sound on or off',a_cmp:'Hold to see the original',a_crop:'Round or square preview',a_undo:'Undo',a_lang:'Language',
   s_flagday:'Flag Day',s_newroz:'Newroz',s_ring:'Ring',s_rings:'Stripes',s_arc:'Arc',s_sun:'Sun',s_wave:'Wave',s_flag:'Flag',s_sash:'Sash',s_corner:'Corner',
   flagDay:'Kurdistan Flag Day',newroz:'Happy Newroz',texts:['بژی کوردستان','BIJÎ KURDISTAN','Kurdistan']},
- ckb:{title:'چوارچێوەی ئاڵای کوردستان',install:'دابەزاندنی ئەپ',add:'وێنە یان ڤیدیۆکەت زیاد بکە',upload:'وێنە یان ڤیدیۆ هەڵبژێرە',change:'گۆڕینی وێنە یان ڤیدیۆ',frame:'چوارچێوە',adjust:'ڕێکخستن',text:'نووسین',animate:'جووڵە',alpha:'ڕوونی ئاڵا',size:'قەبارەی چوارچێوە',zoom:'نزیککردنەوە',speed:'خێرایی',start:'دەستپێک',length:'درێژی',enhance:'جوانکردنی وێنە',reset:'گەڕاندنەوەی ڕێکخستنەکان',showText:'پیشاندانی نووسین',picture:'وێنە',story:'ستۆری',video:'ڤیدیۆ',save:'پاشەکەوتکردن',close:'داخستن',cancel:'هەڵوەشاندنەوە',footer:'وێنە و ڤیدیۆکانت هەرگیز ئامێرەکەت جێناهێڵن.',
+ ckb:{title:'چوارچێوەی ئاڵای کوردستان',install:'دابەزاندنی ئەپ',installT:'دامەزراندن لەسەر ئایفۆن',ios1:'لە Safari دوگمەی هاوبەشکردن (Share) دابگرە.',ios2:'«Add to Home Screen» هەڵبژێرە، پاشان Add دابگرە.',iosApp:'سەرەتا ئەم پەڕەیە لە Safari بکەرەوە (مێنیوی ••• ← Open in browser).',gotIt:'تێگەیشتم',add:'وێنە یان ڤیدیۆکەت زیاد بکە',upload:'وێنە یان ڤیدیۆ هەڵبژێرە',change:'گۆڕینی وێنە یان ڤیدیۆ',frame:'چوارچێوە',adjust:'ڕێکخستن',text:'نووسین',animate:'جووڵە',alpha:'ڕوونی ئاڵا',size:'قەبارەی چوارچێوە',zoom:'نزیککردنەوە',speed:'خێرایی',start:'دەستپێک',length:'درێژی',enhance:'جوانکردنی وێنە',reset:'گەڕاندنەوەی ڕێکخستنەکان',showText:'پیشاندانی نووسین',picture:'وێنە',story:'ستۆری',video:'ڤیدیۆ',save:'پاشەکەوتکردن',close:'داخستن',cancel:'هەڵوەشاندنەوە',footer:'وێنە و ڤیدیۆکانت هەرگیز ئامێرەکەت جێناهێڵن.',
   nPic:'وێنە: 1080 × 1080 بۆ هەموو پرۆفایلێک. ستۆری: پۆستێکی 1080 × 1920 بۆ بانگهێشتکردنی هاوڕێیان. بۆ GIF و ڤیدیۆ، جووڵە چالاک بکە.',nAnim:'GIF و ڤیدیۆ جووڵەکە دووبارە دەکەنەوە. وێنەی پرۆفایل دەبێت جێگیر بێت: «وێنە» بەکاربهێنە.',nVid:'ڤیدیۆ: کلیپەکەت لەگەڵ ئاڵا، تا 60 چرکە، لەگەڵ دەنگ.',
   rPic:'ئامادەیە بۆ وێنەی پرۆفایل.',rStory:'لە ستۆرییەکەتدا بڵاوی بکەرەوە بۆ بانگهێشتکردنی هاوڕێیان.',rGif:'GIF ی جووڵاو بۆ پۆست، ستۆری و چات. وێنەی پرۆفایل دەبێت جێگیر بێت.',rVid:'بۆ ستۆری، ڕیلز، ستاتوسی واتسئاپ و ڤیدیۆی پرۆفایلی فەیسبووک.',
   recording:'تۆمارکردن…',recClip:'کلیپەکەت لە کاتی ڕاستەقینەدا تۆمار دەکرێت…',saved:'پاشەکەوت کرا',resetDone:'ڕێکخستنەکان گەڕێندرانەوە',undone:'گەڕایەوە',face:'ڕووخسار ناوەند کرا',faceOff:'ناوەندکردنی خۆکاری ڕووخسار بەبێ ئینتەرنێت بەردەست نییە.',faceErr:'ناوەندکردنی خۆکاری ڕووخسار ئێستا بەردەست نییە.',finding:'گەڕان بۆ ڕووخسار…',
@@ -260,7 +277,7 @@ const T={
   a_play:'لێدان',a_pause:'وەستان',a_sound:'دەنگ',a_cmp:'ڕایبگرە بۆ بینینی وێنەی ئەسڵی',a_crop:'بازنە یان چوارگۆشە',a_undo:'گەڕانەوە',a_lang:'زمان',
   s_flagday:'ڕۆژی ئاڵا',s_newroz:'نەورۆز',s_ring:'ئەڵقە',s_rings:'هێڵەکان',s_arc:'کەوان',s_sun:'خۆر',s_wave:'شەپۆل',s_flag:'ئاڵا',s_sash:'پشتێن',s_corner:'گۆشە',
   flagDay:'ڕۆژی ئاڵای کوردستان',newroz:'نەورۆزتان پیرۆز',texts:['بژی کوردستان','ئاڵای کوردستان','کوردستان']},
- bdn:{title:'چوارچوڤێ ئالایا کوردستانێ',install:'ئەپێ دابەزینە',add:'وێنە یان ڤیدیۆیا خۆ زێدە بکە',upload:'وێنە یان ڤیدیۆیەکێ هەلبژێرە',change:'وێنە یان ڤیدیۆیێ بگوهۆڕە',frame:'چوارچوڤە',adjust:'رێکخستن',text:'نڤیسین',animate:'لڤین',alpha:'رۆهنیا ئالایێ',size:'مەزناهیا چوارچوڤێ',zoom:'نێزیککرن',speed:'لەز',start:'دەستپێک',length:'درێژاهی',enhance:'جوانکرنا وێنەی',reset:'زڤڕاندنا رێکخستنان',showText:'نڤیسینێ نیشان بدە',picture:'وێنە',story:'ستۆری',video:'ڤیدیۆ',save:'پاشەکەفت بکە',close:'دابخە',cancel:'هەلوەشینە',footer:'وێنە و ڤیدیۆیێن تە چ جاران ژ ئامیرێ تە دەرناکەڤن.',
+ bdn:{title:'چوارچوڤێ ئالایا کوردستانێ',install:'ئەپێ دابەزینە',installT:'دامەزراندن ل سەر ئایفۆنێ',ios1:'ل Safari دوگمەیا پارڤەکرنێ (Share) بکرتینە.',ios2:'«Add to Home Screen» هەلبژێرە، پاشان Add بکرتینە.',iosApp:'دەستپێکێ ئەڤێ پەرێ ل Safari ڤەکە (مێنیویا ••• ← Open in browser).',gotIt:'تێگەهشتم',add:'وێنە یان ڤیدیۆیا خۆ زێدە بکە',upload:'وێنە یان ڤیدیۆیەکێ هەلبژێرە',change:'وێنە یان ڤیدیۆیێ بگوهۆڕە',frame:'چوارچوڤە',adjust:'رێکخستن',text:'نڤیسین',animate:'لڤین',alpha:'رۆهنیا ئالایێ',size:'مەزناهیا چوارچوڤێ',zoom:'نێزیککرن',speed:'لەز',start:'دەستپێک',length:'درێژاهی',enhance:'جوانکرنا وێنەی',reset:'زڤڕاندنا رێکخستنان',showText:'نڤیسینێ نیشان بدە',picture:'وێنە',story:'ستۆری',video:'ڤیدیۆ',save:'پاشەکەفت بکە',close:'دابخە',cancel:'هەلوەشینە',footer:'وێنە و ڤیدیۆیێن تە چ جاران ژ ئامیرێ تە دەرناکەڤن.',
   nPic:'وێنە: 1080 × 1080 بۆ هەمی پرۆفایلان. ستۆری: پۆستەکا 1080 × 1920 بۆ داخوازکرنا هەڤالان. بۆ GIF و ڤیدیۆ، لڤینێ چالاک بکە.',nAnim:'GIF و ڤیدیۆ لڤینێ دووبارە دکەن. وێنێ پرۆفایلێ دڤێت جێگیر بیت: «وێنە» بکاربینە.',nVid:'ڤیدیۆ: کلیپێ تە دگەل ئالایێ، هەتا 60 چرکە، دگەل دەنگی.',
   rPic:'بۆ وێنێ پرۆفایلێ یێ ئامادەیە.',rStory:'د ستۆریا خۆ دا بەلاڤ بکە دا هەڤالێن خۆ داخواز بکەی.',rGif:'GIF یا لڤۆک بۆ پۆست، ستۆری و چاتان. وێنێ پرۆفایلێ دڤێت جێگیر بیت.',rVid:'بۆ ستۆری، ریلز، ستاتوسێ واتسئاپێ و ڤیدیۆیا پرۆفایلا فەیسبووکێ.',
   recording:'تۆمار دبیت…',recClip:'کلیپێ تە د دەمێ راستەقینە دا تۆمار دبیت…',saved:'هاتە پاشەکەفتکرن',resetDone:'رێکخستن هاتنە زڤڕاندن',undone:'زڤڕی',face:'سەروچاڤ هاتە ناڤەندکرن',faceOff:'ناڤەندکرنا سەروچاڤان ب خۆکاری بێ ئینتەرنێت بەردەست نینە.',faceErr:'ناڤەندکرنا سەروچاڤان ب خۆکاری نوکە بەردەست نینە.',finding:'لێگەریان ل سەروچاڤان…',
@@ -270,7 +287,7 @@ const T={
   a_play:'لێدان',a_pause:'راوەستان',a_sound:'دەنگ',a_cmp:'بگرە دا وێنێ ئەسلی ببینی',a_crop:'بازنە یان چارگۆشە',a_undo:'زڤڕاندن',a_lang:'زمان',
   s_flagday:'رۆژا ئالایێ',s_newroz:'نەورۆز',s_ring:'ئەلقە',s_rings:'خەت',s_arc:'کەڤان',s_sun:'رۆژ',s_wave:'پێل',s_flag:'ئالا',s_sash:'پشتێن',s_corner:'قۆژبن',
   flagDay:'رۆژا ئالایا کوردستانێ',newroz:'نەورۆز پیرۆز بیت',texts:['بژی کوردستان','ئالایا کوردستانێ','کوردستان']},
- ar:{title:'إطار علم كوردستان',install:'تثبيت التطبيق',add:'أضف صورتك أو الفيديو',upload:'اختر صورة أو فيديو',change:'تغيير الصورة أو الفيديو',frame:'الإطار',adjust:'تعديل',text:'النص',animate:'تحريك',alpha:'وضوح العلم',size:'حجم الإطار',zoom:'تكبير',speed:'السرعة',start:'البداية',length:'المدة',enhance:'تحسين الصورة',reset:'إعادة الضبط',showText:'إظهار النص',picture:'صورة',story:'ستوري',video:'فيديو',save:'حفظ',close:'إغلاق',cancel:'إلغاء',footer:'صورك ومقاطعك لا تغادر جهازك أبداً.',
+ ar:{title:'إطار علم كوردستان',install:'تثبيت التطبيق',installT:'التثبيت على آيفون',ios1:'اضغط زر المشاركة (Share) في شريط Safari.',ios2:'اختر «إضافة إلى الشاشة الرئيسية»، ثم اضغط إضافة.',iosApp:'افتح هذه الصفحة في Safari أولاً (القائمة ••• ← فتح في المتصفح).',gotIt:'حسنًا',add:'أضف صورتك أو الفيديو',upload:'اختر صورة أو فيديو',change:'تغيير الصورة أو الفيديو',frame:'الإطار',adjust:'تعديل',text:'النص',animate:'تحريك',alpha:'وضوح العلم',size:'حجم الإطار',zoom:'تكبير',speed:'السرعة',start:'البداية',length:'المدة',enhance:'تحسين الصورة',reset:'إعادة الضبط',showText:'إظهار النص',picture:'صورة',story:'ستوري',video:'فيديو',save:'حفظ',close:'إغلاق',cancel:'إلغاء',footer:'صورك ومقاطعك لا تغادر جهازك أبداً.',
   nPic:'صورة: 1080 × 1080 لأي حساب. ستوري: منشور 1080 × 1920 لدعوة أصدقائك. فعّل التحريك للحصول على GIF وفيديو.',nAnim:'يكرر GIF والفيديو الحركة. صورة الحساب يجب أن تكون ثابتة: استخدم «صورة».',nVid:'فيديو: مقطعك مع العلم، حتى 60 ثانية، مع الصوت.',
   rPic:'جاهزة لصورة حسابك.',rStory:'انشرها في الستوري لدعوة أصدقائك.',rGif:'صورة GIF متحركة للمنشورات والستوري والمحادثات. صورة الحساب يجب أن تكون ثابتة.',rVid:'للستوري والريلز وحالة واتساب وفيديو الملف الشخصي على فيسبوك.',
   recording:'جارٍ التسجيل…',recClip:'يتم تسجيل مقطعك في الوقت الحقيقي…',saved:'تم الحفظ',resetDone:'تمت إعادة الضبط',undone:'تم التراجع',face:'تم توسيط الوجه',faceOff:'توسيط الوجه التلقائي غير متاح دون اتصال.',faceErr:'توسيط الوجه التلقائي غير متاح حاليًا.',finding:'جارٍ البحث عن الوجه…',
@@ -750,8 +767,16 @@ vid.addEventListener('ended',()=>{if(!busy){vid.currentTime=st.vStart;vid.play()
 
 /* app install, analytics, counter */
 let deferred=null;
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('install').hidden=false});
-$('install').addEventListener('click',async()=>{if(!deferred)return;deferred.prompt();const r=await deferred.userChoice.catch(()=>null);if(r&&r.outcome==='accepted')track('install');deferred=null;$('install').hidden=true});
+/* install: the browser's own prompt where it exists; on iPhone and iPad a short guide (issue #10) */
+const installed=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const helpSeen=()=>{try{return localStorage.getItem('kf-install-help')==='1'}catch(e){return false}};
+if(ios&&!installed()&&!helpSeen())$('install').hidden=false;
+$('iosApp').hidden=!/Instagram|FBAN|FBAV/.test(navigator.userAgent);
+$('iosHelp').addEventListener('close',()=>{try{localStorage.setItem('kf-install-help','1')}catch(e){}$('install').hidden=true});
+addEventListener('appinstalled',()=>{$('install').hidden=true;deferred=null});
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;if(!installed())$('install').hidden=false});
+$('install').addEventListener('click',async()=>{if(!deferred){if(ios)$('iosHelp').showModal();return}deferred.prompt();const r=await deferred.userChoice.catch(()=>null);if(r&&r.outcome==='accepted')track('install');deferred=null;$('install').hidden=true});
 const hosted=/github\.io$/.test(location.hostname);
 /* installed app: fetch the face files in the background once, so face centring also works offline (issue #9) */
 if(hosted&&navigator.onLine&&matchMedia('(display-mode: standalone)').matches)

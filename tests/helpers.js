@@ -1,6 +1,6 @@
 // @ts-check
 // Shared test setup: stubs third-party requests, fails on page errors, and export helpers.
-const { test: base, expect } = require('@playwright/test');
+const { test: base, expect, devices } = require('@playwright/test');
 const fs = require('node:fs');
 const path = require('node:path');
 
@@ -71,4 +71,4 @@ async function faceDone(page) {
   await expect(page.locator('#busyTag')).toBeHidden({ timeout: 20_000 });
 }
 
-module.exports = { test, expect, open, faceDone, FIX, STYLES, LANGS, fingerprint, setAnimate, exportFile };
+module.exports = { test, expect, devices, open, faceDone, FIX, STYLES, LANGS, fingerprint, setAnimate, exportFile };
