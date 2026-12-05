@@ -10,7 +10,7 @@ Add the Kurdistan flag to a profile picture or video: https://marwansalih.github
 - Upload a video: the frame is added to the clip, with start/length trimming (up to 60 s) and sound
 - Faces are centred automatically after a photo upload (runs on the device)
 - Share sheet after saving: open Instagram or Facebook, or challenge a friend
-- Live "profiles framed" counter from GoatCounter (`kurdsflag`), no cookies
+- Live "profiles framed" counter from GoatCounter (`kurdsflag`), no cookies. See [PRIVACY.md](PRIVACY.md)
 - Installable app (PWA), works offline; photos and videos never leave the device
 
 ## Development
@@ -19,3 +19,4 @@ The site is plain static files with no build step. Tests and CI are described in
 
 Third-party code: [gifenc](https://github.com/mattdesl/gifenc) (MIT, `gifenc-LICENSE.md`) and
 [@vladmandic/face-api](https://github.com/vladmandic/face-api) (MIT, `lib/face-api-LICENSE`).
+Font: [Rubik](https://github.com/googlefonts/rubik) (SIL Open Font License, `fonts/OFL.txt`), from Fontsource 5.3.0.

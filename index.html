@@ -18,9 +18,12 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://marwansalih.github.io/kurds_flag/og.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/rubik-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/rubik-arabic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+/* Rubik (SIL Open Font License, fonts/OFL.txt), self-hosted: variable weight, Latin and Arabic subsets */
+@font-face{font-family:Rubik;font-style:normal;font-display:swap;font-weight:300 900;src:url(fonts/rubik-latin-wght-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Rubik;font-style:normal;font-display:swap;font-weight:300 900;src:url(fonts/rubik-arabic-wght-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
 /* VOICE a polished mobile-first creative tool in three languages, few words
    IDEA a photo editor: preview first, tools in tabs, export bar always at hand
    PICTURE the live 1080 preview with the round crop, photo or video
@@ -114,6 +117,9 @@ input[type=text]:disabled{opacity:.5}
 .export .btn{padding:0 8px}
 .note{font-size:12.5px;color:var(--mut);margin:10px 0 0}
 footer{text-align:center;color:var(--mut);font-size:13px;padding:8px 16px 28px}
+.lnk{font:inherit;color:inherit;background:none;border:0;padding:4px;text-decoration:underline;cursor:pointer}
+.help ul.plain{margin:0 0 18px;padding:0 0 0 18px;display:grid;gap:10px;line-height:1.45}
+.help ul.plain li{display:list-item}
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;place-items:center;padding:16px;z-index:10}
 .ov.on{display:grid}
 .sheet{background:var(--card);border-radius:20px;padding:18px;width:min(400px,100%);max-height:calc(100svh - 32px);overflow:auto;display:grid;gap:14px;justify-items:center;text-align:center}
@@ -221,7 +227,12 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:8px 16px 28px}
   </div>
  </section>
 </main>
-<footer data-i="footer">Your photos and videos never leave your device.</footer>
+<footer><span data-i="footer">Your photos and videos never leave your device.</span> · <button type="button" class="lnk" id="privBtn" data-i="privacy">Privacy</button></footer>
+<dialog class="help" id="privHelp" aria-labelledby="privT">
+ <h2 id="privT" data-i="privacy">Privacy</h2>
+ <ul class="plain"><li data-i="privacy1"></li><li data-i="privacy2"></li><li data-i="privacy3"></li></ul>
+ <form method="dialog"><button class="btn pri" data-i="close">Close</button></form>
+</dialog>
 <div class="toast" id="toast" role="status"></div>
 <dialog class="help" id="iosHelp" aria-labelledby="iosHelpT">
  <h2 id="iosHelpT" data-i="installT">Install on iPhone</h2>
@@ -257,7 +268,7 @@ const cv=$('cv'),ctx=cv.getContext('2d'),vid=$('vid');
 
 /* language */
 const T={
- en:{title:'Kurdistan Flag Frame',install:'Install app',installT:'Install on iPhone',ios1:'Tap the Share button in Safari’s toolbar.',ios2:'Choose “Add to Home Screen”, then tap Add.',iosApp:'First open this page in Safari (menu ••• → Open in browser).',gotIt:'Got it',add:'Add your photo or video',upload:'Upload photo or video',change:'Change photo or video',frame:'Frame',adjust:'Adjust',text:'Text',animate:'Animate',alpha:'Flag strength',size:'Frame size',zoom:'Zoom',speed:'Speed',start:'Start',length:'Length',enhance:'Enhance photo',reset:'Reset adjustments',showText:'Show text',picture:'Picture',story:'Story',video:'Video',save:'Save',close:'Close',cancel:'Cancel',footer:'Your photos and videos never leave your device.',
+ en:{title:'Kurdistan Flag Frame',install:'Install app',installT:'Install on iPhone',ios1:'Tap the Share button in Safari’s toolbar.',ios2:'Choose “Add to Home Screen”, then tap Add.',iosApp:'First open this page in Safari (menu ••• → Open in browser).',gotIt:'Got it',add:'Add your photo or video',upload:'Upload photo or video',change:'Change photo or video',frame:'Frame',adjust:'Adjust',text:'Text',animate:'Animate',alpha:'Flag strength',size:'Frame size',zoom:'Zoom',speed:'Speed',start:'Start',length:'Length',enhance:'Enhance photo',reset:'Reset adjustments',showText:'Show text',picture:'Picture',story:'Story',video:'Video',save:'Save',close:'Close',cancel:'Cancel',footer:'Your photos and videos never leave your device.',privacy:'Privacy',privacy1:'Your photos and videos never leave your device. Everything is made in your browser.',privacy2:'We count visits and saved pictures with GoatCounter, without cookies or personal data.',privacy3:'Your settings, such as language, are saved only on this device.',
   nPic:'Picture: 1080 × 1080 for any profile. Story: a 1080 × 1920 post that invites friends. Turn on Animate for GIF and video.',nAnim:'GIF and video loop the animation. Profile pictures must be still: use Picture.',nVid:'Video: your clip with the flag, up to 60 s, with sound.',
   rPic:'Ready for any profile picture.',rStory:'Post it to your Story to invite friends.',rGif:'Moving GIF for posts, Stories and chats. Profile pictures must be still: use Picture.',rVid:'For Stories, Reels, WhatsApp status and Facebook profile video.',
   recording:'Recording…',recClip:'Recording your clip in real time…',saved:'Saved',resetDone:'Adjustments reset',undone:'Undone',face:'Face centred',faceOff:'Automatic face centring isn’t available offline.',faceErr:'Automatic face centring isn’t available right now.',finding:'Finding face…',
@@ -267,7 +278,7 @@ const T={
   a_play:'Play',a_pause:'Pause',a_sound:'Sound on or off',a_cmp:'Hold to see the original',a_crop:'Round or square preview',a_undo:'Undo',a_lang:'Language',
   s_flagday:'Flag Day',s_newroz:'Newroz',s_ring:'Ring',s_rings:'Stripes',s_arc:'Arc',s_sun:'Sun',s_wave:'Wave',s_flag:'Flag',s_sash:'Sash',s_corner:'Corner',
   flagDay:'Kurdistan Flag Day',newroz:'Happy Newroz',texts:['بژی کوردستان','BIJÎ KURDISTAN','Kurdistan']},
- ckb:{title:'چوارچێوەی ئاڵای کوردستان',install:'دابەزاندنی ئەپ',installT:'دامەزراندن لەسەر ئایفۆن',ios1:'لە Safari دوگمەی هاوبەشکردن (Share) دابگرە.',ios2:'«Add to Home Screen» هەڵبژێرە، پاشان Add دابگرە.',iosApp:'سەرەتا ئەم پەڕەیە لە Safari بکەرەوە (مێنیوی ••• ← Open in browser).',gotIt:'تێگەیشتم',add:'وێنە یان ڤیدیۆکەت زیاد بکە',upload:'وێنە یان ڤیدیۆ هەڵبژێرە',change:'گۆڕینی وێنە یان ڤیدیۆ',frame:'چوارچێوە',adjust:'ڕێکخستن',text:'نووسین',animate:'جووڵە',alpha:'ڕوونی ئاڵا',size:'قەبارەی چوارچێوە',zoom:'نزیککردنەوە',speed:'خێرایی',start:'دەستپێک',length:'درێژی',enhance:'جوانکردنی وێنە',reset:'گەڕاندنەوەی ڕێکخستنەکان',showText:'پیشاندانی نووسین',picture:'وێنە',story:'ستۆری',video:'ڤیدیۆ',save:'پاشەکەوتکردن',close:'داخستن',cancel:'هەڵوەشاندنەوە',footer:'وێنە و ڤیدیۆکانت هەرگیز ئامێرەکەت جێناهێڵن.',
+ ckb:{title:'چوارچێوەی ئاڵای کوردستان',install:'دابەزاندنی ئەپ',installT:'دامەزراندن لەسەر ئایفۆن',ios1:'لە Safari دوگمەی هاوبەشکردن (Share) دابگرە.',ios2:'«Add to Home Screen» هەڵبژێرە، پاشان Add دابگرە.',iosApp:'سەرەتا ئەم پەڕەیە لە Safari بکەرەوە (مێنیوی ••• ← Open in browser).',gotIt:'تێگەیشتم',add:'وێنە یان ڤیدیۆکەت زیاد بکە',upload:'وێنە یان ڤیدیۆ هەڵبژێرە',change:'گۆڕینی وێنە یان ڤیدیۆ',frame:'چوارچێوە',adjust:'ڕێکخستن',text:'نووسین',animate:'جووڵە',alpha:'ڕوونی ئاڵا',size:'قەبارەی چوارچێوە',zoom:'نزیککردنەوە',speed:'خێرایی',start:'دەستپێک',length:'درێژی',enhance:'جوانکردنی وێنە',reset:'گەڕاندنەوەی ڕێکخستنەکان',showText:'پیشاندانی نووسین',picture:'وێنە',story:'ستۆری',video:'ڤیدیۆ',save:'پاشەکەوتکردن',close:'داخستن',cancel:'هەڵوەشاندنەوە',footer:'وێنە و ڤیدیۆکانت هەرگیز ئامێرەکەت جێناهێڵن.',privacy:'تایبەتمەندی',privacy1:'وێنە و ڤیدیۆکانت هەرگیز ئامێرەکەت بەجێناهێڵن. هەموو شتێک لە وێبگەڕەکەتدا دروست دەکرێت.',privacy2:'سەردان و وێنە پاشەکەوتکراوەکان بە GoatCounter دەژمێرین، بەبێ کووکی یان زانیاری کەسی.',privacy3:'ڕێکخستنەکانت، وەک زمان، تەنها لەسەر ئەم ئامێرە پاشەکەوت دەکرێن.',
   nPic:'وێنە: 1080 × 1080 بۆ هەموو پرۆفایلێک. ستۆری: پۆستێکی 1080 × 1920 بۆ بانگهێشتکردنی هاوڕێیان. بۆ GIF و ڤیدیۆ، جووڵە چالاک بکە.',nAnim:'GIF و ڤیدیۆ جووڵەکە دووبارە دەکەنەوە. وێنەی پرۆفایل دەبێت جێگیر بێت: «وێنە» بەکاربهێنە.',nVid:'ڤیدیۆ: کلیپەکەت لەگەڵ ئاڵا، تا 60 چرکە، لەگەڵ دەنگ.',
   rPic:'ئامادەیە بۆ وێنەی پرۆفایل.',rStory:'لە ستۆرییەکەتدا بڵاوی بکەرەوە بۆ بانگهێشتکردنی هاوڕێیان.',rGif:'GIF ی جووڵاو بۆ پۆست، ستۆری و چات. وێنەی پرۆفایل دەبێت جێگیر بێت.',rVid:'بۆ ستۆری، ڕیلز، ستاتوسی واتسئاپ و ڤیدیۆی پرۆفایلی فەیسبووک.',
   recording:'تۆمارکردن…',recClip:'کلیپەکەت لە کاتی ڕاستەقینەدا تۆمار دەکرێت…',saved:'پاشەکەوت کرا',resetDone:'ڕێکخستنەکان گەڕێندرانەوە',undone:'گەڕایەوە',face:'ڕووخسار ناوەند کرا',faceOff:'ناوەندکردنی خۆکاری ڕووخسار بەبێ ئینتەرنێت بەردەست نییە.',faceErr:'ناوەندکردنی خۆکاری ڕووخسار ئێستا بەردەست نییە.',finding:'گەڕان بۆ ڕووخسار…',
@@ -277,7 +288,7 @@ const T={
   a_play:'لێدان',a_pause:'وەستان',a_sound:'دەنگ',a_cmp:'ڕایبگرە بۆ بینینی وێنەی ئەسڵی',a_crop:'بازنە یان چوارگۆشە',a_undo:'گەڕانەوە',a_lang:'زمان',
   s_flagday:'ڕۆژی ئاڵا',s_newroz:'نەورۆز',s_ring:'ئەڵقە',s_rings:'هێڵەکان',s_arc:'کەوان',s_sun:'خۆر',s_wave:'شەپۆل',s_flag:'ئاڵا',s_sash:'پشتێن',s_corner:'گۆشە',
   flagDay:'ڕۆژی ئاڵای کوردستان',newroz:'نەورۆزتان پیرۆز',texts:['بژی کوردستان','ئاڵای کوردستان','کوردستان']},
- bdn:{title:'چوارچوڤێ ئالایا کوردستانێ',install:'ئەپێ دابەزینە',installT:'دامەزراندن ل سەر ئایفۆنێ',ios1:'ل Safari دوگمەیا پارڤەکرنێ (Share) بکرتینە.',ios2:'«Add to Home Screen» هەلبژێرە، پاشان Add بکرتینە.',iosApp:'دەستپێکێ ئەڤێ پەرێ ل Safari ڤەکە (مێنیویا ••• ← Open in browser).',gotIt:'تێگەهشتم',add:'وێنە یان ڤیدیۆیا خۆ زێدە بکە',upload:'وێنە یان ڤیدیۆیەکێ هەلبژێرە',change:'وێنە یان ڤیدیۆیێ بگوهۆڕە',frame:'چوارچوڤە',adjust:'رێکخستن',text:'نڤیسین',animate:'لڤین',alpha:'رۆهنیا ئالایێ',size:'مەزناهیا چوارچوڤێ',zoom:'نێزیککرن',speed:'لەز',start:'دەستپێک',length:'درێژاهی',enhance:'جوانکرنا وێنەی',reset:'زڤڕاندنا رێکخستنان',showText:'نڤیسینێ نیشان بدە',picture:'وێنە',story:'ستۆری',video:'ڤیدیۆ',save:'پاشەکەفت بکە',close:'دابخە',cancel:'هەلوەشینە',footer:'وێنە و ڤیدیۆیێن تە چ جاران ژ ئامیرێ تە دەرناکەڤن.',
+ bdn:{title:'چوارچوڤێ ئالایا کوردستانێ',install:'ئەپێ دابەزینە',installT:'دامەزراندن ل سەر ئایفۆنێ',ios1:'ل Safari دوگمەیا پارڤەکرنێ (Share) بکرتینە.',ios2:'«Add to Home Screen» هەلبژێرە، پاشان Add بکرتینە.',iosApp:'دەستپێکێ ئەڤێ پەرێ ل Safari ڤەکە (مێنیویا ••• ← Open in browser).',gotIt:'تێگەهشتم',add:'وێنە یان ڤیدیۆیا خۆ زێدە بکە',upload:'وێنە یان ڤیدیۆیەکێ هەلبژێرە',change:'وێنە یان ڤیدیۆیێ بگوهۆڕە',frame:'چوارچوڤە',adjust:'رێکخستن',text:'نڤیسین',animate:'لڤین',alpha:'رۆهنیا ئالایێ',size:'مەزناهیا چوارچوڤێ',zoom:'نێزیککرن',speed:'لەز',start:'دەستپێک',length:'درێژاهی',enhance:'جوانکرنا وێنەی',reset:'زڤڕاندنا رێکخستنان',showText:'نڤیسینێ نیشان بدە',picture:'وێنە',story:'ستۆری',video:'ڤیدیۆ',save:'پاشەکەفت بکە',close:'دابخە',cancel:'هەلوەشینە',footer:'وێنە و ڤیدیۆیێن تە چ جاران ژ ئامیرێ تە دەرناکەڤن.',privacy:'تایبەتمەندی',privacy1:'وێنە و ڤیدیۆیێن تە چ جاران ئامێرێ تە ناهێلن. هەمی تشت د وێبگەڕا تە دا دهێتە دروستکرن.',privacy2:'ئەم سەرەدان و وێنێن پاشەکەفتکری ب GoatCounter دهژمێرین، بێ کووکی و زانیاریێن کەسی.',privacy3:'ڕێکخستنێن تە، وەکی زمانی، تنێ ل سەر ڤی ئامێری دهێنە پاشەکەفتکرن.',
   nPic:'وێنە: 1080 × 1080 بۆ هەمی پرۆفایلان. ستۆری: پۆستەکا 1080 × 1920 بۆ داخوازکرنا هەڤالان. بۆ GIF و ڤیدیۆ، لڤینێ چالاک بکە.',nAnim:'GIF و ڤیدیۆ لڤینێ دووبارە دکەن. وێنێ پرۆفایلێ دڤێت جێگیر بیت: «وێنە» بکاربینە.',nVid:'ڤیدیۆ: کلیپێ تە دگەل ئالایێ، هەتا 60 چرکە، دگەل دەنگی.',
   rPic:'بۆ وێنێ پرۆفایلێ یێ ئامادەیە.',rStory:'د ستۆریا خۆ دا بەلاڤ بکە دا هەڤالێن خۆ داخواز بکەی.',rGif:'GIF یا لڤۆک بۆ پۆست، ستۆری و چاتان. وێنێ پرۆفایلێ دڤێت جێگیر بیت.',rVid:'بۆ ستۆری، ریلز، ستاتوسێ واتسئاپێ و ڤیدیۆیا پرۆفایلا فەیسبووکێ.',
   recording:'تۆمار دبیت…',recClip:'کلیپێ تە د دەمێ راستەقینە دا تۆمار دبیت…',saved:'هاتە پاشەکەفتکرن',resetDone:'رێکخستن هاتنە زڤڕاندن',undone:'زڤڕی',face:'سەروچاڤ هاتە ناڤەندکرن',faceOff:'ناڤەندکرنا سەروچاڤان ب خۆکاری بێ ئینتەرنێت بەردەست نینە.',faceErr:'ناڤەندکرنا سەروچاڤان ب خۆکاری نوکە بەردەست نینە.',finding:'لێگەریان ل سەروچاڤان…',
@@ -287,7 +298,7 @@ const T={
   a_play:'لێدان',a_pause:'راوەستان',a_sound:'دەنگ',a_cmp:'بگرە دا وێنێ ئەسلی ببینی',a_crop:'بازنە یان چارگۆشە',a_undo:'زڤڕاندن',a_lang:'زمان',
   s_flagday:'رۆژا ئالایێ',s_newroz:'نەورۆز',s_ring:'ئەلقە',s_rings:'خەت',s_arc:'کەڤان',s_sun:'رۆژ',s_wave:'پێل',s_flag:'ئالا',s_sash:'پشتێن',s_corner:'قۆژبن',
   flagDay:'رۆژا ئالایا کوردستانێ',newroz:'نەورۆز پیرۆز بیت',texts:['بژی کوردستان','ئالایا کوردستانێ','کوردستان']},
- ar:{title:'إطار علم كوردستان',install:'تثبيت التطبيق',installT:'التثبيت على آيفون',ios1:'اضغط زر المشاركة (Share) في شريط Safari.',ios2:'اختر «إضافة إلى الشاشة الرئيسية»، ثم اضغط إضافة.',iosApp:'افتح هذه الصفحة في Safari أولاً (القائمة ••• ← فتح في المتصفح).',gotIt:'حسنًا',add:'أضف صورتك أو الفيديو',upload:'اختر صورة أو فيديو',change:'تغيير الصورة أو الفيديو',frame:'الإطار',adjust:'تعديل',text:'النص',animate:'تحريك',alpha:'وضوح العلم',size:'حجم الإطار',zoom:'تكبير',speed:'السرعة',start:'البداية',length:'المدة',enhance:'تحسين الصورة',reset:'إعادة الضبط',showText:'إظهار النص',picture:'صورة',story:'ستوري',video:'فيديو',save:'حفظ',close:'إغلاق',cancel:'إلغاء',footer:'صورك ومقاطعك لا تغادر جهازك أبداً.',
+ ar:{title:'إطار علم كوردستان',install:'تثبيت التطبيق',installT:'التثبيت على آيفون',ios1:'اضغط زر المشاركة (Share) في شريط Safari.',ios2:'اختر «إضافة إلى الشاشة الرئيسية»، ثم اضغط إضافة.',iosApp:'افتح هذه الصفحة في Safari أولاً (القائمة ••• ← فتح في المتصفح).',gotIt:'حسنًا',add:'أضف صورتك أو الفيديو',upload:'اختر صورة أو فيديو',change:'تغيير الصورة أو الفيديو',frame:'الإطار',adjust:'تعديل',text:'النص',animate:'تحريك',alpha:'وضوح العلم',size:'حجم الإطار',zoom:'تكبير',speed:'السرعة',start:'البداية',length:'المدة',enhance:'تحسين الصورة',reset:'إعادة الضبط',showText:'إظهار النص',picture:'صورة',story:'ستوري',video:'فيديو',save:'حفظ',close:'إغلاق',cancel:'إلغاء',footer:'صورك ومقاطعك لا تغادر جهازك أبداً.',privacy:'الخصوصية',privacy1:'صورك ومقاطع الفيديو لا تغادر جهازك أبدًا. كل شيء يُصنع داخل متصفحك.',privacy2:'نحصي الزيارات والصور المحفوظة باستخدام GoatCounter، دون ملفات تعريف الارتباط أو بيانات شخصية.',privacy3:'تُحفظ إعداداتك، مثل اللغة، على هذا الجهاز فقط.',
   nPic:'صورة: 1080 × 1080 لأي حساب. ستوري: منشور 1080 × 1920 لدعوة أصدقائك. فعّل التحريك للحصول على GIF وفيديو.',nAnim:'يكرر GIF والفيديو الحركة. صورة الحساب يجب أن تكون ثابتة: استخدم «صورة».',nVid:'فيديو: مقطعك مع العلم، حتى 60 ثانية، مع الصوت.',
   rPic:'جاهزة لصورة حسابك.',rStory:'انشرها في الستوري لدعوة أصدقائك.',rGif:'صورة GIF متحركة للمنشورات والستوري والمحادثات. صورة الحساب يجب أن تكون ثابتة.',rVid:'للستوري والريلز وحالة واتساب وفيديو الملف الشخصي على فيسبوك.',
   recording:'جارٍ التسجيل…',recClip:'يتم تسجيل مقطعك في الوقت الحقيقي…',saved:'تم الحفظ',resetDone:'تمت إعادة الضبط',undone:'تم التراجع',face:'تم توسيط الوجه',faceOff:'توسيط الوجه التلقائي غير متاح دون اتصال.',faceErr:'توسيط الوجه التلقائي غير متاح حاليًا.',finding:'جارٍ البحث عن الوجه…',
@@ -483,8 +494,8 @@ function applyLang(l){
 function setStyle(k){if(!STYLES.includes(k))k='ring';st.style=k;document.querySelectorAll('.sty').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===k));draw();store.set()}
 function setAnim(on){st.anim=on;$('anim').checked=on;if(!on)st.t=.2;syncExport();draw();store.set()}
 
-$('lang').addEventListener('change',e=>{applyLang(e.target.value);store.set();track('lang-'+L)});
-$('styles').addEventListener('click',e=>{const b=e.target.closest('.sty');if(b){setStyle(b.dataset.s);buzz();commit();track('style-'+b.dataset.s)}});
+$('lang').addEventListener('change',e=>{applyLang(e.target.value);store.set()});
+$('styles').addEventListener('click',e=>{const b=e.target.closest('.sty');if(b){setStyle(b.dataset.s);buzz();commit()}});
 $('anim').addEventListener('change',e=>{setAnim(e.target.checked);commit()});
 $('enh').addEventListener('change',e=>{st.enhance=e.target.checked;draw();drawThumbs();store.set();commit()});
 $('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;st.text=b.dataset.v;$('txt').value=st.text;if(!st.useText){st.useText=true;$('useText').checked=true;$('txt').disabled=false}syncChips();draw();store.set();commit()});
@@ -516,7 +527,7 @@ async function centreFace(im){
   const z=Math.min(3,Math.max(1,.36*S/(b.height*1.25*k0)));const k=k0*z,w=mw*k,h=mh*k;
   const fx=(b.x+b.width/2)*k,fy=(b.y+b.height/2)*k;
   let x0=S*.5-fx,y0=S*.46-fy;x0=Math.min(0,Math.max(S-w,x0));y0=Math.min(0,Math.max(S-h,y0));
-  st.zoom=z;st.ox=(x0-(S-w)/2)/S;st.oy=(y0-(S-h)/2)/S;setVal('zoom',Math.round(z*100));draw();syncReset();commit();toast(t('face'));track('face-centred');
+  st.zoom=z;st.ox=(x0-(S-w)/2)/S;st.oy=(y0-(S-h)/2)/S;setVal('zoom',Math.round(z*100));draw();syncReset();commit();toast(t('face'));
  }catch(e){faceReady=null;if(st.media===im)toast(t(navigator.onLine?'faceErr':'faceOff'))}
  finally{tag.hidden=true}
 }
@@ -529,7 +540,7 @@ function loaded(kind,name){
   $('vStart').max=Math.max(0,d-1).toFixed(1);$('vStart').value=0;syncTrim();
   $('media').textContent=`${name} · ${fmt(d)}`;
  }else $('media').textContent=name;
- syncExport();syncReset();draw();drawThumbs();track('upload-'+kind);
+ syncExport();syncReset();draw();drawThumbs();
  if(kind==='image')centreFace(st.media);
 }
 function syncTrim(){
@@ -618,8 +629,6 @@ stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up
 stage.addEventListener('wheel',e=>{e.preventDefault();st.moved=true;st.zoom=Math.min(3,Math.max(1,st.zoom-Math.sign(e.deltaY)*.08));setVal('zoom',Math.round(st.zoom*100));draw();syncReset();clearTimeout(commit.h);commit.h=setTimeout(commit,400)},{passive:false});
 
 /* export */
-let dl=null;
-if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{dl=d}).catch(()=>{});
 let result=null,busy=false,cancelRec=null;
 function openSheet(title){$('ovT').textContent=title;$('ov').classList.add('on');$('ovSave').disabled=true;$('ovMsg').textContent='';$('bar').hidden=false;$('barI').style.width='0';$('ovImg').hidden=false;$('ovImg').removeAttribute('src');$('ovVid').hidden=true;$('next').hidden=true;$('ovClose').textContent=busy?t('cancel'):t('close')}
 function ready(blob,name,kind){
@@ -635,20 +644,18 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!busy)closeSheet()});
 $('ovSave').addEventListener('click',async()=>{
  if(!result)return;const {blob,name}=result;
  try{
-  if(dl)await dl.save({filename:name,data:blob});
-  else{const file=new File([blob],name,{type:blob.type});
+  {const file=new File([blob],name,{type:blob.type});
    if(navigator.canShare&&matchMedia('(pointer:coarse)').matches&&navigator.canShare({files:[file]}))await navigator.share({files:[file]});
    else{const a=document.createElement('a');a.href=urls.result;a.download=name;document.body.appendChild(a);a.click();a.remove()}}
   buzz();toast(t('saved'));track('save-'+name.split('.').pop());
  }catch(e){if(e&&e.name!=='AbortError')$('ovMsg').textContent=t('eSave')}
 });
 $('challenge').addEventListener('click',async()=>{
- const url=/github\.io$/.test(location.hostname)?location.origin+location.pathname:SITE,text=t('share');track('challenge');
+ const url=/github\.io$/.test(location.hostname)?location.origin+location.pathname:SITE,text=t('share');
  try{if(navigator.share){await navigator.share({title:t('title'),text,url});return}}catch(e){if(e&&e.name==='AbortError')return}
  try{await navigator.clipboard.writeText(text+' '+url);toast(t('copied'))}catch(e){location.href='https://wa.me/?text='+encodeURIComponent(text+' '+url)}
 });
-document.querySelectorAll('.next a').forEach(a=>a.addEventListener('click',()=>track('open-'+a.textContent.toLowerCase())));
-$('pngBtn').addEventListener('click',()=>{openSheet(t('picture'));draw();cv.toBlob(b=>ready(b,'kurdistan-profile.png','png'),'image/png');track('export-png')});
+$('pngBtn').addEventListener('click',()=>{openSheet(t('picture'));draw();cv.toBlob(b=>ready(b,'kurdistan-profile.png','png'),'image/png')});
 
 
 /* undo */
@@ -681,7 +688,7 @@ function renderStory(){
  c.fillStyle='#fff';c.font=font(40,500);c.fillText('#KurdistanFlag',W/2,1790);
  return o;
 }
-$('storyBtn').addEventListener('click',()=>{openSheet(t('story'));const o=renderStory();o.toBlob(b=>{ready(b,'kurdistan-story.png','story')},'image/png');track('export-story')});
+$('storyBtn').addEventListener('click',()=>{openSheet(t('story'));const o=renderStory();o.toBlob(b=>{ready(b,'kurdistan-story.png','story')},'image/png')});
 
 /* GIF: frames are rendered here one at a time and encoded in a worker (gif-worker.js), with at most
    two frames in flight; browsers without module workers encode here, still one frame at a time. */
@@ -703,7 +710,7 @@ async function gifEncoder(sample,delay){
   stop(){w.terminate()}};
 }
 $('gifBtn').addEventListener('click',async()=>{
- if(busy)return;busy=true;openSheet('GIF');track('export-gif');
+ if(busy)return;busy=true;openSheet('GIF');
  let cancelled=false,enc=null;
  const end=()=>{busy=false;cancelRec=null;if(enc)enc.stop()};
  cancelRec=()=>{cancelled=true;end();$('ov').classList.remove('on')};
@@ -735,7 +742,7 @@ $('vidBtn').addEventListener('click',async()=>{
  if(isVid&&ensureAudio()){await actx.resume().catch(()=>{});mdest.stream.getAudioTracks().forEach(x=>stream.addTrack(x))}
  const endStream=()=>stream.getTracks().forEach(x=>{stream.removeTrack(x);if(x.kind==='video')x.stop()});
  let rec;try{rec=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:8e6})}catch(e){endStream();openSheet(t('video'));$('bar').hidden=true;$('ovMsg').textContent=t('eRec');return}
- busy=true;openSheet(t('video'));$('ovMsg').textContent=(isVid?t('recClip'):t('recording'))+(/mp4/.test(type)?'':' '+t('wCompat'));track('export-video'+(isVid?'-clip':''));
+ busy=true;openSheet(t('video'));$('ovMsg').textContent=(isVid?t('recClip'):t('recording'))+(/mp4/.test(type)?'':' '+t('wCompat'));
  const parts=[];let stopped=false,cancelled=false,failed=false;rec.ondataavailable=e=>{if(e.data.size)parts.push(e.data)};
  const dur=isVid?st.vLen:Math.min(8,2*PERIOD/(st.speed/100)),end=st.vStart+dur;
  const stop=()=>{if(stopped)return;stopped=true;rec.stop();if(isVid){vid.play().catch(()=>{});syncPlay()}};
@@ -774,9 +781,10 @@ const helpSeen=()=>{try{return localStorage.getItem('kf-install-help')==='1'}cat
 if(ios&&!installed()&&!helpSeen())$('install').hidden=false;
 $('iosApp').hidden=!/Instagram|FBAN|FBAV/.test(navigator.userAgent);
 $('iosHelp').addEventListener('close',()=>{try{localStorage.setItem('kf-install-help','1')}catch(e){}$('install').hidden=true});
+$('privBtn').addEventListener('click',()=>$('privHelp').showModal());
 addEventListener('appinstalled',()=>{$('install').hidden=true;deferred=null});
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;if(!installed())$('install').hidden=false});
-$('install').addEventListener('click',async()=>{if(!deferred){if(ios)$('iosHelp').showModal();return}deferred.prompt();const r=await deferred.userChoice.catch(()=>null);if(r&&r.outcome==='accepted')track('install');deferred=null;$('install').hidden=true});
+$('install').addEventListener('click',async()=>{if(!deferred){if(ios)$('iosHelp').showModal();return}deferred.prompt();const r=await deferred.userChoice.catch(()=>null);deferred=null;$('install').hidden=true});
 const hosted=/github\.io$/.test(location.hostname);
 /* installed app: fetch the face files in the background once, so face centring also works offline (issue #9) */
 if(hosted&&navigator.onLine&&matchMedia('(display-mode: standalone)').matches)
@@ -794,6 +802,7 @@ if(hosted&&'serviceWorker' in navigator){
 }
 const GC='kurdsflag';
 if(hosted){const sc=document.createElement('script');sc.async=true;sc.src='https://gc.zgo.at/count.js';sc.dataset.goatcounter=`https://${GC}.goatcounter.com/count`;document.head.appendChild(sc)}
+/* analytics (PRIVACY.md): GoatCounter page views, plus one event per saved file for the public counter; nothing else */
 function track(name){try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:name,title:name,event:true})}catch(e){}}
 let countN=0;
 function showCount(){$('count').textContent=countN>=25?t('count').replace('{n}',countN.toLocaleString(L==='en'?'en':'ar-IQ')):''}

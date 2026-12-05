@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Changed
+- Privacy (#11):
+  - The Rubik font is now served from this site instead of Google Fonts.
+  - GoatCounter records page views and saved files only; the other events are removed.
+  - The Claude-specific code is removed from the public app.
+  - New `PRIVACY.md`, and a Privacy note in the footer in all four languages.
+
 ### Fixed
 - Face centring offline (#9):
   - The installed app downloads the face files in the background, so centring works offline.

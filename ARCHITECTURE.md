@@ -54,8 +54,7 @@ render(ctx, size, style, t, text)
 
 No user media leaves the browser. Network requests are:
 - the app's own static files
-- Google Fonts (CSS and woff2)
-- GoatCounter (script, page view, events, counter JSON), on GitHub Pages only
+- GoatCounter (script, page view, save events, counter JSON), on GitHub Pages only. See PRIVACY.md
 
 ## 2. Proposed direction
 
