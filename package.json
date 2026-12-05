@@ -1,0 +1,13 @@
+{
+  "name": "kurds-flag",
+  "private": true,
+  "description": "Kurdistan Flag Frame: development and test tooling only. The site itself has no runtime dependencies.",
+  "scripts": {
+    "serve": "node tests/serve.mjs",
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0",
+    "axe-core": "4.10.2"
+  }
+}

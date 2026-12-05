@@ -1,0 +1,54 @@
+# Testing
+
+## Automated tests
+
+The smoke tests drive the real app in Chromium through its public UI. They don't change the app and need no build.
+
+```sh
+npm install
+npx playwright install chromium   # first time only
+npm test
+```
+
+`npm test` starts a small local server (`tests/serve.mjs`, port 4173) that serves the repository root as GitHub Pages does. To look at the app in a browser yourself, run `npm run serve`.
+
+| Test | What it checks |
+|---|---|
+| loads | Page loads with all 10 frames and the main controls, with no page or console errors |
+| frames | Each frame draws over the photo and differs from the other frames |
+| photo upload | A JPEG replaces the placeholder |
+| bad files | A corrupt image and a text file each show a message and are not used |
+| PNG | Download is a PNG of 1080 × 1080 |
+| Story | Download is a PNG of 1080 × 1920 |
+| GIF | Download is a 480 × 480 GIF with more than one frame |
+| animated video | Download is an MP4 or WebM file with the right signature |
+| clip | An uploaded WebM clip exports as a video |
+| languages | English, Sorani, Badini and Arabic set `lang` and `dir`, and the choice survives a reload |
+| accessibility | Runs axe-core and prints violations. Report only for now; it becomes blocking with issue #13 |
+
+Every test fails if the page throws an error or logs a console error. Requests to other sites (Google Fonts) are stubbed, so the tests don't need the internet.
+
+CI (`.github/workflows/ci.yml`) runs the same tests on every pull request and on every push to `main`. If a run fails, the HTML report is attached to the run.
+
+### Not covered automatically
+
+- Real phones: iPhone Safari, the installed iPhone app, Android Chrome, Samsung Internet. See the manual checklist below (issue #7).
+- Firefox and Safari engines: not run yet.
+- Saving through Web Share (touch devices) and the Instagram/Facebook links.
+- The service worker and offline use (issue #8 adds tests).
+- Face centring (needs a face photo fixture; issue #9).
+- Whether exported video plays in Instagram or iPhone Photos.
+
+## Manual device checklist
+
+Run on each device after a change to uploads or exports, and record the results in the pull request with the device, OS version and browser version.
+
+1. Open the site. The language matches the phone's language.
+2. Upload a photo from the camera roll. The face is centred.
+3. Try every frame, the flag strength slider, text, Animate and Enhance.
+4. Save a picture. It appears in Photos or Downloads and looks like the preview.
+5. Save a Story and a GIF.
+6. Save an animated video, and a video from an uploaded clip. Both play in Photos, with sound for the clip.
+7. Upload the saved picture or video in Instagram.
+8. Install the app, then open it in airplane mode. Upload and save a picture.
+9. Repeat steps 1 and 4 in each language.

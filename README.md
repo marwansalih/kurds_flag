@@ -13,5 +13,9 @@ Add the Kurdistan flag to a profile picture or video: https://marwansalih.github
 - Live "profiles framed" counter from GoatCounter (`kurdsflag`), no cookies
 - Installable app (PWA), works offline; photos and videos never leave the device
 
+## Development
+
+The site is plain static files with no build step. Tests and CI are described in [TESTING.md](TESTING.md); `package.json` only holds test tooling.
+
 Third-party code: [gifenc](https://github.com/mattdesl/gifenc) (MIT, `gifenc-LICENSE.md`) and
 [@vladmandic/face-api](https://github.com/vladmandic/face-api) (MIT, `lib/face-api-LICENSE`).
