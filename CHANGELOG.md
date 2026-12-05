@@ -27,6 +27,10 @@
 - Uploaded photos and videos, export previews and downloads no longer leak memory: old object URLs are released, the canvas capture track is stopped after recording or cancelling, and a replaced video releases its decoder. A failed upload releases its URL (#2).
 
 ### Added
+- Install guidance (#10):
+  - On iPhone and iPad, Install opens a two-step guide (Share, then Add to Home Screen). In Instagram or Facebook's in-app browser, the guide first says to open the page in Safari.
+  - "Got it" hides it for good, and nothing shows once the app is installed.
+  - The manifest gains `id`, `lang`, `dir` and two screenshots.
 - Export tests: the PNG must match the preview exactly, and the Story layout is checked in all four languages (#4). Golden screenshots of curved Kurdish and Arabic text follow once fonts are self-hosted (#11).
 - Automated smoke tests (Playwright) around the current app, and CI on every pull request (#1). No change to the app itself.
 
