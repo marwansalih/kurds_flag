@@ -12,7 +12,7 @@ export default [
       'no-empty': ['error', { allowEmptyCatch: true }],
     },
   },
-  { files: ['app.js'], languageOptions: { globals: globals.browser } },
+  { files: ['app.js', 'src/**/*.js'], languageOptions: { globals: globals.browser } },
   { files: ['sw.js'], languageOptions: { sourceType: 'script', globals: globals.serviceworker } },
   { files: ['gif-worker.js'], languageOptions: { globals: globals.worker } },
   {

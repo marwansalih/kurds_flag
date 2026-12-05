@@ -11,8 +11,16 @@
 - **Checks:** `npm run check` runs TypeScript (checks `app.js` through JSDoc, not strict yet), ESLint (recommended rules) and Prettier (tests and config; `app.*` and `index.html` are excluded until they are split).
 - **CI:** runs the checks and the whole Playwright suite twice, once against the repository root and once against `dist/`.
 
+**Step 2 (done):**
+- **Constants:** moved to `src/constants.js`.
+- **Translations:** moved to `i18n/<language>.json`, one file per language with the same 96 keys, loaded by `src/i18n.js` at start-up.
+  - They load with `fetch` because importing JSON directly needs iOS 17.2 or later.
+  - `index.html` preloads the four files, and the modules when served from the root. The build bundles `src/` into `app.js` and drops the module hints.
+  - Start-up over HTTP/2 with 150 ms latency is within 20–50 ms of before.
+- **Service worker:** precaches the new files and serves them network-first, like the page and `app.js`.
+- **Strict types:** `src/` is checked by TypeScript in strict mode (`tsconfig.strict.json`). The modules stay JavaScript with JSDoc, so the repository root still runs without a build.
+
 **Next steps:** one PR each, with the same tests passing.
-1. Constants and translations into modules, with strings in JSON per language.
 2. The rendering primitives.
 3. The frames registry.
 4. Media loading.

@@ -20,6 +20,8 @@ const STATIC = [
   'screenshot-wide.png',
   'manifest.webmanifest',
   'fonts',
+  'i18n',
+  'src', // bundled into app.js too; sw.js precaches the source files by name, so they must exist
 ];
 const VENDOR = /(^|\/)(gifenc\.esm\.js|lib\/face-api\.esm\.js)$/;
 
@@ -48,6 +50,11 @@ export default defineConfig({
     },
   },
   plugins: [
+    {
+      // In the build, src/ is bundled into app.js: drop the hints that preload the separate modules.
+      name: 'drop-module-preloads',
+      transformIndexHtml: (html) => html.replace(/<link rel="modulepreload" href="src\/[^"]+"[^>]*>\n?/g, ''),
+    },
     {
       name: 'copy-static',
       apply: 'build',

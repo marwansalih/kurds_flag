@@ -6,16 +6,8 @@ const { test, expect, open, FIX, exportFile } = require('./helpers');
 
 test.beforeEach(({ page }) => open(page));
 
-/** The English message for a translation key, as the app shows it. */
-// The English messages, as shown to the user.
-const EN = {
-  eBig: 'This photo is too large. Use one under 40 MB.',
-  eVidBig: 'This video is too large. Use one under 500 MB.',
-  eVidLong: 'This video is too long. Use one under 10 minutes.',
-  eHeic: 'This browser can’t open HEIC photos. Choose a JPG photo.',
-  vMax: 'Up to 60 seconds of the video is used. Choose the start below.',
-  eType: 'Choose a photo or a video.',
-};
+// The English messages, as shown to the user (#15: read from the translation file).
+const EN = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'i18n', 'en.json'), 'utf8'));
 
 async function expectToast(page, key) {
   await expect(page.locator('#toast')).toHaveClass(/\bon\b/);

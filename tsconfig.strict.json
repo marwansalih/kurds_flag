@@ -1,0 +1,7 @@
+{
+  // Strict type checking for the modules in src/ (issue #15). app.js is checked less strictly by tsconfig.json
+  // until its code moves into src/.
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "strict": true },
+  "include": ["src/**/*.js", "globals.d.ts"]
+}

@@ -1,68 +1,24 @@
-// Kurdistan Flag Frame: the whole app (moved out of index.html, issue #15).
+// Kurdistan Flag Frame: the app (moved out of index.html, issue #15).
 // Loaded as an ES module: strict mode, runs after the page is parsed.
+// Constants and translations are modules in src/; the rest moves there step by step (see ARCHITECTURE.md).
+import { C, S, PERIOD, MAXVID, TAU, SITE, STYLES, SPECIAL, DEF, LIM } from './src/constants.js';
+import { loadStrings, t, lang, setLang, isLang, isRtl, allTexts, HTML_LANG } from './src/i18n.js';
+
+await loadStrings();
 {
-const C={red:'#ED2024',white:'#FFFFFF',green:'#278E43',gold:'#FEBD11'};
-const S=1080,PERIOD=2,MAXVID=60,TAU=Math.PI*2,SITE='https://marwansalih.github.io/kurds_flag/';
 /** Element by id, and elements by selector. Typed loosely until the UI code moves into typed modules (#15). @type {(id: string) => any} */
 const $=id=>document.getElementById(id);
 /** @type {(sel: string) => any} */
 const qsa=sel=>document.querySelectorAll(sel);
 const cv=$('cv'),ctx=cv.getContext('2d'),vid=$('vid');
 
-/* language */
-const T={
- en:{title:'Kurdistan Flag Frame',install:'Install app',installT:'Install on iPhone',ios1:'Tap the Share button in Safari’s toolbar.',ios2:'Choose “Add to Home Screen”, then tap Add.',iosApp:'First open this page in Safari (menu ••• → Open in browser).',gotIt:'Got it',add:'Add your photo or video',upload:'Upload photo or video',change:'Change photo or video',frame:'Frame',adjust:'Adjust',text:'Text',animate:'Animate',alpha:'Flag strength',size:'Frame size',zoom:'Zoom',speed:'Speed',start:'Start',length:'Length',enhance:'Enhance photo',reset:'Reset adjustments',showText:'Show text',picture:'Picture',story:'Story',video:'Video',save:'Save',close:'Close',cancel:'Cancel',footer:'Your photos and videos never leave your device.',privacy:'Privacy',privacy1:'Your photos and videos never leave your device. Everything is made in your browser.',privacy2:'We count visits and saved pictures with GoatCounter, without cookies or personal data.',privacy3:'Your settings, such as language, are saved only on this device.',
-  nPic:'Picture: 1080 × 1080 for any profile. Story: a 1080 × 1920 post that invites friends. Turn on Animate for GIF and video.',nAnim:'GIF and video loop the animation. Profile pictures must be still: use Picture.',nVid:'Video: your clip with the flag, up to 60 s, with sound.',
-  rPic:'Ready for any profile picture.',rStory:'Post it to your Story to invite friends.',rGif:'Moving GIF for posts, Stories and chats. Profile pictures must be still: use Picture.',rVid:'For Stories, Reels, WhatsApp status and Facebook profile video.',
-  recording:'Recording…',recClip:'Recording your clip in real time…',saved:'Saved',resetDone:'Adjustments reset',undone:'Undone',face:'Face centred',faceOff:'Automatic face centring isn’t available offline.',faceErr:'Automatic face centring isn’t available right now.',finding:'Finding face…',
-  eVideo:'This video format is not supported here.',ePhoto:'This photo format is not supported here. Try JPG or PNG.',eType:'Choose a photo or a video.',eBig:'This photo is too large. Use one under 40 MB.',eVidBig:'This video is too large. Use one under 500 MB.',eVidLong:'This video is too long. Use one under 10 minutes.',eHeic:'This browser can’t open HEIC photos. Choose a JPG photo.',vMax:'Up to 60 seconds of the video is used. Choose the start below.',eGif:'GIF could not be made in this browser.',eRec:'Video is not supported in this browser.',eRecFail:'Recording failed. Please try again.',upd:'A new version is available.',reload:'Reload',wCompat:'This browser saves a video format that iPhone and Instagram may not play. For best results, use Safari or Chrome on your phone.',eSave:'Could not save here. Press and hold the result to save it.',
-  nextT:'Now set it as your profile picture',challenge:'Challenge a friend',share:'I put the Kurdistan flag on my profile picture. Join the challenge:',copied:'Link copied',count:'{n} profiles framed',
-  storyTitle:'I put the Kurdistan flag on my profile',storyCta:'Make yours',
-  a_play:'Play',a_pause:'Pause',a_sound:'Sound on or off',a_cmp:'Hold to see the original',a_crop:'Round or square preview',a_undo:'Undo',a_redo:'Redo',redone:'Redone',fit:'Fit photo',a_stage:'Photo. Arrow keys move it, plus and minus zoom, 0 fits it.',a_lang:'Language',
-  s_flagday:'Flag Day',s_newroz:'Newroz',s_ring:'Ring',s_rings:'Stripes',s_arc:'Arc',s_sun:'Sun',s_wave:'Wave',s_flag:'Flag',s_sash:'Sash',s_corner:'Corner',
-  flagDay:'Kurdistan Flag Day',newroz:'Happy Newroz',texts:['بژی کوردستان','BIJÎ KURDISTAN','Kurdistan']},
- ckb:{title:'چوارچێوەی ئاڵای کوردستان',install:'دابەزاندنی ئەپ',installT:'دامەزراندن لەسەر ئایفۆن',ios1:'لە Safari دوگمەی هاوبەشکردن (Share) دابگرە.',ios2:'«Add to Home Screen» هەڵبژێرە، پاشان Add دابگرە.',iosApp:'سەرەتا ئەم پەڕەیە لە Safari بکەرەوە (مێنیوی ••• ← Open in browser).',gotIt:'تێگەیشتم',add:'وێنە یان ڤیدیۆکەت زیاد بکە',upload:'وێنە یان ڤیدیۆ هەڵبژێرە',change:'گۆڕینی وێنە یان ڤیدیۆ',frame:'چوارچێوە',adjust:'ڕێکخستن',text:'نووسین',animate:'جووڵە',alpha:'ڕوونی ئاڵا',size:'قەبارەی چوارچێوە',zoom:'نزیککردنەوە',speed:'خێرایی',start:'دەستپێک',length:'درێژی',enhance:'جوانکردنی وێنە',reset:'گەڕاندنەوەی ڕێکخستنەکان',showText:'پیشاندانی نووسین',picture:'وێنە',story:'ستۆری',video:'ڤیدیۆ',save:'پاشەکەوتکردن',close:'داخستن',cancel:'هەڵوەشاندنەوە',footer:'وێنە و ڤیدیۆکانت هەرگیز ئامێرەکەت جێناهێڵن.',privacy:'تایبەتمەندی',privacy1:'وێنە و ڤیدیۆکانت هەرگیز ئامێرەکەت بەجێناهێڵن. هەموو شتێک لە وێبگەڕەکەتدا دروست دەکرێت.',privacy2:'سەردان و وێنە پاشەکەوتکراوەکان بە GoatCounter دەژمێرین، بەبێ کووکی یان زانیاری کەسی.',privacy3:'ڕێکخستنەکانت، وەک زمان، تەنها لەسەر ئەم ئامێرە پاشەکەوت دەکرێن.',
-  nPic:'وێنە: 1080 × 1080 بۆ هەموو پرۆفایلێک. ستۆری: پۆستێکی 1080 × 1920 بۆ بانگهێشتکردنی هاوڕێیان. بۆ GIF و ڤیدیۆ، جووڵە چالاک بکە.',nAnim:'GIF و ڤیدیۆ جووڵەکە دووبارە دەکەنەوە. وێنەی پرۆفایل دەبێت جێگیر بێت: «وێنە» بەکاربهێنە.',nVid:'ڤیدیۆ: کلیپەکەت لەگەڵ ئاڵا، تا 60 چرکە، لەگەڵ دەنگ.',
-  rPic:'ئامادەیە بۆ وێنەی پرۆفایل.',rStory:'لە ستۆرییەکەتدا بڵاوی بکەرەوە بۆ بانگهێشتکردنی هاوڕێیان.',rGif:'GIF ی جووڵاو بۆ پۆست، ستۆری و چات. وێنەی پرۆفایل دەبێت جێگیر بێت.',rVid:'بۆ ستۆری، ڕیلز، ستاتوسی واتسئاپ و ڤیدیۆی پرۆفایلی فەیسبووک.',
-  recording:'تۆمارکردن…',recClip:'کلیپەکەت لە کاتی ڕاستەقینەدا تۆمار دەکرێت…',saved:'پاشەکەوت کرا',resetDone:'ڕێکخستنەکان گەڕێندرانەوە',undone:'گەڕایەوە',face:'ڕووخسار ناوەند کرا',faceOff:'ناوەندکردنی خۆکاری ڕووخسار بەبێ ئینتەرنێت بەردەست نییە.',faceErr:'ناوەندکردنی خۆکاری ڕووخسار ئێستا بەردەست نییە.',finding:'گەڕان بۆ ڕووخسار…',
-  eVideo:'ئەم جۆرە ڤیدیۆیە لێرە پشتگیری ناکرێت.',ePhoto:'ئەم جۆرە وێنەیە پشتگیری ناکرێت. JPG یان PNG تاقی بکەرەوە.',eType:'وێنە یان ڤیدیۆیەک هەڵبژێرە.',eBig:'ئەم وێنەیە زۆر گەورەیە. وێنەیەکی کەمتر لە 40 MB بەکاربهێنە.',eVidBig:'ئەم ڤیدیۆیە زۆر گەورەیە. ڤیدیۆیەکی کەمتر لە 500 MB بەکاربهێنە.',eVidLong:'ئەم ڤیدیۆیە زۆر درێژە. ڤیدیۆیەکی کەمتر لە 10 خولەک بەکاربهێنە.',eHeic:'ئەم وێبگەڕە ناتوانێت وێنەی HEIC بکاتەوە. وێنەیەکی JPG هەڵبژێرە.',vMax:'تەنها 60 چرکە لە ڤیدیۆکە بەکاردێت. سەرەتاکەی لە خوارەوە هەڵبژێرە.',eGif:'لەم وێبگەڕەدا GIF دروست نەکرا.',eRec:'ڤیدیۆ لەم وێبگەڕەدا پشتگیری ناکرێت.',eRecFail:'تۆمارکردن سەرکەوتوو نەبوو. دووبارە هەوڵ بدەرەوە.',upd:'وەشانێکی نوێ بەردەستە.',reload:'نوێکردنەوە',wCompat:'ئەم وێبگەڕە ڤیدیۆ بە جۆرێک پاشەکەوت دەکات کە لەوانەیە ئایفۆن و ئینستاگرام لێی نەدەن. باشترە Safari یان Chrome لە مۆبایلەکەت بەکاربهێنیت.',eSave:'لێرە پاشەکەوت نەکرا. پەنجە لەسەر ئەنجامەکە ڕابگرە بۆ پاشەکەوتکردن.',
-  nextT:'ئێستا بیکە بە وێنەی پرۆفایلەکەت',challenge:'هاوڕێیەک بانگهێشت بکە',share:'ئاڵای کوردستانم خستە سەر وێنەی پرۆفایلەکەم. تۆش بەشداری بکە:',copied:'بەستەر کۆپی کرا',count:'{n} پرۆفایل ئاڵای لەسەر دانرا',
-  storyTitle:'ئاڵای کوردستانم خستە سەر پرۆفایلەکەم',storyCta:'هی خۆت دروست بکە',
-  a_play:'لێدان',a_pause:'وەستان',a_sound:'دەنگ',a_cmp:'ڕایبگرە بۆ بینینی وێنەی ئەسڵی',a_crop:'بازنە یان چوارگۆشە',a_undo:'گەڕانەوە',a_redo:'دووبارەکردنەوە',redone:'دووبارە کرایەوە',fit:'گونجاندنی وێنە',a_stage:'وێنە. کلیلەکانی تیر دەیجوڵێنن، کۆ و کەم گەورە و بچووکی دەکەن، 0 دەیگونجێنێت.',a_lang:'زمان',
-  s_flagday:'ڕۆژی ئاڵا',s_newroz:'نەورۆز',s_ring:'ئەڵقە',s_rings:'هێڵەکان',s_arc:'کەوان',s_sun:'خۆر',s_wave:'شەپۆل',s_flag:'ئاڵا',s_sash:'پشتێن',s_corner:'گۆشە',
-  flagDay:'ڕۆژی ئاڵای کوردستان',newroz:'نەورۆزتان پیرۆز',texts:['بژی کوردستان','ئاڵای کوردستان','کوردستان']},
- bdn:{title:'چوارچوڤێ ئالایا کوردستانێ',install:'ئەپێ دابەزینە',installT:'دامەزراندن ل سەر ئایفۆنێ',ios1:'ل Safari دوگمەیا پارڤەکرنێ (Share) بکرتینە.',ios2:'«Add to Home Screen» هەلبژێرە، پاشان Add بکرتینە.',iosApp:'دەستپێکێ ئەڤێ پەرێ ل Safari ڤەکە (مێنیویا ••• ← Open in browser).',gotIt:'تێگەهشتم',add:'وێنە یان ڤیدیۆیا خۆ زێدە بکە',upload:'وێنە یان ڤیدیۆیەکێ هەلبژێرە',change:'وێنە یان ڤیدیۆیێ بگوهۆڕە',frame:'چوارچوڤە',adjust:'رێکخستن',text:'نڤیسین',animate:'لڤین',alpha:'رۆهنیا ئالایێ',size:'مەزناهیا چوارچوڤێ',zoom:'نێزیککرن',speed:'لەز',start:'دەستپێک',length:'درێژاهی',enhance:'جوانکرنا وێنەی',reset:'زڤڕاندنا رێکخستنان',showText:'نڤیسینێ نیشان بدە',picture:'وێنە',story:'ستۆری',video:'ڤیدیۆ',save:'پاشەکەفت بکە',close:'دابخە',cancel:'هەلوەشینە',footer:'وێنە و ڤیدیۆیێن تە چ جاران ژ ئامیرێ تە دەرناکەڤن.',privacy:'تایبەتمەندی',privacy1:'وێنە و ڤیدیۆیێن تە چ جاران ئامێرێ تە ناهێلن. هەمی تشت د وێبگەڕا تە دا دهێتە دروستکرن.',privacy2:'ئەم سەرەدان و وێنێن پاشەکەفتکری ب GoatCounter دهژمێرین، بێ کووکی و زانیاریێن کەسی.',privacy3:'ڕێکخستنێن تە، وەکی زمانی، تنێ ل سەر ڤی ئامێری دهێنە پاشەکەفتکرن.',
-  nPic:'وێنە: 1080 × 1080 بۆ هەمی پرۆفایلان. ستۆری: پۆستەکا 1080 × 1920 بۆ داخوازکرنا هەڤالان. بۆ GIF و ڤیدیۆ، لڤینێ چالاک بکە.',nAnim:'GIF و ڤیدیۆ لڤینێ دووبارە دکەن. وێنێ پرۆفایلێ دڤێت جێگیر بیت: «وێنە» بکاربینە.',nVid:'ڤیدیۆ: کلیپێ تە دگەل ئالایێ، هەتا 60 چرکە، دگەل دەنگی.',
-  rPic:'بۆ وێنێ پرۆفایلێ یێ ئامادەیە.',rStory:'د ستۆریا خۆ دا بەلاڤ بکە دا هەڤالێن خۆ داخواز بکەی.',rGif:'GIF یا لڤۆک بۆ پۆست، ستۆری و چاتان. وێنێ پرۆفایلێ دڤێت جێگیر بیت.',rVid:'بۆ ستۆری، ریلز، ستاتوسێ واتسئاپێ و ڤیدیۆیا پرۆفایلا فەیسبووکێ.',
-  recording:'تۆمار دبیت…',recClip:'کلیپێ تە د دەمێ راستەقینە دا تۆمار دبیت…',saved:'هاتە پاشەکەفتکرن',resetDone:'رێکخستن هاتنە زڤڕاندن',undone:'زڤڕی',face:'سەروچاڤ هاتە ناڤەندکرن',faceOff:'ناڤەندکرنا سەروچاڤان ب خۆکاری بێ ئینتەرنێت بەردەست نینە.',faceErr:'ناڤەندکرنا سەروچاڤان ب خۆکاری نوکە بەردەست نینە.',finding:'لێگەریان ل سەروچاڤان…',
-  eVideo:'ئەڤ جۆرێ ڤیدیۆیێ ل ڤێرە پشتەڤانی ناکەت.',ePhoto:'ئەڤ جۆرێ وێنەی پشتەڤانی ناکەت. JPG یان PNG تاقی بکە.',eType:'وێنەیەکێ یان ڤیدیۆیەکێ هەلبژێرە.',eBig:'ئەڤ وێنە گەلەک مەزنە. وێنەیەکێ کێمتر ژ 40 MB بکاربینە.',eVidBig:'ئەڤ ڤیدیۆ گەلەک مەزنە. ڤیدیۆیەکێ کێمتر ژ 500 MB بکاربینە.',eVidLong:'ئەڤ ڤیدیۆ گەلەک درێژە. ڤیدیۆیەکێ کێمتر ژ 10 خولەکان بکاربینە.',eHeic:'ئەڤ وێبگەڕە نەشێت وێنێن HEIC ڤەکەت. وێنەیەکێ JPG هەلبژێرە.',vMax:'تنێ 60 چرکە ژ ڤیدیۆیێ دێ هێنە بکارئینان. دەستپێکێ ل خوارێ هەلبژێرە.',eGif:'د ڤێ وێبگەرێ دا GIF نەهاتە چێکرن.',eRec:'ڤیدیۆ د ڤێ وێبگەرێ دا پشتەڤانی ناکەت.',eRecFail:'تۆمارکرن سەرنەکەفت. دووبارە هەول بدە.',upd:'وەشانەکا نوی بەردەستە.',reload:'نویکرن',wCompat:'ئەڤ وێبگەڕە ڤیدیۆیێ ب جۆرەکێ پاشەکەفت دکەت کو بەلکی ئایفۆن و ئینستاگرام لێ نەدەن. باشترە Safari یان Chrome ل مۆبایلا خۆ بکاربینی.',eSave:'ل ڤێرە پاشەکەفت نەبوو. تبلا خۆ ل سەر ئەنجامی بگرە دا پاشەکەفت بکەی.',
-  nextT:'نوکە بکە وێنێ پرۆفایلا خۆ',challenge:'هەڤالەکی داخواز بکە',share:'من ئالایا کوردستانێ دانا سەر وێنێ پرۆفایلا خۆ. تو ژی بەشداربە:',copied:'لینک هاتە کۆپیکرن',count:'{n} پرۆفایل ب ئالایێ هاتنە خەملاندن',
-  storyTitle:'من ئالایا کوردستانێ دانا سەر پرۆفایلا خۆ',storyCta:'یا خۆ چێکە',
-  a_play:'لێدان',a_pause:'راوەستان',a_sound:'دەنگ',a_cmp:'بگرە دا وێنێ ئەسلی ببینی',a_crop:'بازنە یان چارگۆشە',a_undo:'زڤڕاندن',a_redo:'دووبارەکرن',redone:'هاتە دووبارەکرن',fit:'گونجاندنا وێنەی',a_stage:'وێنە. کلیلێن تیرێ وی دلڤینن، کۆ و کێم مەزن و بچویک دکەن، 0 وی دگونجینیت.',a_lang:'زمان',
-  s_flagday:'رۆژا ئالایێ',s_newroz:'نەورۆز',s_ring:'ئەلقە',s_rings:'خەت',s_arc:'کەڤان',s_sun:'رۆژ',s_wave:'پێل',s_flag:'ئالا',s_sash:'پشتێن',s_corner:'قۆژبن',
-  flagDay:'رۆژا ئالایا کوردستانێ',newroz:'نەورۆز پیرۆز بیت',texts:['بژی کوردستان','ئالایا کوردستانێ','کوردستان']},
- ar:{title:'إطار علم كوردستان',install:'تثبيت التطبيق',installT:'التثبيت على آيفون',ios1:'اضغط زر المشاركة (Share) في شريط Safari.',ios2:'اختر «إضافة إلى الشاشة الرئيسية»، ثم اضغط إضافة.',iosApp:'افتح هذه الصفحة في Safari أولاً (القائمة ••• ← فتح في المتصفح).',gotIt:'حسنًا',add:'أضف صورتك أو الفيديو',upload:'اختر صورة أو فيديو',change:'تغيير الصورة أو الفيديو',frame:'الإطار',adjust:'تعديل',text:'النص',animate:'تحريك',alpha:'وضوح العلم',size:'حجم الإطار',zoom:'تكبير',speed:'السرعة',start:'البداية',length:'المدة',enhance:'تحسين الصورة',reset:'إعادة الضبط',showText:'إظهار النص',picture:'صورة',story:'ستوري',video:'فيديو',save:'حفظ',close:'إغلاق',cancel:'إلغاء',footer:'صورك ومقاطعك لا تغادر جهازك أبداً.',privacy:'الخصوصية',privacy1:'صورك ومقاطع الفيديو لا تغادر جهازك أبدًا. كل شيء يُصنع داخل متصفحك.',privacy2:'نحصي الزيارات والصور المحفوظة باستخدام GoatCounter، دون ملفات تعريف الارتباط أو بيانات شخصية.',privacy3:'تُحفظ إعداداتك، مثل اللغة، على هذا الجهاز فقط.',
-  nPic:'صورة: 1080 × 1080 لأي حساب. ستوري: منشور 1080 × 1920 لدعوة أصدقائك. فعّل التحريك للحصول على GIF وفيديو.',nAnim:'يكرر GIF والفيديو الحركة. صورة الحساب يجب أن تكون ثابتة: استخدم «صورة».',nVid:'فيديو: مقطعك مع العلم، حتى 60 ثانية، مع الصوت.',
-  rPic:'جاهزة لصورة حسابك.',rStory:'انشرها في الستوري لدعوة أصدقائك.',rGif:'صورة GIF متحركة للمنشورات والستوري والمحادثات. صورة الحساب يجب أن تكون ثابتة.',rVid:'للستوري والريلز وحالة واتساب وفيديو الملف الشخصي على فيسبوك.',
-  recording:'جارٍ التسجيل…',recClip:'يتم تسجيل مقطعك في الوقت الحقيقي…',saved:'تم الحفظ',resetDone:'تمت إعادة الضبط',undone:'تم التراجع',face:'تم توسيط الوجه',faceOff:'توسيط الوجه التلقائي غير متاح دون اتصال.',faceErr:'توسيط الوجه التلقائي غير متاح حاليًا.',finding:'جارٍ البحث عن الوجه…',
-  eVideo:'صيغة الفيديو هذه غير مدعومة هنا.',ePhoto:'صيغة الصورة هذه غير مدعومة. جرّب JPG أو PNG.',eType:'اختر صورة أو فيديو.',eBig:'هذه الصورة كبيرة جدًا. استخدم صورة أصغر من 40 ميغابايت.',eVidBig:'هذا الفيديو كبير جدًا. استخدم فيديو أصغر من 500 ميغابايت.',eVidLong:'هذا الفيديو طويل جدًا. استخدم فيديو أقصر من 10 دقائق.',eHeic:'هذا المتصفح لا يفتح صور HEIC. اختر صورة JPG.',vMax:'يُستخدم 60 ثانية فقط من الفيديو. اختر البداية أدناه.',eGif:'تعذّر إنشاء GIF في هذا المتصفح.',eRec:'الفيديو غير مدعوم في هذا المتصفح.',eRecFail:'فشل التسجيل. حاول مرة أخرى.',upd:'يتوفر إصدار جديد.',reload:'إعادة التحميل',wCompat:'يحفظ هذا المتصفح الفيديو بصيغة قد لا يشغّلها آيفون وإنستغرام. للحصول على أفضل نتيجة استخدم Safari أو Chrome على هاتفك.',eSave:'تعذّر الحفظ هنا. اضغط مطولاً على النتيجة لحفظها.',
-  nextT:'الآن اجعلها صورة حسابك',challenge:'تحدَّ صديقاً',share:'وضعتُ علم كوردستان على صورة حسابي. شارك في التحدي:',copied:'تم نسخ الرابط',count:'{n} صورة بإطار العلم',
-  storyTitle:'وضعتُ علم كوردستان على صورتي',storyCta:'اصنع صورتك',
-  a_play:'تشغيل',a_pause:'إيقاف مؤقت',a_sound:'الصوت',a_cmp:'اضغط مطولاً لرؤية الأصل',a_crop:'دائرة أو مربع',a_undo:'تراجع',a_redo:'إعادة',redone:'تمت الإعادة',fit:'ملاءمة الصورة',a_stage:'الصورة. تحرّكها مفاتيح الأسهم، ويكبّرها ويصغّرها + و −، ويعيدها 0 إلى الوضع الملائم.',a_lang:'اللغة',
-  s_flagday:'يوم العلم',s_newroz:'نوروز',s_ring:'حلقة',s_rings:'خطوط',s_arc:'قوس',s_sun:'شمس',s_wave:'موجة',s_flag:'علم',s_sash:'وشاح',s_corner:'زاوية',
-  flagDay:'يوم علم كوردستان',newroz:'نوروز سعيد',texts:['بژی کوردستان','عاش كوردستان','كوردستان']}
-};
-let L='en';
-const t=k=>(T[L]&&T[L][k])!=null?T[L][k]:T.en[k];
+/* language: strings are in i18n/<language>.json, loaded by src/i18n.js */
 const tx=t;
 
-const STYLES=['flagday','newroz','ring','rings','arc','sun','wave','flag','sash','corner'];
-const SPECIAL=new Set(['flagday','newroz']);
-const DEF={zoom:1,ox:0,oy:0,size:10,alpha:100};
 const st={enhance:false,style:'',media:null,kind:'',zoom:1,ox:0,oy:0,size:10,alpha:100,speed:100,t:.2,anim:false,useText:true,text:'',compare:false,muted:true,vStart:0,vLen:15,moved:false};
-const store={get(){try{return JSON.parse(localStorage.getItem('kff')||'{}')}catch(e){return {}}},set(){try{localStorage.setItem('kff',JSON.stringify({enhance:st.enhance,style:st.style,size:st.size,alpha:st.alpha,speed:st.speed,anim:st.anim,useText:st.useText,text:st.text,lang:L}))}catch(e){}}};
+const store={get(){try{return JSON.parse(localStorage.getItem('kff')||'{}')}catch(e){return {}}},set(){try{localStorage.setItem('kff',JSON.stringify({enhance:st.enhance,style:st.style,size:st.size,alpha:st.alpha,speed:st.speed,anim:st.anim,useText:st.useText,text:st.text,lang:lang()}))}catch(e){}}};
 const saved=store.get();for(const k of ['style','size','alpha','speed','anim','useText','text','enhance'])if(k in saved)st[k]=saved[k];
-function detectLang(){if(saved.lang==='kmr')return 'bdn';if(saved.lang&&T[saved.lang])return saved.lang;for(const l of navigator.languages||[navigator.language||'']){const x=l.toLowerCase();if(x.startsWith('ckb'))return 'ckb';if(x.startsWith('ku')||x.startsWith('kmr'))return 'bdn';if(x.startsWith('ar'))return 'ar';if(x.startsWith('fa'))return 'ckb';if(x.startsWith('en'))return 'en'}return 'en'}
+function detectLang(){if(saved.lang==='kmr')return 'bdn';if(isLang(saved.lang))return saved.lang;for(const l of navigator.languages||[navigator.language||'']){const x=l.toLowerCase();if(x.startsWith('ckb'))return 'ckb';if(x.startsWith('ku')||x.startsWith('kmr'))return 'bdn';if(x.startsWith('ar'))return 'ar';if(x.startsWith('fa'))return 'ckb';if(x.startsWith('en'))return 'en'}return 'en'}
 function seasonal(){const d=new Date(),m=d.getMonth()+1,day=d.getDate();if(m===12&&day<=24)return 'flagday';if(m===3&&day>=10&&day<=25)return 'newroz';return 'ring'}
 if(!st.style)st.style=seasonal();
 
@@ -246,12 +202,12 @@ function syncExport(){
  $('exNote').textContent=isVid?t('nVid'):st.anim?t('nAnim'):t('nPic');
 }
 function applyLang(l){
- L=T[l]?l:'en';const h=document.documentElement;h.lang={ckb:'ckb',bdn:'kmr-Arab',en:'en',ar:'ar'}[L];h.dir=L==='en'?'ltr':'rtl';$('lang').value=L;
+ const L=setLang(l),h=document.documentElement;h.lang=HTML_LANG[L];h.dir=isRtl(L)?'rtl':'ltr';$('lang').value=L;
  qsa('[data-i]').forEach(e=>{e.textContent=t(e.dataset.i)});qsa('[data-ia]').forEach(e=>{e.setAttribute('aria-label',t(e.dataset.ia));e.title=t(e.dataset.ia)});
  if(st.media)$('fileLbl').textContent=t('change');
  document.title=t('title');
  qsa('.sty').forEach(b=>{b.querySelector('span').textContent=t('s_'+b.dataset.s)});
- const all=Object.values(T).flatMap(x=>x.texts);if(!st.text||all.includes(st.text))st.text=t('texts')[0];
+ const all=allTexts();if(!st.text||all.includes(st.text))st.text=t('texts')[0];
  $('txt').value=st.text;buildChips();syncExport();$('ovClose').textContent=busy?t('cancel'):t('close');
  fc.clear();draw();drawThumbs();showCount();
 }
@@ -327,7 +283,6 @@ function setUrl(owner,blob){if(urls[owner])URL.revokeObjectURL(urls[owner]);urls
 function dropUrl(u){if(u)URL.revokeObjectURL(u)}
 function releaseVideo(){vid.pause();vid.onloadeddata=vid.onerror=null;vid.removeAttribute('src');vid.load()}
 /* import limits (issue #3) */
-const MB=1048576,LIM={photoBytes:40*MB,photoPixels:50e6,photoSide:2160,videoBytes:500*MB,videoSeconds:600};
 const HEIF=/^(heic|heix|hevc|heim|heis|mif1|msf1)$/;
 /* file kind from the MIME type, or from the first bytes when the type is empty or generic (some Android pickers) */
 async function sniff(f){
@@ -472,7 +427,7 @@ function renderStory(){
  const p=document.createElement('canvas');p.width=p.height=900;render(p.getContext('2d'),900,st.style,st.t,st.useText);
  c.save();c.shadowColor='rgba(0,0,0,.35)';c.shadowBlur=40;c.shadowOffsetY=12;c.beginPath();c.arc(W/2,cy,r+14,0,TAU);c.fillStyle='#fff';c.fill();c.restore();
  c.save();c.beginPath();c.arc(W/2,cy,r,0,TAU);c.clip();c.drawImage(p,W/2-r,cy-r,2*r,2*r);c.restore();
- const rtl=L!=='en';c.direction=rtl?'rtl':'ltr';c.textAlign='center';c.textBaseline='middle';
+ const rtl=isRtl();c.direction=rtl?'rtl':'ltr';c.textAlign='center';c.textBaseline='middle';
  c.font=font(78);let lines=wrap(c,t('storyTitle'),920);if(lines.length>1)lines=wrap(c,t('storyTitle'),Math.min(920,c.measureText(t('storyTitle')).width/lines.length*1.12));lines=lines.slice(0,3);c.fillStyle='#fff';c.shadowColor='rgba(0,0,0,.25)';c.shadowBlur=12;
  lines.forEach((ln,i)=>c.fillText(ln,W/2,250-(lines.length-1)*48+i*96));c.shadowBlur=0;
  c.font=font(56);c.fillText(t('storyCta'),W/2,1560);
@@ -599,7 +554,7 @@ if(hosted){const sc=document.createElement('script');sc.async=true;sc.src='https
 /* analytics (PRIVACY.md): GoatCounter page views, plus one event per saved file for the public counter; nothing else */
 function track(name){try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:name,title:name,event:true})}catch(e){}}
 let countN=0;
-function showCount(){$('count').textContent=countN>=25?t('count').replace('{n}',countN.toLocaleString(L==='en'?'en':'ar-IQ')):''}
+function showCount(){$('count').textContent=countN>=25?t('count').replace('{n}',countN.toLocaleString(lang()==='en'?'en':'ar-IQ')):''}
 if(hosted)Promise.all(['save-png','save-gif','save-mp4','save-webm'].map(p=>fetch(`https://${GC}.goatcounter.com/counter/${p}.json`).then(r=>r.ok?r.json():{count:'0'}).then(j=>parseInt(String(j.count).replace(/\D/g,''))||0).catch(()=>0))).then(a=>{countN=a.reduce((x,y)=>x+y,0);showCount()});
 
 /* boot */
