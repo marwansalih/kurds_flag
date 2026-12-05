@@ -29,7 +29,7 @@ npm test
 | exports (`tests/export.spec.js`) | The PNG is pixel-for-pixel the preview for every frame, and with Enhance, text off and lower flag strength; Story is 1080 × 1920 in every language, with the stripes, the photo circle and its white edge in place |
 | GIF (`tests/gif.spec.js`) | 30 frames at 480 × 480, looping, delay following the speed; longest pause under 100 ms and heap growth under 10 MB while encoding; cancel works; worker and on-page fallback produce equivalent files (exact match with the old encoder was checked by hand) |
 | video (`tests/video.spec.js`) | Extension matches the container; WebM-only browsers get the notice while recording and with the result; MP4 without H.264 gets the notice; empty recordings and recorder errors show an error and no Save; a clip export contains an audio track |
-| service worker (`tests/pwa.spec.js`) | Offline relaunch, upload and PNG export; offline missing file is a network error, not HTML; 404s and other sites are not cached; face files cached on first use; a new deploy shows the Reload prompt and Reload activates it; no prompt on the first visit. Uses the server's hosted mode `/h/<name>/` and `/__bump/<name>` |
+| service worker (`tests/pwa.spec.js`) | Offline relaunch, upload and PNG export; offline missing file is a network error, not HTML; 404s and other sites are not cached; face files cached on first use; a new deploy shows the Reload prompt and Reload activates it; no prompt on the first visit. Installed app (simulated) fetches face files in the background and centres offline; an offline browser tab shows the face message. Uses the server's hosted mode `/h/<name>/` and `/__bump/<name>` |
 | accessibility | Runs axe-core and prints violations. Report only for now; it becomes blocking with issue #13 |
 
 Every test fails if the page throws an error or logs a console error. Requests to other sites (Google Fonts) are stubbed, so the tests don't need the internet.
@@ -41,7 +41,7 @@ CI (`.github/workflows/ci.yml`) runs the same tests on every pull request and on
 - Real phones: iPhone Safari, the installed iPhone app, Android Chrome, Samsung Internet. See the manual checklist below (issue #7).
 - Firefox and Safari engines: not run yet.
 - Saving through Web Share (touch devices) and the Instagram/Facebook links.
-- Face centring (needs a face photo fixture; issue #9).
+- Face centring with a real face (no face photo fixture is committed). The tests check that detection runs or reports why not.
 - Whether exported video plays in Instagram or iPhone Photos.
 
 ## Manual device checklist

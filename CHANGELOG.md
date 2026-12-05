@@ -3,6 +3,10 @@
 ## Unreleased
 
 ### Fixed
+- Face centring offline (#9):
+  - The installed app downloads the face files in the background, so centring works offline.
+  - When centring can't run, a short message says so instead of failing silently, and it retries on the next photo.
+  - Detection gives up after 20 s, and starts only after the new photo is on screen.
 - Service worker (#8):
   - Offline, a missing file is now an error instead of the app page, which broke face detection offline.
   - Error responses and other sites (fonts, analytics) are no longer cached.
