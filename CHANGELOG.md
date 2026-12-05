@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Changed (accessibility)
+- The green behind white text on the main buttons and the selected text chip is slightly darker (#25863F, 4.6:1 contrast; was 4.2:1), so the text meets WCAG AA. The flag green in frames is unchanged (#13).
+
 ### Changed (Kurdish font)
 - Kurdish and Arabic text now uses Vazirmatn (SIL OFL, self-hosted), which has every Kurdish letter. Before, the letters ڕ ۆ ڵ ێ ە came from each device's own font, so Kurdish words mixed two fonts. Rubik stays for Latin text (#35).
 

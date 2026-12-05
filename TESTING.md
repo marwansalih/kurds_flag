@@ -32,7 +32,7 @@ npm test
 | service worker (`tests/pwa.spec.js`) | Offline relaunch, upload and PNG export; offline missing file is a network error, not HTML; 404s and other sites are not cached; face files cached on first use; a new deploy shows the Reload prompt and Reload activates it; no prompt on the first visit. Installed app (simulated) fetches face files in the background and centres offline; an offline browser tab shows the face message. Uses the server's hosted mode `/h/<name>/` and `/__bump/<name>` |
 | install (`tests/install.spec.js`) | iPhone user agent: Install opens the guide, Got it and Escape close it, dismissal is remembered, hidden when installed; Instagram in-app browser adds the Open in Safari step; Chrome's own prompt is used; manifest fields and screenshot sizes |
 | privacy (`tests/privacy.spec.js`) | Hosted: only GoatCounter hosts besides this site; fonts load from this site; every Arabic-script character in `index.html` is drawn by Vazirmatn; no Claude code; only `save-*` events; privacy note in all four languages |
-| accessibility | Runs axe-core and prints violations. Report only for now; it becomes blocking with issue #13 |
+| accessibility | axe-core finds no serious or critical problems in all four languages, light and dark mode, desktop layout and each tab of the phone layout (blocking) |
 
 Every test fails if the page throws an error or logs a console error. Requests to other sites (GoatCounter in hosted mode) are stubbed, so the tests don't need the internet.
 

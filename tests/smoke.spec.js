@@ -107,13 +107,29 @@ for (const [lang, dir] of Object.entries(LANGS)) {
   });
 }
 
-test('accessibility scan (report only, not yet blocking)', async ({ page }, info) => {
+// Issue #13: no serious or critical axe findings, in every language and colour scheme.
+const axe = async (page) => {
   await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
-  const violations = await page.evaluate(async () => {
+  return page.evaluate(async () => {
     // @ts-ignore
     const r = await window.axe.run(document, { resultTypes: ['violations'] });
-    return r.violations.map((v) => `${v.impact} ${v.id} (${v.nodes.length})`);
+    return r.violations
+      .filter((v) => v.impact === 'serious' || v.impact === 'critical')
+      .map((v) => `${v.impact} ${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`);
   });
-  info.annotations.push({ type: 'axe', description: violations.join('; ') || 'none' });
-  console.log('axe violations:', violations.length ? violations.join('; ') : 'none');
-});
+};
+for (const lang of Object.keys(LANGS)) {
+  for (const scheme of /** @type {const} */ (['light', 'dark'])) {
+    test(`accessibility: no serious problems in ${lang}, ${scheme} mode`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: scheme });
+      await page.selectOption('#lang', lang);
+      expect(await axe(page), 'desktop layout').toEqual([]);
+      // Phone layout: the controls are split into tabs, and only the open one is checked by axe.
+      await page.setViewportSize({ width: 390, height: 844 });
+      for (const tab of ['frame', 'adjust', 'text']) {
+        await page.click(`.tab[data-t=${tab}]`);
+        expect(await axe(page), `phone layout, ${tab} tab`).toEqual([]);
+      }
+    });
+  }
+}
