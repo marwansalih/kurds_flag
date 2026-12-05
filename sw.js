@@ -5,7 +5,7 @@
 // - Anything else from this site: network, then the cache. Never index.html in place of a missing file.
 // - Other sites (fonts, analytics) are not intercepted. Error responses are never cached.
 // - A new version waits until the page asks it to take over (the "Reload" prompt).
-const VERSION = 'v12';
+const VERSION = 'v13';
 const STATIC = 'flag-static-' + VERSION;
 const FACE = 'flag-face-v1';
 const FILES = [
@@ -25,6 +25,7 @@ const FILES = [
   'src/constants.js',
   'src/i18n.js',
   'src/draw.js',
+  'src/frames.js',
   'fonts/rubik-latin-wght-normal.woff2',
   'fonts/vazirmatn-arabic-wght-normal.woff2',
 ];
@@ -59,7 +60,18 @@ const put = (name, req, res) => {
 
 // The page and its code (app.js, app.css) are network-first, so a new deploy never mixes a new page with old code.
 // Offline, or after 3 s without an answer, the cached copy is used.
-const FRESH = ['app.js', 'app.css', 'src/constants.js', 'src/i18n.js', 'src/draw.js', 'i18n/en.json', 'i18n/ckb.json', 'i18n/bdn.json', 'i18n/ar.json'];
+const FRESH = [
+  'app.js',
+  'app.css',
+  'src/constants.js',
+  'src/i18n.js',
+  'src/draw.js',
+  'src/frames.js',
+  'i18n/en.json',
+  'i18n/ckb.json',
+  'i18n/bdn.json',
+  'i18n/ar.json',
+];
 function page(req, key = 'index.html') {
   const network = fetch(req).then((r) => (r.ok ? put(STATIC, key, r) : r));
   const timeout = new Promise((resolve) => setTimeout(resolve, 3000));

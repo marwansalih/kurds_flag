@@ -1,5 +1,5 @@
 // @ts-check
-// The drawing primitives in src/draw.js, used on their own, without the app (issue #15, step 3).
+// The drawing primitives (src/draw.js) and the frames registry (src/frames.js), used on their own, without the app (issue #15).
 const { test, expect } = require('./helpers');
 
 test('the drawing module works on its own and its caches can be cleared', async ({ page }) => {
@@ -32,4 +32,27 @@ test('the drawing module works on its own and its caches can be cleared', async 
   expect(r.top).toEqual([237, 32, 36, 255]); // C.red
   expect(r.bottom).toEqual([39, 142, 67, 255]); // C.green
   expect(r.font).toBe('800 10px Rubik,Vazirmatn,system-ui,sans-serif');
+});
+
+test('the frames registry has every frame style, and each one draws', async ({ page }) => {
+  await page.goto('/');
+  const r = await page.evaluate(async () => {
+    const { FRAMES, drawFrame } = await import('./src/frames.js');
+    const { STYLES } = await import('./src/constants.js');
+    const drawn = (/** @type {string} */ style) => {
+      const cv = document.createElement('canvas');
+      cv.width = cv.height = 216;
+      const c = /** @type {CanvasRenderingContext2D} */ (cv.getContext('2d', { willReadFrequently: true }));
+      drawFrame(c, 216, style, 0.2, 'Kurdistan', 10);
+      const d = c.getImageData(0, 0, 216, 216).data;
+      let n = 0;
+      for (let i = 3; i < d.length; i += 4) if (d[i]) n++;
+      return n;
+    };
+    return { keys: Object.keys(FRAMES), styles: STYLES, counts: STYLES.map(drawn), unknown: drawn('nope'), proto: drawn('toString') };
+  });
+  expect(r.keys).toEqual(r.styles);
+  for (const n of r.counts) expect(n).toBeGreaterThan(500);
+  expect(r.unknown).toBe(0);
+  expect(r.proto).toBe(0);
 });

@@ -25,8 +25,15 @@
 - **No visible change:** every frame in all four languages, the thumbnails and the Story were exported before and after, from the root and from `dist/`, and are byte-identical.
 - **Service worker:** v12 precaches `src/draw.js` and serves it network-first; `index.html` preloads it when served from the root.
 
+**Step 4 (done):**
+- **Frames registry:** the ten frames are entries of `FRAMES` in `src/frames.js` (strict TypeScript), one function per frame, keyed by the names in `STYLES`. A new frame is one new entry plus its name in `STYLES` and its label strings; a test checks the two lists match.
+  - `drawFrame(c, size, style, time, text, frameSize)` draws one; an unknown name draws nothing.
+  - `overlayFrame(…, opacity)` draws it through a reusable layer canvas and blends it onto the picture. `render()` in `app.js` now only draws the photo and calls it.
+  - Frames get the frame size and text as arguments instead of reading the app state.
+- **No visible change:** the step 3 exports plus every frame at the largest size, 60% opacity and with the text off (69 files) are byte-identical before and after, from the root and from `dist/`.
+- **Service worker:** v13 precaches `src/frames.js` and serves it network-first.
+
 **Next steps:** one PR each, with the same tests passing.
-3. The frames registry (`frame`, `render` and the layer canvases).
 4. Media loading.
 5. Export.
 6. The UI.
