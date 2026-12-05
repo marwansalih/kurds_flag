@@ -56,7 +56,9 @@ test('Android and desktop Chrome: the browser prompt is used', async ({ page }) 
   await page.evaluate(() => {
     const e = new Event('beforeinstallprompt');
     // @ts-ignore
-    e.prompt = () => { window.__prompted = true; };
+    e.prompt = () => {
+      window.__prompted = true;
+    };
     // @ts-ignore
     e.userChoice = Promise.resolve({ outcome: 'accepted' });
     dispatchEvent(e);

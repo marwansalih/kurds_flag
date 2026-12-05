@@ -16,22 +16,28 @@ test('on GitHub Pages, the only other sites contacted are GoatCounter', async ({
   await exportFile(page, 'pngBtn');
   await page.waitForTimeout(500);
   const others = [...hosts].filter((h) => h !== 'localhost:4173').sort();
-  expect(others.every((h) => h === 'gc.zgo.at' || h === 'kurdsflag.goatcounter.com'), others.join(', ')).toBe(true);
+  expect(
+    others.every((h) => h === 'gc.zgo.at' || h === 'kurdsflag.goatcounter.com'),
+    others.join(', '),
+  ).toBe(true);
 });
 
 test('fonts come from this site and cover Kurdish and Arabic', async ({ page }) => {
   const fontHosts = new Set();
-  page.on('request', (r) => { if (r.resourceType() === 'font') fontHosts.add(new URL(r.url()).host); });
+  page.on('request', (r) => {
+    if (r.resourceType() === 'font') fontHosts.add(new URL(r.url()).host);
+  });
   await open(page);
   await page.evaluate(() => document.fonts.ready);
-  expect(await page.evaluate(() => [document.fonts.check('700 20px Rubik', 'Kurdistan'), document.fonts.check('700 20px Vazirmatn', 'بژی کوردستان ڕێ ڵ ۆ ڤ')]))
-    .toEqual([true, true]);
+  expect(
+    await page.evaluate(() => [document.fonts.check('700 20px Rubik', 'Kurdistan'), document.fonts.check('700 20px Vazirmatn', 'بژی کوردستان ڕێ ڵ ۆ ڤ')]),
+  ).toEqual([true, true]);
   expect([...fontHosts]).toEqual(['localhost:4173']);
 });
 
 test('every Kurdish and Arabic character the app uses is in the self-hosted font (#35)', async ({ page }) => {
   // All Arabic-script characters in the app's source: interface strings and frame texts in every language.
-  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  const html = ['index.html', 'app.js'].map((f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8')).join('\n');
   const chars = [...new Set(html.match(/[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFC]/g))].join('');
   expect(chars.length).toBeGreaterThan(40);
   await open(page);
@@ -39,15 +45,17 @@ test('every Kurdish and Arabic character the app uses is in the self-hosted font
   // A character missing from Vazirmatn falls back to different fonts in these two stacks, so its widths differ.
   const missing = await page.evaluate((chars) => {
     const x = /** @type {CanvasRenderingContext2D} */ (document.createElement('canvas').getContext('2d'));
-    const w = (f, c) => { x.font = `40px ${f}`; return x.measureText(c).width; };
+    const w = (f, c) => {
+      x.font = `40px ${f}`;
+      return x.measureText(c).width;
+    };
     return [...chars].filter((c) => w('Vazirmatn, serif', c) !== w('Vazirmatn, monospace', c));
   }, chars);
   expect(missing).toEqual([]);
 });
 
 test('the public page has no Claude-specific code', async ({ request }) => {
-  const html = await (await request.get('index.html')).text();
-  expect(html).not.toMatch(/claude/i);
+  for (const f of ['index.html', 'app.js', 'app.css', 'sw.js']) expect(await (await request.get(f)).text(), f).not.toMatch(/claude/i);
 });
 
 test('analytics record saves only', async ({ page }) => {

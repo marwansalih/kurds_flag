@@ -8,14 +8,18 @@ const { test, expect, open, FIX, setAnimate } = require('./helpers');
 const COMPAT = 'This browser saves a video format that iPhone and Instagram may not play.';
 const FAILED = 'Recording failed. Please try again.';
 
-const container = (b) =>
-  b.subarray(4, 8).toString() === 'ftyp' ? 'mp4' : b.readUInt32BE(0) === 0x1a45dfa3 ? 'webm' : 'unknown';
+const container = (b) => (b.subarray(4, 8).toString() === 'ftyp' ? 'mp4' : b.readUInt32BE(0) === 0x1a45dfa3 ? 'webm' : 'unknown');
 
 /** Starts a video export and returns the file (or null if Save never became available). */
 async function recordVideo(page) {
   await page.click('#vidBtn');
   await expect(page.locator('#ov')).toHaveClass(/\bon\b/);
-  const ready = await expect(page.locator('#ovSave')).toBeEnabled({ timeout: 45_000 }).then(() => true, () => false);
+  const ready = await expect(page.locator('#ovSave'))
+    .toBeEnabled({ timeout: 45_000 })
+    .then(
+      () => true,
+      () => false,
+    );
   if (!ready) return null;
   const [d] = await Promise.all([page.waitForEvent('download'), page.click('#ovSave')]);
   return { name: d.suggestedFilename(), bytes: fs.readFileSync(/** @type {string} */ (await d.path())) };
@@ -72,7 +76,10 @@ test('a recorder error stops recording and shows an error', async ({ page }) => 
     const M = window.MediaRecorder;
     // @ts-ignore
     window.MediaRecorder = class extends M {
-      constructor(...a) { super(...a); /** @type {any} */ (window).__rec = this; }
+      constructor(...a) {
+        super(...a);
+        /** @type {any} */ (window).__rec = this;
+      }
     };
     // @ts-ignore
     window.MediaRecorder.isTypeSupported = M.isTypeSupported.bind(M);

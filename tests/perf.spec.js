@@ -9,14 +9,18 @@ const TIME_RAF = () => {
   const raf = window.requestAnimationFrame.bind(window);
   // @ts-ignore
   window.__raf = [];
-  window.requestAnimationFrame = (cb) => raf((t) => {
-    const s = performance.now();
-    cb(t);
-    // @ts-ignore
-    window.__raf.push(performance.now() - s);
-  });
+  window.requestAnimationFrame = (cb) =>
+    raf((t) => {
+      const s = performance.now();
+      cb(t);
+      // @ts-ignore
+      window.__raf.push(performance.now() - s);
+    });
 };
-const median = (a) => { const b = [...a].sort((x, y) => x - y); return b[Math.floor(b.length / 2)]; };
+const median = (a) => {
+  const b = [...a].sort((x, y) => x - y);
+  return b[Math.floor(b.length / 2)];
+};
 
 test('redraw and slider timings', async ({ page }) => {
   test.setTimeout(120_000);
@@ -31,24 +35,28 @@ test('redraw and slider timings', async ({ page }) => {
     await page.click(`.sty[data-s=${s}]`);
     await page.waitForTimeout(200);
     // @ts-ignore
-    await page.evaluate(() => { window.__raf.length = 0; });
+    await page.evaluate(() => {
+      window.__raf.length = 0;
+    });
     await page.waitForTimeout(1000);
     // @ts-ignore
     const frame = median(await page.evaluate(() => window.__raf.filter((x) => x > 0.05)));
     // Slider input: time spent in the input handler itself.
-    const input = median(await page.evaluate(() => {
-      const out = [];
-      for (const id of ['zoom', 'size', 'alpha']) {
-        const e = /** @type {HTMLInputElement} */ (document.getElementById(id));
-        for (let i = 0; i < 6; i++) {
-          e.value = String(Number(e.min) + 1 + (i % 3));
-          const t = performance.now();
-          e.dispatchEvent(new Event('input'));
-          out.push(performance.now() - t);
+    const input = median(
+      await page.evaluate(() => {
+        const out = [];
+        for (const id of ['zoom', 'size', 'alpha']) {
+          const e = /** @type {HTMLInputElement} */ (document.getElementById(id));
+          for (let i = 0; i < 6; i++) {
+            e.value = String(Number(e.min) + 1 + (i % 3));
+            const t = performance.now();
+            e.dispatchEvent(new Event('input'));
+            out.push(performance.now() - t);
+          }
         }
-      }
-      return out;
-    }));
+        return out;
+      }),
+    );
     rows[s] = { frameMs: +frame.toFixed(2), inputMs: +input.toFixed(2) };
   }
   console.table(rows);
@@ -63,16 +71,18 @@ test('redraw and slider timings', async ({ page }) => {
 test('thumbnails follow the size slider once it is released, the preview while dragging', async ({ page }) => {
   await open(page);
   const thumb = () => page.evaluate(() => /** @type {HTMLCanvasElement} */ (document.querySelector('.sty[data-s=ring] canvas')).toDataURL());
-  const preview = () => page.evaluate(async () => {
-    await new Promise((r) => requestAnimationFrame(() => r(null)));
-    return /** @type {HTMLCanvasElement} */ (document.getElementById('cv')).toDataURL();
-  });
+  const preview = () =>
+    page.evaluate(async () => {
+      await new Promise((r) => requestAnimationFrame(() => r(null)));
+      return /** @type {HTMLCanvasElement} */ (document.getElementById('cv')).toDataURL();
+    });
   const [t0, p0] = [await thumb(), await preview()];
-  const set = (ev) => page.evaluate((ev) => {
-    const e = /** @type {HTMLInputElement} */ (document.getElementById('size'));
-    e.value = '20';
-    e.dispatchEvent(new Event(ev));
-  }, ev);
+  const set = (ev) =>
+    page.evaluate((ev) => {
+      const e = /** @type {HTMLInputElement} */ (document.getElementById('size'));
+      e.value = '20';
+      e.dispatchEvent(new Event(ev));
+    }, ev);
   await set('input'); // dragging
   expect(await preview()).not.toBe(p0);
   expect(await thumb()).toBe(t0);

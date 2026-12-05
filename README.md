@@ -15,7 +15,17 @@ Add the Kurdistan flag to a profile picture or video: https://marwansalih.github
 
 ## Development
 
-The site is plain static files with no build step. Tests and CI are described in [TESTING.md](TESTING.md); `package.json` only holds test tooling.
+The site is static files: `index.html`, `app.css` and `app.js` (an ES module), plus `sw.js` and assets. GitHub Pages serves the repository root, and no build is needed. `package.json` only holds development tooling:
+
+```sh
+npm install
+npm run dev          # Vite dev server
+npm run check        # type check (TypeScript), lint (ESLint), formatting (Prettier)
+npm run build        # static build in dist/, same file layout, works under /kurds_flag/
+npm test             # Playwright tests; npm run test:dist runs them against dist/
+```
+
+The move to modules and TypeScript is in progress (see [ARCHITECTURE.md](ARCHITECTURE.md), issue #15). Tests and CI are described in [TESTING.md](TESTING.md).
 
 Third-party code: [gifenc](https://github.com/mattdesl/gifenc) (MIT, `gifenc-LICENSE.md`) and
 [@vladmandic/face-api](https://github.com/vladmandic/face-api) (MIT, `lib/face-api-LICENSE`).

@@ -24,20 +24,23 @@ async function expectToast(page, key) {
 
 /** A JPEG of the given size, drawn in the browser (no image fixture to commit). */
 async function jpeg(page, w, h) {
-  const b64 = await page.evaluate(async ([w, h]) => {
-    const c = new OffscreenCanvas(w, h);
-    const x = /** @type {OffscreenCanvasRenderingContext2D} */ (c.getContext('2d'));
-    const g = x.createLinearGradient(0, 0, w, h);
-    g.addColorStop(0, '#c33');
-    g.addColorStop(1, '#36c');
-    x.fillStyle = g;
-    x.fillRect(0, 0, w, h);
-    const blob = await c.convertToBlob({ type: 'image/jpeg', quality: 0.6 });
-    const bytes = new Uint8Array(await blob.arrayBuffer());
-    let s = '';
-    for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-    return btoa(s);
-  }, [w, h]);
+  const b64 = await page.evaluate(
+    async ([w, h]) => {
+      const c = new OffscreenCanvas(w, h);
+      const x = /** @type {OffscreenCanvasRenderingContext2D} */ (c.getContext('2d'));
+      const g = x.createLinearGradient(0, 0, w, h);
+      g.addColorStop(0, '#c33');
+      g.addColorStop(1, '#36c');
+      x.fillStyle = g;
+      x.fillRect(0, 0, w, h);
+      const blob = await c.convertToBlob({ type: 'image/jpeg', quality: 0.6 });
+      const bytes = new Uint8Array(await blob.arrayBuffer());
+      let s = '';
+      for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+      return btoa(s);
+    },
+    [w, h],
+  );
   return Buffer.from(b64, 'base64');
 }
 
@@ -61,7 +64,8 @@ test('a 48-megapixel photo is accepted and redraws fast (downscaled on import)',
     // @ts-ignore
     window.__maxSide = 0;
     CanvasRenderingContext2D.prototype.drawImage = function (src, ...a) {
-      const w = src.naturalWidth || src.videoWidth || src.width || 0, h = src.naturalHeight || src.videoHeight || src.height || 0;
+      const w = src.naturalWidth || src.videoWidth || src.width || 0,
+        h = src.naturalHeight || src.videoHeight || src.height || 0;
       // @ts-ignore
       window.__maxSide = Math.max(window.__maxSide, w, h);
       return draw.call(this, src, ...a);
@@ -70,20 +74,30 @@ test('a 48-megapixel photo is accepted and redraws fast (downscaled on import)',
   // Time the redraw itself: the app redraws in the animation frame after a slider change (#12).
   const times = [];
   for (let i = 0; i < 5; i++) {
-    times.push(await page.evaluate(async (v) => {
-      const raf = window.requestAnimationFrame;
-      let spent = 0;
-      // @ts-ignore
-      window.requestAnimationFrame = (cb) => raf.call(window, (t) => { const s = performance.now(); cb(t); spent += performance.now() - s; });
-      await new Promise((r) => raf.call(window, () => r(null))); // the loop now runs through the wrapper
-      spent = 0;
-      const e = /** @type {HTMLInputElement} */ (document.getElementById('zoom'));
-      e.value = String(v);
-      e.dispatchEvent(new Event('input'));
-      await new Promise((r) => raf.call(window, () => raf.call(window, () => r(null))));
-      window.requestAnimationFrame = raf;
-      return spent;
-    }, 110 + i * 10));
+    times.push(
+      await page.evaluate(
+        async (v) => {
+          const raf = window.requestAnimationFrame;
+          let spent = 0;
+          // @ts-ignore
+          window.requestAnimationFrame = (cb) =>
+            raf.call(window, (t) => {
+              const s = performance.now();
+              cb(t);
+              spent += performance.now() - s;
+            });
+          await new Promise((r) => raf.call(window, () => r(null))); // the loop now runs through the wrapper
+          spent = 0;
+          const e = /** @type {HTMLInputElement} */ (document.getElementById('zoom'));
+          e.value = String(v);
+          e.dispatchEvent(new Event('input'));
+          await new Promise((r) => raf.call(window, () => raf.call(window, () => r(null))));
+          window.requestAnimationFrame = raf;
+          return spent;
+        },
+        110 + i * 10,
+      ),
+    );
   }
   times.sort((a, b) => a - b);
   console.log('redraw ms with a 48 MP source (per frame after a slider change):', times.map((x) => x.toFixed(1)).join(' '));

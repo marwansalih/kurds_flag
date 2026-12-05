@@ -6,9 +6,17 @@ const { test, expect, open, FIX, setAnimate, exportFile } = require('./helpers')
 // Counts live object URLs.
 const PATCH = () => {
   const live = new Set();
-  const create = URL.createObjectURL, revoke = URL.revokeObjectURL;
-  URL.createObjectURL = function (x) { const u = create.call(URL, x); live.add(u); return u; };
-  URL.revokeObjectURL = function (u) { live.delete(u); return revoke.call(URL, u); };
+  const create = URL.createObjectURL,
+    revoke = URL.revokeObjectURL;
+  URL.createObjectURL = function (x) {
+    const u = create.call(URL, x);
+    live.add(u);
+    return u;
+  };
+  URL.revokeObjectURL = function (u) {
+    live.delete(u);
+    return revoke.call(URL, u);
+  };
   // @ts-ignore
   window.__res = { live };
 };
@@ -16,8 +24,7 @@ const PATCH = () => {
 // The list itself (not just a count), so a failure shows what is still alive.
 const liveUrls = (page) => page.evaluate(() => [.../** @type {any} */ (window).__res.live]);
 // Every canvas video track a capture stream produced, still checked after it is removed from its stream.
-const liveCanvasTracks = (page) =>
-  page.evaluate(() => /** @type {any} */ (window).__tracks.filter((t) => t.readyState === 'live').length);
+const liveCanvasTracks = (page) => page.evaluate(() => /** @type {any} */ (window).__tracks.filter((t) => t.readyState === 'live').length);
 
 const TRACKS = () => {
   // @ts-ignore
@@ -88,18 +95,21 @@ test('clip sound still works for a second export', async ({ page }) => {
   await page.setInputFiles('#file', path.join(FIX, 'clip.webm'));
   await expect(page.locator('#media')).toContainText('clip.webm');
   for (let i = 0; i < 2; i++) {
-    const audio = page.evaluate(() => new Promise((resolve) => {
-      const orig = window.MediaRecorder;
-      // @ts-ignore
-      window.MediaRecorder = function (stream, opts) {
-        // @ts-ignore
-        window.MediaRecorder = orig;
-        resolve(stream.getAudioTracks().map((t) => t.readyState));
-        return new orig(stream, opts);
-      };
-      // @ts-ignore
-      window.MediaRecorder.isTypeSupported = orig.isTypeSupported;
-    }));
+    const audio = page.evaluate(
+      () =>
+        new Promise((resolve) => {
+          const orig = window.MediaRecorder;
+          // @ts-ignore
+          window.MediaRecorder = function (stream, opts) {
+            // @ts-ignore
+            window.MediaRecorder = orig;
+            resolve(stream.getAudioTracks().map((t) => t.readyState));
+            return new orig(stream, opts);
+          };
+          // @ts-ignore
+          window.MediaRecorder.isTypeSupported = orig.isTypeSupported;
+        }),
+    );
     await page.click('#vidBtn');
     expect(await audio).toEqual(['live']);
     await expect(page.locator('#ovSave')).toBeEnabled({ timeout: 45_000 });

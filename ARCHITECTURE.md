@@ -1,6 +1,27 @@
 # Architecture
 
-## 1. Current architecture (commit `480435c`)
+## Migration status (issue #15)
+
+**Step 1 (done):**
+- **Code split out:** the CSS and JavaScript moved out of `index.html` into `app.css` and `app.js`, an ES module. The site still runs from the repository root without a build, so GitHub Pages keeps working as it is.
+- **Service worker:** `sw.js` precaches both files and serves them network-first with the page, so a deploy never pairs a new page with old code.
+- **Vite:**
+  - `npm run dev` starts a dev server.
+  - `npm run build` writes a static build to `dist/`, with every file at the same path as in the repository and no hashes, because `sw.js` precaches by name. The base is relative, so the build works under `/kurds_flag/`.
+- **Checks:** `npm run check` runs TypeScript (checks `app.js` through JSDoc, not strict yet), ESLint (recommended rules) and Prettier (tests and config; `app.*` and `index.html` are excluded until they are split).
+- **CI:** runs the checks and the whole Playwright suite twice, once against the repository root and once against `dist/`.
+
+**Next steps:** one PR each, with the same tests passing.
+1. Constants and translations into modules, with strings in JSON per language.
+2. The rendering primitives.
+3. The frames registry.
+4. Media loading.
+5. Export.
+6. The UI.
+
+Each step converts its code to strict TypeScript and Prettier formatting. Deploying `dist/` needs the Pages source switched to GitHub Actions (#16; see "Deployment change" below).
+
+## 1. Architecture before the migration (commit `480435c`)
 
 A static site served by GitHub Pages from the root of `main`. There is no build step, no server and no backend.
 
