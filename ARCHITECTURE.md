@@ -118,9 +118,9 @@ kurds_flag/
 
 **Resource lifecycle.** A small `objectUrls` registry hands out URLs tagged by owner (`upload`, `result`, `download`). Replacing media or closing the result sheet revokes that owner's URLs. Recording stops every track of the capture stream in `onstop`. `vid.removeAttribute('src'); vid.load()` releases the decoder.
 
-**Import limits** (to be confirmed in the issue):
-- Photos: at most 40 MB file size and 50 MP. Anything over 2160 px on the long side is downscaled on import with `createImageBitmap(file, {resizeWidth})`, falling back to a canvas.
-- Videos: at most 500 MB and 10 minutes, with up to 60 s exported, as today.
+**Import limits** (implemented in #3, `loadFile` in `index.html`):
+- Photos: at most 40 MB file size and 50 MP. Anything over 2160 px on the long side is drawn once into a 2160 px canvas, which then replaces the image.
+- Videos: at most 500 MB and 10 minutes (read with a separate video element first, so a refused video doesn't replace the current one), with up to 60 s exported, as before.
 - Unknown or empty MIME types fall back to sniffing the file's first bytes.
 
 **Service worker strategies**
