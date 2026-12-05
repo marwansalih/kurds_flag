@@ -31,7 +31,7 @@
    COLOUR white app ground, flag red / green / sun gold as working colours
    TYPE Rubik 800 for the name, Rubik for controls (Latin and Arabic script)
    LAYOUT laptop: preview left, panel right; phone: preview, tabs, one tool group, sticky export bar */
-:root{color-scheme:light dark;--bg:light-dark(#f3f5f3,#0c100e);--card:light-dark(#ffffff,#151b17);--ink:light-dark(#111412,#eef2ef);--mut:light-dark(#5d6660,#9aa59d);--edge:light-dark(#e1e6e2,#252e28);--red:#ED2024;--green:#278E43;--gold:#FEBD11;--sel:light-dark(#278E43,#3fbf63)}
+:root{color-scheme:light dark;--bg:light-dark(#f3f5f3,#0c100e);--card:light-dark(#ffffff,#151b17);--ink:light-dark(#111412,#eef2ef);--mut:light-dark(#5d6660,#9aa59d);--edge:light-dark(#e1e6e2,#252e28);--red:#ED2024;--green:#278E43;--pri:#25863F;--gold:#FEBD11;--sel:light-dark(#278E43,#3fbf63)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -74,7 +74,7 @@ header h1{font-size:19px;font-weight:800;letter-spacing:-.01em;margin:0;flex:1;l
 .btn{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--edge);background:var(--card);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:500;white-space:nowrap;text-decoration:none}
 .btn:hover:not(:disabled){border-color:var(--mut)}
 .btn svg{width:18px;height:18px;flex:none}
-.btn.pri{background:var(--green);border-color:var(--green);color:#fff;font-weight:700}
+.btn.pri{background:var(--pri);border-color:var(--pri);color:#fff;font-weight:700}
 .btn.pri:hover:not(:disabled){filter:brightness(.92)}
 .btn:disabled{opacity:.4;cursor:not-allowed}
 .btn[hidden]{display:none}
@@ -111,7 +111,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .link:disabled{color:var(--mut);opacity:.6;cursor:default}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
 .chip{min-height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--edge);background:var(--card);cursor:pointer;font-size:14px}
-.chip[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
+.chip[aria-pressed=true]{background:var(--pri);border-color:var(--pri);color:#fff}
 input[type=text]{font-size:16px;width:100%;min-height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--edge);background:var(--bg)}
 input[type=text]:disabled{opacity:.5}
 .export{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
