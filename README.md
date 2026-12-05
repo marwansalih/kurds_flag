@@ -19,4 +19,4 @@ The site is plain static files with no build step. Tests and CI are described in
 
 Third-party code: [gifenc](https://github.com/mattdesl/gifenc) (MIT, `gifenc-LICENSE.md`) and
 [@vladmandic/face-api](https://github.com/vladmandic/face-api) (MIT, `lib/face-api-LICENSE`).
-Font: [Rubik](https://github.com/googlefonts/rubik) (SIL Open Font License, `fonts/OFL.txt`), from Fontsource 5.3.0.
+Fonts: [Rubik](https://github.com/googlefonts/rubik) for Latin text (`fonts/OFL-Rubik.txt`) and [Vazirmatn](https://github.com/rastikerdar/vazirmatn) for Kurdish and Arabic (`fonts/OFL-Vazirmatn.txt`), both SIL Open Font License, from Fontsource 5.3.0.

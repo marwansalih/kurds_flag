@@ -71,9 +71,8 @@ for (const lang of Object.keys(LANGS)) {
 
 // Golden images of the curved frame text (self-hosted font, so stable across machines).
 // Update after an intended change with: npx playwright test tests/export.spec.js --update-snapshots
-// Sorani and Badini are not included yet: Rubik lacks the Kurdish letters ڕ ۆ ڵ ێ ە, so they come from each
-// machine's own Arabic font and differ between machines (see the Kurdish font proposal issue).
-for (const lang of ['en', 'ar']) {
+// Kurdish and Arabic text uses Vazirmatn, which has every Kurdish letter, so all four languages are stable (#35).
+for (const lang of Object.keys(LANGS)) {
   test(`curved text renders correctly in ${lang}`, async ({ page }) => {
     await page.selectOption('#lang', lang);
     await page.click('.sty[data-s=flagday]');
