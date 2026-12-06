@@ -6,7 +6,7 @@ const path = require('node:path');
 
 const FIX = path.join(__dirname, 'fixtures');
 const STYLES = ['flagday', 'newroz', 'ring', 'rings', 'arc', 'sun', 'wave', 'flag', 'sash', 'corner'];
-const LANGS = { en: 'ltr', ckb: 'rtl', bdn: 'rtl', ar: 'rtl' };
+const LANGS = { en: 'ltr', ckb: 'rtl', bdn: 'rtl', kmr: 'ltr', ar: 'rtl' };
 
 // Every test gets a page where requests to other sites (Google Fonts) are stubbed, so tests don't
 // depend on the network, and the test fails if the page throws or logs a console error.
