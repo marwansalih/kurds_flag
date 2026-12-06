@@ -4,7 +4,8 @@ Add the Kurdistan flag to a profile picture or video: https://marwansalih.github
 
 - Interface in Kurdish Sorani, Kurdish Badini (Arabic script), English and Arabic, picked from the phone's language
 - 10 frames, including seasonal Flag Day (17 December) and Newroz frames
-- Animate switch; export as PNG, Story (1080 × 1920), GIF or video (MP4/WebM)
+- Animate switch; export as PNG, Story (1080 × 1920, also for WhatsApp status), GIF or video (MP4/WebM)
+- Share sizes: the Story sheet also makes a 4:5 post (1080 × 1350) and a Facebook cover (1640 × 624)
 - Undo (button or Ctrl+Z), Enhance photo switch
 - Flag strength slider (15–100%)
 - Flag sticker: place a flag anywhere on the picture, then move, resize, rotate and fade it (drag, pinch, corner and rotate handles, or the keyboard); it is in every export

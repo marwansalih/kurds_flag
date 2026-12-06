@@ -8,7 +8,7 @@ import { overlayFrame } from './src/frames.js';
 import { CAN_FILTER, mediaSize, drawMedia, faceFocus, sniff, probeVideo, loadImage } from './src/media.js';
 import { gifEncoder, recType, inspectVideo } from './src/export.js';
 import { createState, loadPrefs, applyPrefs, savePrefs, detectLang, seasonal, snapshot, History } from './src/state.js';
-import { renderStory } from './src/story.js';
+import { renderShare } from './src/story.js';
 import { createSheet } from './src/sheet.js';
 import { newSticker, moveSticker, scaleSticker, rotateSticker, stickerOutline, hitSticker, dragHandle, drawSticker } from './src/sticker.js';
 
@@ -272,8 +272,12 @@ addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey)||document.activeElemen
  if(k==='z'&&!e.shiftKey){e.preventDefault();undo()}else if((k==='z'&&e.shiftKey)||(k==='y'&&!e.metaKey)){e.preventDefault();redo()}});
 function buzz(){try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}}
 
-/* story: drawn by src/story.js */
-$('storyBtn').addEventListener('click',()=>{openSheet(t('story'));const o=renderStory((c,s)=>render(c,s,st.style,st.t,st.useText));o.toBlob(b=>{ready(b,'kurdistan-story.png','story')},'image/png')});
+/* share images: the Story, a 4:5 post and a Facebook cover, drawn by src/story.js; the sheet's size switcher picks one (issue #21) */
+let shareTok=0;
+function share(kind,switching){const tok=++shareTok;$('ovSave').disabled=true;const o=renderShare(kind,(c,s)=>render(c,s,st.style,st.t,st.useText));
+ o.toBlob(b=>{if(tok!==shareTok||!sheet.isOpen()||!b)return;result={blob:b,name:'kurdistan-'+kind+'.png',kind};sheet.show(setUrl('result',b),kind,t(kind),switching)},'image/png')}
+$('storyBtn').addEventListener('click',()=>{openSheet(t('story'));share('story',false)});
+qsa('#sizes button').forEach(b=>b.addEventListener('click',()=>{if(b.getAttribute('aria-pressed')!=='true')share(/** @type {any} */(b).dataset.k,true)}));
 
 /* GIF: frames are rendered here one at a time and encoded by gifEncoder() (src/export.js) */
 $('gifBtn').addEventListener('click',async()=>{

@@ -67,6 +67,8 @@
 
 **Flag sticker (#17):** `src/sticker.js` (strict TypeScript) holds the sticker's transform maths (hit testing, move, resize, rotate) and draws it. `render()` draws it on top of the frame, so every export includes it; the frame thumbnails leave it out. The selection outline and handles are an SVG over the preview, never drawn on the canvas, so they can't appear in exports or recordings. The sticker is part of the undo history, but not of the saved preferences, because its position belongs to the current photo.
 
+**Share sizes (#21):** `src/story.js` draws the Story, a 4:5 post and a Facebook cover from one renderer, `renderShare(kind, picture)`, with a layout per size (`layout(kind, rtl)`): the picture circle, and where the title, call to action, address pill and hashtag go. Every text sits inside one stripe. The title shrinks until it fits its lines (`fitTitle`). The cover keeps its texts and picture in the middle 1110 px that Facebook shows on phones, and mirrors in right-to-left languages. The Story's arithmetic is unchanged, so it stays pixel-identical. The result sheet shows a size switcher for these three.
+
 Each step converts its code to strict TypeScript and Prettier formatting. Deploying `dist/` needs the Pages source switched to GitHub Actions (#16; see "Deployment change" below).
 
 ## 1. Architecture before the migration (commit `480435c`)
