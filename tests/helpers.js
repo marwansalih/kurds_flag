@@ -60,7 +60,8 @@ const setAnimate = async (page, on) => {
 
 /** Clicks an export button, waits for the result and returns the downloaded bytes and name. */
 async function exportFile(page, buttonId, timeout = 30_000) {
-  await page.click(`#${buttonId}`);
+  if (buttonId === 'vidBtn') await startVideo(page);
+  else await page.click(`#${buttonId}`);
   await expect(page.locator('#ovSave')).toBeEnabled({ timeout });
   const [download] = await Promise.all([page.waitForEvent('download'), page.click('#ovSave')]);
   const file = await download.path();
@@ -69,10 +70,17 @@ async function exportFile(page, buttonId, timeout = 30_000) {
   return { bytes, name: download.suggestedFilename() };
 }
 
+/** Starts a video export: Video opens the set-up (size, preview, time), Record starts recording (issue #19). */
+async function startVideo(page) {
+  await page.click('#vidBtn');
+  await expect(page.locator('#ovRec')).toBeVisible();
+  await page.click('#ovRec');
+}
+
 /** Face centring runs after each photo upload and may change zoom and position later; wait until it has finished.
  *  Call it only after the photo has loaded (its name shows in #media), which is when centring starts. */
 async function faceDone(page) {
   await expect(page.locator('#busyTag')).toBeHidden({ timeout: 20_000 });
 }
 
-module.exports = { test, expect, devices, open, faceDone, FIX, STYLES, LANGS, fingerprint, setAnimate, exportFile };
+module.exports = { test, expect, devices, open, faceDone, FIX, STYLES, LANGS, fingerprint, setAnimate, exportFile, startVideo };

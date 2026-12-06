@@ -13,6 +13,7 @@ import { isLang } from './i18n.js';
  * @property {boolean} compare @property {boolean} muted @property {number} vStart @property {number} vLen
  * @property {boolean} moved the user has placed the photo, so face centring must not move it
  * @property {import('./sticker.js').Sticker | null} sticker the flag sticker (issue #17), or null
+ * @property {'square' | 'vertical' | 'small'} vsize the video size (issue #19): 1080 square, 1080 × 1920 Story, or 720 square
  */
 
 /** @returns {State} */
@@ -38,12 +39,13 @@ export function createState() {
     vLen: 15,
     moved: false,
     sticker: null,
+    vsize: 'square',
   };
 }
 
 const KEY = 'kff';
 /** Settings restored on the next visit. */
-const PREF_KEYS = /** @type {const} */ (['style', 'size', 'alpha', 'speed', 'anim', 'useText', 'text', 'enhance']);
+const PREF_KEYS = /** @type {const} */ (['style', 'size', 'alpha', 'speed', 'anim', 'useText', 'text', 'enhance', 'vsize']);
 
 /** The saved preferences, or {} when there are none or they can't be read. @returns {Record<string, any>} */
 export function loadPrefs() {
@@ -75,6 +77,7 @@ export function savePrefs(st, lang) {
         anim: st.anim,
         useText: st.useText,
         text: st.text,
+        vsize: st.vsize,
         lang,
       }),
     );

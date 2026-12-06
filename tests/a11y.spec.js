@@ -84,6 +84,15 @@ test('no serious accessibility problems with the result dialog open', async ({ p
   expect(await seriousProblems(page)).toEqual([]);
 });
 
+test('no serious accessibility problems in the video set-up (Kurmanji)', async ({ page }) => {
+  await page.selectOption('#lang', 'kmr');
+  await setAnimate(page, true);
+  await page.click('#vidBtn');
+  await expect(page.locator('#ovRec')).toBeFocused();
+  await expect(page.locator('#vsizes')).toHaveAttribute('aria-label', /\S/);
+  expect(await seriousProblems(page)).toEqual([]);
+});
+
 test('no serious accessibility problems with the share size switcher open (Sorani)', async ({ page }) => {
   await page.selectOption('#lang', 'ckb');
   await page.click('#storyBtn');
