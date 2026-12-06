@@ -12,6 +12,7 @@ import { isLang } from './i18n.js';
  * @property {number} speed @property {number} t @property {boolean} anim @property {boolean} useText @property {string} text
  * @property {boolean} compare @property {boolean} muted @property {number} vStart @property {number} vLen
  * @property {boolean} moved the user has placed the photo, so face centring must not move it
+ * @property {import('./sticker.js').Sticker | null} sticker the flag sticker (issue #17), or null
  */
 
 /** @returns {State} */
@@ -36,6 +37,7 @@ export function createState() {
     vStart: 0,
     vLen: 15,
     moved: false,
+    sticker: null,
   };
 }
 
@@ -120,6 +122,7 @@ export const snapshot = (st) =>
     useText: st.useText,
     anim: st.anim,
     enhance: st.enhance,
+    sticker: st.sticker,
   });
 
 /** Undo and redo over snapshots, at most `max` steps back. A new change clears the redo steps. */

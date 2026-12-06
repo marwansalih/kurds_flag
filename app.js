@@ -10,6 +10,7 @@ import { gifEncoder, recType, inspectVideo } from './src/export.js';
 import { createState, loadPrefs, applyPrefs, savePrefs, detectLang, seasonal, snapshot, History } from './src/state.js';
 import { renderStory } from './src/story.js';
 import { createSheet } from './src/sheet.js';
+import { newSticker, moveSticker, scaleSticker, rotateSticker, stickerOutline, hitSticker, dragHandle, drawSticker } from './src/sticker.js';
 
 await loadStrings();
 {
@@ -30,16 +31,17 @@ if(!st.style)st.style=seasonal();
 $('rays').innerHTML=Array.from({length:21},(_,i)=>`<polygon points="32,15 33.6,24 30.4,24" transform="rotate(${i*360/21} 32 32)"/>`).join('');
 
 /* drawing: primitives, frames and the photo are drawn by src/draw.js, src/frames.js and src/media.js */
-function render(c,s,style,T,showText,bare){
+function render(c,s,style,T,showText,bare,thumb){
  c.fillStyle='#fff';c.fillRect(0,0,s,s);drawMedia(c,s,st.media,st);
  if(bare)return;
  overlayFrame(c,s,style,T,showText?st.text.trim():'',st.size,st.alpha/100);
+ if(st.sticker&&!thumb)drawSticker(c,s,st.sticker);
 }
 /* draw() asks for a redraw on the next animation frame (at most one per frame); paint() redraws now. */
 let need=false;
 function draw(){need=true}
-function paint(){need=false;render(ctx,S,st.style,st.t,st.useText,st.compare)}
-function drawThumbs(){qsa('.sty canvas').forEach(cn=>render(cn.getContext('2d'),cn.width,cn.parentNode.dataset.s,.2,false))}
+function paint(){need=false;render(ctx,S,st.style,st.t,st.useText,st.compare);syncStkUi()}
+function drawThumbs(){qsa('.sty canvas').forEach(cn=>render(cn.getContext('2d'),cn.width,cn.parentNode.dataset.s,.2,false,false,true))}
 
 /* UI */
 $('styles').innerHTML=STYLES.map(k=>`<button class="sty${SPECIAL.has(k)?' sp':''}" type="button" data-s="${k}" aria-pressed="false"><canvas width="150" height="150"></canvas><span></span></button>`).join('');
@@ -65,7 +67,7 @@ function applyLang(l){
  qsa('.sty').forEach(b=>{b.querySelector('span').textContent=t('s_'+b.dataset.s)});
  const all=allTexts();if(!st.text||all.includes(st.text))st.text=t('texts')[0];
  $('txt').value=st.text;buildChips();syncExport();$('ovClose').textContent=busy?t('cancel'):t('close');
- clearTextCaches();draw();drawThumbs();showCount();
+ syncStk();clearTextCaches();draw();drawThumbs();showCount();
 }
 function setStyle(k){if(!STYLES.includes(k))k='ring';st.style=k;qsa('.sty').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.s===k)));draw();save()}
 function setAnim(on){st.anim=on;$('anim').checked=on;if(!on)st.t=.2;syncExport();draw();save()}
@@ -172,21 +174,59 @@ function ensureAudio(){
 function syncMute(){$('muteIco').innerHTML=st.muted?'<path d="M4 9h4l5-4v14l-5-4H4zM17 9l4 6M21 9l-4 6"/>':'<path d="M4 9h4l5-4v14l-5-4H4zM16 8a5 5 0 0 1 0 8M19 5a9 9 0 0 1 0 14"/>'}
 $('mute').addEventListener('click',()=>{st.muted=!st.muted;ensureAudio();if(actx){actx.resume();gain.gain.value=st.muted?0:1}else vid.muted=st.muted;syncMute()});
 
-/* drag + pinch */
+/* drag + pinch: on the flag sticker they move, resize and rotate it (issue #17); elsewhere they move and zoom the photo */
 const stage=$('stage'),pts=new Map();let g0=null;
-function gest(){const p=[...pts.values()];const cx=p.reduce((a,b)=>a+b.x,0)/p.length,cy=p.reduce((a,b)=>a+b.y,0)/p.length;const d=p.length>1?Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y):0;return{cx,cy,d,ox:st.ox,oy:st.oy,zoom:st.zoom}}
-stage.addEventListener('pointerdown',e=>{if(e.target.closest('.add'))return;stage.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});g0=gest()});
-stage.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});const g=gest(),w=stage.clientWidth;
+/* mode: what the pointers move ('photo', or the sticker's 'body', 'resize' or 'rotate' handle); k0: the sticker when the gesture (re)started */
+let mode='photo',k0=null,stkSel=false;
+/* square pixels per CSS pixel (handle sizes, hit tolerance); GAP: rotate handle distance above the sticker, in CSS pixels */
+const unit=()=>S/(cv.clientWidth||S),GAP=30;
+function toSq(x,y){const b=cv.getBoundingClientRect();return{x:(x-b.left)/b.width*S,y:(y-b.top)/b.height*S}}
+function stkPart(e,handles){if(!st.sticker)return null;const p=toSq(e.clientX,e.clientY),u=unit();return hitSticker(st.sticker,S,p.x,p.y,(e.pointerType==='mouse'?12:24)*u,GAP*u,handles)}
+function gest(){const p=[...pts.values()];const cx=p.reduce((a,b)=>a+b.x,0)/p.length,cy=p.reduce((a,b)=>a+b.y,0)/p.length;const d=p.length>1?Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y):0,ang=p.length>1?Math.atan2(p[1].y-p[0].y,p[1].x-p[0].x):0;return{cx,cy,d,ang,ox:st.ox,oy:st.oy,zoom:st.zoom}}
+stage.addEventListener('pointerdown',e=>{if(e.target.closest('.add'))return;stage.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(pts.size===1){const part=stkPart(e,stkSel);mode=part||'photo';if(stkSel!==!!part){stkSel=!!part;syncStk()}}
+ else if(mode!=='photo')mode='body';
+ g0=gest();if(mode!=='photo')k0=st.sticker});
+stage.addEventListener('pointermove',e=>{
+ if(!pts.has(e.pointerId)){if(e.pointerType==='mouse'){const part=stkPart(e,stkSel);stage.style.cursor=part==='body'?'move':part==='resize'?'nwse-resize':part==='rotate'?'crosshair':''}return}
+ pts.set(e.pointerId,{x:e.clientX,y:e.clientY});const g=gest(),w=stage.clientWidth;
+ if(mode!=='photo'){
+  if(pts.size>1&&g0.d&&g.d){const b=cv.getBoundingClientRect();st.sticker=moveSticker(rotateSticker(scaleSticker(k0,g.d/g0.d),g.ang-g0.ang),(g.cx-g0.cx)/b.width,(g.cy-g0.cy)/b.height)}
+  else st.sticker=dragHandle(k0,/** @type {any} */(mode),S,toSq(g0.cx,g0.cy),toSq(g.cx,g.cy));
+  draw();return}
  st.ox=g0.ox+(g.cx-g0.cx)/w;st.oy=g0.oy+(g.cy-g0.cy)/w;st.moved=true;
  if(g0.d&&g.d){st.zoom=Math.min(3,Math.max(1,g0.zoom*g.d/g0.d));setVal('zoom',Math.round(st.zoom*100))}
  draw();syncReset()});
-const up=e=>{pts.delete(e.pointerId);g0=pts.size?gest():null;if(!pts.size)commit()};
+const up=e=>{pts.delete(e.pointerId);g0=pts.size?gest():null;if(mode!=='photo')k0=st.sticker;if(!pts.size){commit();mode='photo'}};
 stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
+/* flag sticker controls (issue #17): the toolbar button adds or removes it, the slider sets its strength */
+function syncStk(){const k=st.sticker;if(!k)stkSel=false;$('stk').setAttribute('aria-pressed',String(!!k));$('stkRow').hidden=!k;
+ if(k){$('stkA').value=k.a;$('stkAV').textContent=k.a+'%'}
+ stage.setAttribute('aria-label',k&&stkSel?t('a_stkStage'):t('a_stage')+(k?' '+t('a_stkSel'):''));syncStkUi()}
+/* the selection outline and handles: an SVG over the preview, so they never appear in exports or recordings */
+function syncStkUi(){const ui=$('stkUi'),k=st.sticker,on=!!(k&&stkSel&&!st.compare);ui.toggleAttribute('hidden',!on);if(!on)return;
+ const u=unit(),o=stickerOutline(k,S,GAP*u),hs=ui.querySelectorAll('.h'),f=v=>v.toFixed(1);
+ ui.style.strokeWidth=f(2*u);ui.style.strokeDasharray=f(8*u)+' '+f(6*u);
+ $('stkBox').setAttribute('points',o.corners.map(p=>f(p.x)+','+f(p.y)).join(' '));
+ const ln=$('stkStem');ln.setAttribute('x1',f(o.top.x));ln.setAttribute('y1',f(o.top.y));ln.setAttribute('x2',f(o.handle.x));ln.setAttribute('y2',f(o.handle.y));
+ [...o.corners,o.handle].forEach((p,i)=>{hs[i].setAttribute('cx',f(p.x));hs[i].setAttribute('cy',f(p.y));hs[i].setAttribute('r',f(8*u))})}
+$('stk').addEventListener('click',()=>{if(st.sticker)st.sticker=null;else{st.sticker=newSticker();stkSel=true}syncStk();draw();commit();buzz()});
+$('stkA').addEventListener('input',e=>{if(!st.sticker)return;const v=+e.target.value;st.sticker={...st.sticker,a:v};$('stkAV').textContent=v+'%';draw()});
+$('stkA').addEventListener('change',()=>commit());
 /* Keyboard: arrow keys move the photo (Shift: larger steps), + and − zoom, 0 fits it. Same limits as dragging and the wheel. */
 function fit(){st.moved=true;Object.assign(st,{zoom:1,ox:0,oy:0});setVal('zoom',100);draw();syncReset();commit()}
 $('fit').addEventListener('click',fit);
 stage.addEventListener('keydown',e=>{if(e.target!==stage||e.ctrlKey||e.metaKey||e.altKey)return;
  const step=e.shiftKey?.05:.01,k=e.key;let z=st.zoom;
+ if(st.sticker&&!stkSel&&(k==='s'||k==='S')){e.preventDefault();clearTimeout(commitTimer);commit();stkSel=true;syncStk();return}
+ if(st.sticker&&stkSel){let q=st.sticker;const rot=(e.shiftKey?15:5)*Math.PI/180;
+  if(k==='ArrowLeft')q=moveSticker(q,-step,0);else if(k==='ArrowRight')q=moveSticker(q,step,0);else if(k==='ArrowUp')q=moveSticker(q,0,-step);else if(k==='ArrowDown')q=moveSticker(q,0,step);
+  else if(k==='+'||k==='=')q=scaleSticker(q,1.06);else if(k==='-'||k==='_')q=scaleSticker(q,1/1.06);
+  else if(k==='['||k==='{')q=rotateSticker(q,-rot);else if(k===']'||k==='}')q=rotateSticker(q,rot);
+  else if(k==='Delete'||k==='Backspace'){e.preventDefault();st.sticker=null;syncStk();draw();commit();return}
+  else if(k==='Escape'){e.preventDefault();e.stopPropagation();clearTimeout(commitTimer);commit();stkSel=false;syncStk();return}
+  else return;
+  e.preventDefault();st.sticker=q;draw();clearTimeout(commitTimer);commitTimer=setTimeout(commit,400);return}
  if(k==='ArrowLeft')st.ox-=step;else if(k==='ArrowRight')st.ox+=step;else if(k==='ArrowUp')st.oy-=step;else if(k==='ArrowDown')st.oy+=step;
  else if(k==='+'||k==='=')z+=.05;else if(k==='-'||k==='_')z-=.05;else if(k==='0'){e.preventDefault();fit();return}else return;
  e.preventDefault();st.moved=true;st.zoom=Math.min(3,Math.max(1,z));setVal('zoom',Math.round(st.zoom*100));draw();syncReset();clearTimeout(commitTimer);commitTimer=setTimeout(commit,400)});
@@ -223,7 +263,7 @@ $('pngBtn').addEventListener('click',()=>{openSheet(t('picture'));paint();cv.toB
 const hist=new History(()=>snapshot(st));let commitTimer=0;
 function commit(){if(hist.commit())syncHist()}
 function syncHist(){$('undo').disabled=!hist.past.length;$('redo').disabled=!hist.future.length}
-function syncAll(){setVal('zoom',Math.round(st.zoom*100));setVal('size',st.size);setVal('alpha',st.alpha);$('txt').value=st.text;$('useText').checked=st.useText;$('txt').disabled=!st.useText;$('enh').checked=st.enhance;syncChips();setStyle(st.style);setAnim(st.anim);syncReset();drawThumbs()}
+function syncAll(){syncStk();setVal('zoom',Math.round(st.zoom*100));setVal('size',st.size);setVal('alpha',st.alpha);$('txt').value=st.text;$('useText').checked=st.useText;$('txt').disabled=!st.useText;$('enh').checked=st.enhance;syncChips();setStyle(st.style);setAnim(st.anim);syncReset();drawThumbs()}
 function undo(){if(!hist.undo(v=>Object.assign(st,v)))return;syncAll();syncHist();toast(t('undone'));buzz()}
 function redo(){if(!hist.redo(v=>Object.assign(st,v)))return;syncAll();syncHist();toast(t('redone'));buzz()}
 $('undo').addEventListener('click',undo);$('redo').addEventListener('click',redo);
