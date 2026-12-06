@@ -7,7 +7,7 @@ import { t } from './i18n.js';
 /** @param {string} id */
 const el = (id) => /** @type {HTMLElement} */ (document.getElementById(id));
 
-/** @typedef {'png' | 'gif' | 'video' | 'story'} Kind */
+/** @typedef {'png' | 'gif' | 'video' | 'story' | 'post' | 'cover'} Kind */
 
 /** Connects to the sheet in index.html. */
 export function createSheet() {
@@ -15,6 +15,7 @@ export function createSheet() {
     bar = el('bar'),
     msg = el('ovMsg'),
     next = el('next'),
+    sizes = el('sizes'),
     close = /** @type {HTMLButtonElement} */ (el('ovClose')),
     save = /** @type {HTMLButtonElement} */ (el('ovSave')),
     img = /** @type {HTMLImageElement} */ (el('ovImg')),
@@ -79,25 +80,36 @@ export function createSheet() {
       img.removeAttribute('src');
       vid.hidden = true;
       next.hidden = true;
+      sizes.hidden = true;
       close.textContent = cancellable ? t('cancel') : t('close');
       progress(0);
       close.focus();
     },
-    /** Shows a finished export. @param {string} url its object URL @param {Kind} kind */
-    show(url, kind) {
+    /**
+     * Shows a finished export. The share images (Story, post, cover) also show the size switcher.
+     * @param {string} url its object URL @param {Kind} kind
+     * @param {string} [title] a new title, when switching sizes @param {boolean} [keepFocus] leave focus where it is (on the size switcher)
+     */
+    show(url, kind, title, keepFocus) {
       done();
       save.disabled = false;
       close.textContent = t('close');
+      if (title) el('ovT').textContent = title;
       if (kind === 'video') {
         vid.src = url;
         vid.hidden = false;
         img.hidden = true;
       } else img.src = url;
-      msg.textContent = kind === 'gif' ? t('rGif') : kind === 'video' ? t('rVid') : kind === 'story' ? t('rStory') : t('rPic');
+      const R = { gif: 'rGif', video: 'rVid', story: 'rStory', post: 'rPost', cover: 'rCover', png: 'rPic' };
+      msg.textContent = t(R[kind]);
       img.classList.toggle('tall', kind === 'story');
+      img.classList.toggle('post', kind === 'post');
+      img.classList.toggle('cover', kind === 'cover');
+      sizes.hidden = !(kind === 'story' || kind === 'post' || kind === 'cover');
+      sizes.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.k === kind)));
       next.hidden = false;
       /** @type {HTMLElement} */ (next.querySelector('strong')).hidden = kind !== 'png';
-      save.focus();
+      if (!keepFocus) save.focus();
     },
     /** A message under the preview. @param {string} text */
     message(text) {

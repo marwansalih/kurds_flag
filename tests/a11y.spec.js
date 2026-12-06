@@ -66,18 +66,33 @@ test('export progress is exposed and the result is announced', async ({ page }) 
   await expect(page.locator('#ovMsg')).not.toBeEmpty();
 });
 
-test('no serious accessibility problems with the result dialog open', async ({ page }) => {
-  await page.click('#pngBtn');
-  await expect(page.locator('#ovSave')).toBeEnabled();
+/** Serious and critical axe violations on the page. @param {import('@playwright/test').Page} page */
+async function seriousProblems(page) {
   await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
-  const v = await page.evaluate(async () => {
+  return page.evaluate(async () => {
     // @ts-ignore
     const r = await window.axe.run(document, { resultTypes: ['violations'] });
     return r.violations
       .filter((x) => x.impact === 'serious' || x.impact === 'critical')
       .map((x) => x.id + ': ' + x.nodes.map((n) => n.target.join(' ') + ' ' + (n.any[0]?.message || '').slice(0, 120)).join(' | '));
   });
-  expect(v).toEqual([]);
+}
+
+test('no serious accessibility problems with the result dialog open', async ({ page }) => {
+  await page.click('#pngBtn');
+  await expect(page.locator('#ovSave')).toBeEnabled();
+  expect(await seriousProblems(page)).toEqual([]);
+});
+
+test('no serious accessibility problems with the share size switcher open (Sorani)', async ({ page }) => {
+  await page.selectOption('#lang', 'ckb');
+  await page.click('#storyBtn');
+  await expect(page.locator('#ovSave')).toBeEnabled();
+  await page.click('#sizes [data-k=cover]');
+  await expect(page.locator('#sizes [data-k=cover]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#ovSave')).toBeEnabled();
+  await expect(page.locator('#sizes')).toHaveAttribute('aria-label', /\S/);
+  expect(await seriousProblems(page)).toEqual([]);
 });
 
 for (const [lang, next, prev] of [

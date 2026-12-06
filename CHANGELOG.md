@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Added (share sizes, #21)
+- The Story sheet has a size switcher: **Story** (1080 × 1920, also right for a WhatsApp status), **Post** (1080 × 1350, for Instagram and Facebook posts) and **Facebook cover** (1640 × 624).
+  - Each has the flag, the sunburst, your framed picture and the texts, laid out for its size, with every text inside one stripe and long titles shrinking to fit.
+  - The cover keeps everything in the part Facebook shows on phones, and is mirrored in Sorani, Badini and Arabic.
+  - The Story image is unchanged, pixel for pixel.
+- New texts in all four languages; the Sorani, Badini and Arabic wording is part of the native-speaker review (#14).
+- The service worker is now v19, so installed apps pick up the new files together.
+
 ### Added (flag sticker, #17)
 - A flag sticker you can place anywhere on the picture: the flag button under the preview adds or removes it.
   - **Mouse and touch:** drag it to move it, drag a corner handle to resize it, drag the round handle above it to turn it. On a phone, two fingers resize and turn it. Dragging anywhere else still moves the photo.
