@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Added (Kurmanji, #22)
+- **Kurmanji in Latin script** is the fifth language. The language menu is now: Sorani, Badini, Kurmanji, Arabic, English.
+  - 58 texts come back from the earlier Kurmanji version (commit `7f21d33`). The other 47 are new and need a native-speaker review (#14).
+  - Letters such as ş use the self-hosted Rubik font, from its Latin Extended subset (19 KB, downloaded only when needed).
+- **Changed:** a phone set to Kurdish (`ku`, `kmr`) now opens in Kurmanji instead of Badini. Kurdish in Arabic script (`ku-Arab`) still opens in Badini. A language someone picked themselves always wins.
+- **Changed:** someone who chose Kurmanji in the earlier version, and never picked another language since, gets Kurmanji again instead of Badini.
+- **Fixed:** the public counter shows Latin digits in every left-to-right language, not only English.
+- The service worker is now v20.
+
 ### Added (share sizes, #21)
 - The Story sheet has a size switcher: **Story** (1080 × 1920, also right for a WhatsApp status), **Post** (1080 × 1350, for Instagram and Facebook posts) and **Facebook cover** (1640 × 624).
   - Each has the flag, the sunburst, your framed picture and the texts, laid out for its size, with every text inside one stripe and long titles shrinking to fit.
