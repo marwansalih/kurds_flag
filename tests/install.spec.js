@@ -2,7 +2,7 @@
 // Issue #10: install guidance on iPhone, the browser's own prompt elsewhere, nothing once installed.
 const fs = require('node:fs');
 const path = require('node:path');
-const { test, expect, open, devices } = require('./helpers');
+const { test, expect, open, devices, LANGS } = require('./helpers');
 
 const iPhone = devices['iPhone 13'];
 const IPHONE = { userAgent: iPhone.userAgent, viewport: iPhone.viewport, isMobile: true, hasTouch: true };
@@ -70,6 +70,48 @@ test('Android and desktop Chrome: the browser prompt is used', async ({ page }) 
   await expect(page.locator('#install')).toBeHidden();
   await expect(page.locator('#iosHelp')).toBeHidden();
 });
+
+// Narrow phones: with the Install button showing, the title stays clear of the buttons and never breaks inside a word,
+// in every language. The button shows only its icon there and keeps its name for screen readers.
+for (const width of [280, 320, 360, 390]) {
+  test(`the header fits a ${width}px phone in every language`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 700 });
+    await open(page);
+    await page.evaluate(() => {
+      /** @type {HTMLElement} */ (document.getElementById('install')).hidden = false;
+    });
+    for (const lang of Object.keys(LANGS)) {
+      await page.selectOption('#lang', lang);
+      const fit = await page.evaluate(async () => {
+        await document.fonts.ready;
+        const h1 = /** @type {HTMLElement} */ (document.querySelector('header h1'));
+        const box = (/** @type {string} */ s) => /** @type {Element} */ (document.querySelector(s)).getBoundingClientRect();
+        const apart = (/** @type {DOMRect} */ a, /** @type {DOMRect} */ b) => a.right <= b.left + 0.5 || b.right <= a.left + 0.5;
+        const spills = () => h1.scrollWidth > h1.clientWidth + 1;
+        const inside = spills();
+        h1.style.overflowWrap = 'normal';
+        const wordBroken = spills();
+        h1.style.overflowWrap = '';
+        return {
+          titleSpills: inside,
+          wordBroken,
+          clearOfInstall: apart(box('header h1'), box('#install')),
+          clearOfLanguage: apart(box('header h1'), box('.langw')),
+          scrollsSideways: document.documentElement.scrollWidth > innerWidth,
+          installNamed: !!document.getElementById('install')?.getAttribute('aria-label'),
+        };
+      });
+      expect(fit, lang).toEqual({
+        titleSpills: false,
+        wordBroken: false,
+        clearOfInstall: true,
+        clearOfLanguage: true,
+        scrollsSideways: false,
+        installNamed: true,
+      });
+    }
+  });
+}
 
 test('the manifest is complete and its screenshots match their sizes', async ({ request }) => {
   const m = await (await request.get('manifest.webmanifest')).json();

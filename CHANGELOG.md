@@ -11,6 +11,7 @@
 - New texts in all four languages; the Sorani, Badini and Arabic wording is part of the native-speaker review (#14).
 
 ### Fixed
+- Phones: the header title no longer runs under the Install button on narrow screens (360–390px phones, in every language). Below 480px the Install button shows only its icon; its name stays available to screen readers and as a tooltip. Below 360px the header is a little tighter, and on 280px screens such as foldable cover displays the logo is hidden, so the title never breaks inside a word.
 - Installed app: on its first launch, the face files fetched in the background are now cached for offline use. If the page went idle before the service worker took over, they were downloaded but not cached, so face centring didn't work offline until a later launch. This also made a CI test fail on `main`.
 
 ### Changed (code structure)
