@@ -138,15 +138,21 @@ test('video set-up: each size records at its size, the estimate holds, and the c
       const bin = atob(b64),
         u = new Uint8Array(bin.length);
       for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
-      const el = document.createElement('video');
+      const el = document.createElement('video'),
+        url = URL.createObjectURL(new Blob([u]));
       el.muted = true;
-      el.src = URL.createObjectURL(new Blob([u]));
+      el.src = url;
       await new Promise((resolve, reject) => {
         el.onloadedmetadata = resolve;
         el.onerror = () => reject(new Error('the video could not be read'));
       });
-      URL.revokeObjectURL(el.src);
-      return [el.videoWidth, el.videoHeight];
+      const dims = [el.videoWidth, el.videoHeight];
+      // Stop the element loading before releasing its URL, or Chromium may log a failed load.
+      el.onerror = null;
+      el.removeAttribute('src');
+      el.load();
+      URL.revokeObjectURL(url);
+      return dims;
     }, b64);
     expect(dims, v).toEqual([w, h]);
     await page.click('#ovClose');
