@@ -11,6 +11,7 @@ test('state: language and seasonal defaults, preferences and undo history', asyn
       m.detectLang({ lang: 'ar' }, ['en']),
       m.detectLang({ lang: 'xx' }, ['fa-IR']),
       m.detectLang({}, ['ku-TR']),
+      m.detectLang({}, ['ku-Arab-IQ']),
       m.detectLang({}, ['de', 'ckb-IQ']),
       m.detectLang({}, ['de']),
     ];
@@ -42,7 +43,7 @@ test('state: language and seasonal defaults, preferences and undo history', asyn
     h.commit(); // a new change clears redo
     return { lang, season, nullPrefs, badPrefs, st: { size: st.size, text: st.text, media: st.media }, saved, unchanged, steps, canRedo: h.future.length };
   });
-  expect(r.lang).toEqual(['bdn', 'ar', 'ckb', 'bdn', 'ckb', 'en']);
+  expect(r.lang).toEqual(['kmr', 'ar', 'ckb', 'kmr', 'bdn', 'ckb', 'en']);
   expect(r.season).toEqual(['flagday', 'ring', 'newroz', 'ring']);
   expect(r.nullPrefs).toEqual({});
   expect(r.badPrefs).toEqual({});

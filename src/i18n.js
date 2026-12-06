@@ -2,14 +2,14 @@
 // Interface languages and translations (issue #15, step 2). Checked by TypeScript in strict mode (tsconfig.strict.json).
 // The strings are in i18n/<language>.json, one file per language with the same keys.
 
-/** @typedef {'en' | 'ckb' | 'bdn' | 'ar'} Lang */
+/** @typedef {'en' | 'ckb' | 'bdn' | 'kmr' | 'ar'} Lang */
 /** @typedef {Record<string, string | string[]>} Strings */
 
 /** @type {readonly Lang[]} */
-export const LANGS = ['en', 'ckb', 'bdn', 'ar'];
+export const LANGS = ['en', 'ckb', 'bdn', 'kmr', 'ar'];
 
-/** The `lang` attribute for each language. Badini is Kurmanji written in Arabic script. */
-export const HTML_LANG = { en: 'en', ckb: 'ckb', bdn: 'kmr-Arab', ar: 'ar' };
+/** The `lang` attribute for each language. Badini is Kurmanji written in Arabic script; Kurmanji itself is written in Latin script. */
+export const HTML_LANG = { en: 'en', ckb: 'ckb', bdn: 'kmr-Arab', kmr: 'kmr', ar: 'ar' };
 
 /** @type {Record<string, Strings>} */
 const T = {};
@@ -45,8 +45,8 @@ export function setLang(l) {
   return current;
 }
 
-/** Right-to-left languages. @param {Lang} [l] */
-export const isRtl = (l = current) => l !== 'en';
+/** Right-to-left languages: Sorani, Badini and Arabic. English and Kurmanji are left to right. @param {Lang} [l] */
+export const isRtl = (l = current) => l === 'ckb' || l === 'bdn' || l === 'ar';
 
 /** The text for a key in the current language, falling back to English. @param {string} k @returns {any} */
 export function t(k) {

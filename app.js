@@ -371,7 +371,7 @@ if(hosted){const sc=document.createElement('script');sc.async=true;sc.src='https
 /* analytics (PRIVACY.md): GoatCounter page views, plus one event per saved file for the public counter; nothing else */
 function track(name){try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:name,title:name,event:true})}catch(e){}}
 let countN=0;
-function showCount(){$('count').textContent=countN>=25?t('count').replace('{n}',countN.toLocaleString(lang()==='en'?'en':'ar-IQ')):''}
+function showCount(){$('count').textContent=countN>=25?t('count').replace('{n}',countN.toLocaleString(isRtl()?'ar-IQ':'en')):''}
 if(hosted)Promise.all(['save-png','save-gif','save-mp4','save-webm'].map(p=>fetch(`https://${GC}.goatcounter.com/counter/${p}.json`).then(r=>r.ok?r.json():{count:'0'}).then(j=>parseInt(String(j.count).replace(/\D/g,''))||0).catch(()=>0))).then(a=>{countN=a.reduce((x,y)=>x+y,0);showCount()});
 
 /* boot */
