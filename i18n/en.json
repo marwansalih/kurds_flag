@@ -94,5 +94,9 @@
   "s_corner": "Corner",
   "flagDay": "Kurdistan Flag Day",
   "newroz": "Happy Newroz",
-  "texts": ["بژی کوردستان", "BIJÎ KURDISTAN", "Kurdistan"]
+  "texts": ["بژی کوردستان", "BIJÎ KURDISTAN", "Kurdistan"],
+  "sticker": "Flag sticker",
+  "stkA": "Sticker strength",
+  "a_stkStage": "Flag sticker. Arrow keys move it, plus and minus resize it, square brackets rotate it, Delete removes it, Escape goes back to the photo.",
+  "a_stkSel": "S selects the flag sticker."
 }

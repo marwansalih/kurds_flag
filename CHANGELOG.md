@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Added (flag sticker, #17)
+- A flag sticker you can place anywhere on the picture: the flag button under the preview adds or removes it.
+  - **Mouse and touch:** drag it to move it, drag a corner handle to resize it, drag the round handle above it to turn it. On a phone, two fingers resize and turn it. Dragging anywhere else still moves the photo.
+  - **Keyboard:** when it is selected, the arrow keys move it, + and − resize it, [ and ] turn it, and Delete removes it. Escape goes back to moving the photo, and S selects the sticker again.
+  - **Strength:** a "Sticker strength" slider in Adjust fades it.
+  - **Exports and undo:** it is in the PNG, Story, GIF and video, and undo and redo cover it.
+- New texts in all four languages; the Sorani, Badini and Arabic wording is part of the native-speaker review (#14).
+
 ### Fixed
 - Installed app: on its first launch, the face files fetched in the background are now cached for offline use. If the page went idle before the service worker took over, they were downloaded but not cached, so face centring didn't work offline until a later launch. This also made a CI test fail on `main`.
 

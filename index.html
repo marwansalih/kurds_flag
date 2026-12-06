@@ -29,6 +29,7 @@
 <link rel="modulepreload" href="src/state.js" vite-ignore>
 <link rel="modulepreload" href="src/story.js" vite-ignore>
 <link rel="modulepreload" href="src/sheet.js" vite-ignore>
+<link rel="modulepreload" href="src/sticker.js" vite-ignore>
 <link rel="preload" href="i18n/en.json" as="fetch" crossorigin vite-ignore>
 <link rel="preload" href="i18n/ckb.json" as="fetch" crossorigin vite-ignore>
 <link rel="preload" href="i18n/bdn.json" as="fetch" crossorigin vite-ignore>
@@ -49,6 +50,7 @@
    <canvas id="cv" width="1080" height="1080" aria-label="Preview"></canvas>
    <div class="mask"></div>
    <label class="add" for="file" id="addPill" tabindex="0" role="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg><span data-i="add">Add your photo or video</span></label>
+   <svg class="stkui" id="stkUi" viewBox="0 0 1080 1080" aria-hidden="true" hidden><polygon id="stkBox"/><line id="stkStem"/><circle class="h" r="8"/><circle class="h" r="8"/><circle class="h" r="8"/><circle class="h" r="8"/><circle class="h rot" r="8"/></svg>
    <span class="busy" id="busyTag" hidden></span>
    <video id="vid" playsinline muted preload="auto"></video>
   </div>
@@ -58,6 +60,7 @@
     <button class="ib" id="play" type="button" data-ia="a_pause" aria-label="Pause" hidden><svg viewBox="0 0 24 24" fill="currentColor" id="playIco"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
     <button class="ib" id="mute" type="button" data-ia="a_sound" aria-label="Sound" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="muteIco"><path d="M4 9h4l5-4v14l-5-4H4zM17 9l4 6M21 9l-4 6"/></svg></button>
     <button class="ib" id="cmp" type="button" data-ia="a_cmp" aria-label="Hold to compare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18M5 6h4v12H5zM15 6h4v12h-4z"/></svg></button>
+    <button class="ib" id="stk" type="button" data-ia="sticker" aria-label="Flag sticker" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 21V4"/><path d="M5 4h13l-2.5 4.5L18 13H5"/></svg></button>
     <button class="ib" id="crop" type="button" data-ia="a_crop" aria-label="Round or square"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><rect x="3" y="3" width="18" height="18" rx="2" stroke-dasharray="3 3"/></svg></button>
    </div>
  </section>
@@ -82,6 +85,7 @@
    <div class="sh solo"><h2 data-i="adjust">Adjust</h2></div>
    <div class="sh enh" id="enhRow"><label class="sw"><input id="enh" type="checkbox"> <span data-i="enhance">Enhance photo</span></label></div>
    <div class="row"><label for="alpha" data-i="alpha">Flag strength</label><input id="alpha" type="range" min="15" max="100" value="100"><output id="alphaV">100%</output></div>
+   <div class="row" id="stkRow" hidden><label for="stkA" data-i="stkA">Sticker strength</label><input id="stkA" type="range" min="15" max="100" value="100"><output id="stkAV">100%</output></div>
    <div class="row"><label for="size" data-i="size">Frame size</label><input id="size" type="range" min="5" max="20" value="10"><output id="sizeV">10%</output></div>
    <div class="row"><label for="zoom" data-i="zoom">Zoom</label><input id="zoom" type="range" min="100" max="300" value="100"><output id="zoomV">100%</output></div>
    <div class="row" id="speedRow" hidden><label for="speed" data-i="speed">Speed</label><input id="speed" type="range" min="25" max="200" value="100"><output id="speedV">100%</output></div>

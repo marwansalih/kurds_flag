@@ -65,6 +65,8 @@
 
 **Migration status:** the planned steps are done. Splitting the remaining wiring further is optional and can happen when a feature needs it.
 
+**Flag sticker (#17):** `src/sticker.js` (strict TypeScript) holds the sticker's transform maths (hit testing, move, resize, rotate) and draws it. `render()` draws it on top of the frame, so every export includes it; the frame thumbnails leave it out. The selection outline and handles are an SVG over the preview, never drawn on the canvas, so they can't appear in exports or recordings. The sticker is part of the undo history, but not of the saved preferences, because its position belongs to the current photo.
+
 Each step converts its code to strict TypeScript and Prettier formatting. Deploying `dist/` needs the Pages source switched to GitHub Actions (#16; see "Deployment change" below).
 
 ## 1. Architecture before the migration (commit `480435c`)

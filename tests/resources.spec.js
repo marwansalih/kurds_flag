@@ -45,7 +45,8 @@ test('uploads and exports leave at most two live object URLs', async ({ page }) 
     await page.setInputFiles('#file', path.join(FIX, 'photo.jpg'));
     await expect(page.locator('#media')).toContainText('photo.jpg');
   }
-  expect(await liveUrls(page)).toHaveLength(1);
+  // The name shows from the first upload on, so wait for the later ones to finish loading and replace each other.
+  await expect.poll(async () => (await liveUrls(page)).length).toBe(1);
 
   for (let i = 0; i < 3; i++) await exportFile(page, 'pngBtn');
   await exportFile(page, 'storyBtn');

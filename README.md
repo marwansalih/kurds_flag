@@ -7,6 +7,7 @@ Add the Kurdistan flag to a profile picture or video: https://marwansalih.github
 - Animate switch; export as PNG, Story (1080 × 1920), GIF or video (MP4/WebM)
 - Undo (button or Ctrl+Z), Enhance photo switch
 - Flag strength slider (15–100%)
+- Flag sticker: place a flag anywhere on the picture, then move, resize, rotate and fade it (drag, pinch, corner and rotate handles, or the keyboard); it is in every export
 - Upload a video: the frame is added to the clip, with start/length trimming (up to 60 s) and sound
 - Faces are centred automatically after a photo upload (runs on the device)
 - Share sheet after saving: open Instagram or Facebook, or challenge a friend
