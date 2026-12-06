@@ -34,7 +34,11 @@ test('the preloaded translation files are used, not downloaded twice', async ({ 
   });
   await open(page);
   await page.waitForTimeout(3500); // Chromium warns about an unused preload after about 3 s
-  expect(got.sort()).toEqual(['ar.json', 'bdn.json', 'ckb.json', 'en.json']);
+  expect(got.sort()).toEqual(
+    Object.keys(LANGS)
+      .map((l) => `${l}.json`)
+      .sort(),
+  );
   expect(warnings).toEqual([]);
 });
 
@@ -46,4 +50,19 @@ test('a language file that fails to load falls back to English text', async ({ p
   await page.selectOption('#lang', 'ckb');
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
   await expect(page.locator('#pngBtn')).toHaveText(en.picture);
+});
+
+// Issue #22: Kurmanji letters such as ş and ç are drawn with the self-hosted Rubik, from its Latin Extended subset.
+test('Kurmanji uses the self-hosted font for its letters', async ({ page }) => {
+  await open(page);
+  await page.selectOption('#lang', 'kmr');
+  await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
+  const faces = await page.evaluate(async () => {
+    await document.fonts.load('800 20px Rubik', 'ş');
+    await document.fonts.ready;
+    return [...document.fonts].filter((f) => f.family.replace(/"/g, '') === 'Rubik').map((f) => ({ range: f.unicodeRange, status: f.status }));
+  });
+  const ext = faces.find((f) => /U\+100-2BA/i.test(f.range));
+  expect(ext, 'the Latin Extended face is declared').toBeTruthy();
+  expect(ext?.status).toBe('loaded');
 });

@@ -5,7 +5,7 @@
 // - Anything else from this site: network, then the cache. Never index.html in place of a missing file.
 // - Other sites (fonts, analytics) are not intercepted. Error responses are never cached.
 // - A new version waits until the page asks it to take over (the "Reload" prompt).
-const VERSION = 'v19';
+const VERSION = 'v20';
 const STATIC = 'flag-static-' + VERSION;
 const FACE = 'flag-face-v1';
 const FILES = [
@@ -21,6 +21,7 @@ const FILES = [
   'i18n/en.json',
   'i18n/ckb.json',
   'i18n/bdn.json',
+  'i18n/kmr.json',
   'i18n/ar.json',
   'src/constants.js',
   'src/i18n.js',
@@ -33,6 +34,7 @@ const FILES = [
   'src/sheet.js',
   'src/sticker.js',
   'fonts/rubik-latin-wght-normal.woff2',
+  'fonts/rubik-latin-ext-wght-normal.woff2',
   'fonts/vazirmatn-arabic-wght-normal.woff2',
 ];
 
@@ -82,6 +84,7 @@ const FRESH = [
   'i18n/en.json',
   'i18n/ckb.json',
   'i18n/bdn.json',
+  'i18n/kmr.json',
   'i18n/ar.json',
 ];
 function page(req, key = 'index.html') {

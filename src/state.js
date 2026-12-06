@@ -83,16 +83,16 @@ export function savePrefs(st, lang) {
 
 /**
  * The interface language: the saved choice, else the first browser language we have, else English.
- * Persian readers get Sorani; Kurmanji gets Badini (Arabic script).
+ * Persian readers get Sorani. Kurdish (`ku`, `kmr`) gets Kurmanji in Latin script; Kurdish in Arabic script gets Badini.
  * @param {Record<string, any>} saved @param {readonly string[]} [langs] browser languages
  */
 export function detectLang(saved, langs = navigator.languages || [navigator.language || '']) {
-  if (saved.lang === 'kmr') return 'bdn';
   if (isLang(saved.lang)) return saved.lang;
   for (const l of langs) {
     const x = l.toLowerCase();
     if (x.startsWith('ckb')) return 'ckb';
-    if (x.startsWith('ku') || x.startsWith('kmr')) return 'bdn';
+    if (x.startsWith('ku-arab') || x.startsWith('kmr-arab')) return 'bdn';
+    if (x.startsWith('ku') || x.startsWith('kmr')) return 'kmr';
     if (x.startsWith('ar')) return 'ar';
     if (x.startsWith('fa')) return 'ckb';
     if (x.startsWith('en')) return 'en';
