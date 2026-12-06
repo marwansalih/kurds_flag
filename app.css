@@ -104,6 +104,13 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:8px 16px 28px}
 .sheet{background:var(--card);border-radius:20px;padding:18px;width:min(400px,100%);max-height:calc(100svh - 32px);overflow:auto;display:grid;gap:14px;justify-items:center;text-align:center}
 .sheet img,.sheet video{width:min(240px,62vw);aspect-ratio:1;border-radius:50%;object-fit:cover;border:1px solid var(--edge);background:#fff}
 .sheet img.tall{width:auto;height:min(360px,48svh);aspect-ratio:9/16;border-radius:14px;object-fit:contain}
+.sheet img.post{width:auto;height:min(330px,44svh);aspect-ratio:4/5;border-radius:14px;object-fit:contain}
+.sheet img.cover{width:100%;height:auto;aspect-ratio:1640/624;border-radius:10px;object-fit:contain}
+/* size switcher for the share images (issue #21) */
+.sizes{display:flex;gap:4px;padding:3px;border-radius:12px;background:var(--bg);width:100%}
+.sizes[hidden]{display:none}
+.sizes button{flex:1;min-height:40px;padding:0 8px;border:0;border-radius:9px;background:none;color:var(--mut);font:inherit;font-size:14px;font-weight:500;cursor:pointer}
+.sizes button[aria-pressed=true]{background:var(--card);color:var(--ink);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.14)}
 .sheet p{margin:0;color:var(--mut);font-size:14px}
 .acts{display:flex;gap:8px;width:100%}
 .acts .btn{flex:1}
