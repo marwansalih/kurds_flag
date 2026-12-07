@@ -40,7 +40,7 @@ npm test
 | drawing (`tests/draw.spec.js`) | `src/draw.js` works on its own: sun and flag colours, empty curved text draws nothing, the flag cache returns the same canvas until `clearTextCaches()`. The frames registry has exactly the styles in `STYLES`, each draws, and an unknown name draws nothing. `src/media.js` recognises JPEG, PNG, HEIC, AVIF, MP4 and WebM by their first bytes and places a face in the upper middle |
 | state (`tests/state.spec.js`) | `src/state.js` on its own: language detection, seasonal frame, unreadable saved preferences, only preference keys restored, undo history limit and redo cleared by a new change |
 | sticker (`tests/sticker.spec.js`) | Transform maths (hit testing with rotation, clamping, handle drags); mouse: add, move, corner resize, rotate handle, strength, deselect by moving the photo, reselect, remove; keyboard keys, Escape, S, Delete, undo/redo; two-finger touch resize and turn without zooming the photo; sticker pixels in the PNG, Story, GIF and video |
-| performance (`tests/perf.spec.js`) | Prints redraw and slider timings for every frame (loose limits, so slower CI machines pass); thumbnails follow a slider when it is released and the preview follows it while dragging |
+| performance (`tests/perf.spec.js`) | Prints redraw and slider timings for every frame (loose limits, so slower CI machines pass); thumbnails follow a slider when it is released and the preview follows it while dragging; `?perf` shows the speed readout, which ignores taps and is hidden from screen readers, and without `?perf` there is none |
 | privacy (`tests/privacy.spec.js`) | Hosted: only GoatCounter hosts besides this site; fonts load from this site; every Arabic-script character in `index.html` is drawn by Vazirmatn; no Claude code; only `save-*` events; privacy note in all five languages |
 | accessibility | axe-core finds no serious or critical problems in all five languages, light and dark mode, desktop layout and each tab of the phone layout (blocking) |
 
@@ -69,3 +69,4 @@ Run on each device after a change to uploads or exports, and record the results 
 7. Upload the saved picture or video in Instagram.
 8. Install the app, then open it in airplane mode. Upload and save a picture.
 9. Repeat steps 1 and 4 in each language.
+10. Speed (#12): open the site with `?perf` at the end of the address, for example `https://marwansalih.github.io/kurds_flag/?perf`. Choose a photo, turn on Animate, and pick Flag, then Sash, then Flag Day. Write down the readout in the bottom corner for each: the redraw time, frames per second and the share of slow frames. Smooth means close to the screen's rate (usually 60 fps) with few slow frames.
