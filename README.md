@@ -30,7 +30,7 @@ npm test             # Playwright tests; npm run test:dist runs them against dis
 
 Interface text is in `i18n/<language>.json` (English, Sorani, Badini, Kurmanji, Arabic), one file per language with the same keys.
 
-The move to modules and TypeScript is in progress (see [ARCHITECTURE.md](ARCHITECTURE.md), issue #15). Tests and CI are described in [TESTING.md](TESTING.md).
+The move to modules and TypeScript is in progress (see [ARCHITECTURE.md](ARCHITECTURE.md), issue #15). Tests and CI are described in [TESTING.md](TESTING.md). How a change goes live, the one-time GitHub settings and how to roll back are in [DEVELOPMENT.md](DEVELOPMENT.md).
 
 Third-party code: [gifenc](https://github.com/mattdesl/gifenc) (MIT, `gifenc-LICENSE.md`) and
 [@vladmandic/face-api](https://github.com/vladmandic/face-api) (MIT, `lib/face-api-LICENSE`).
