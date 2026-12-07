@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Added (Kurdish Moments, #20)
+- **Kurdish Moments:** a row of ready-made looks under the frames in the Frame tab. Each one is your photo with a frame, words and layers: **Newroz** (two suns and the Kurdish year), **Flag Day** (two crossed flags), **Language Day** (the gold words "کوردی · Kurdî"), **Clothes Day** (a flag and a sun) and **Congratulations** (the year in gold).
+  - The thumbnails show each one on your photo. The next occasion comes first, and one up to a week past still counts.
+  - Tapping one keeps your photo or video and sets the frame, its text and the layers. It is one step: Undo brings back what you had.
+  - Everything can be changed afterwards, in Frame, Text and Layers.
+  - The words are in all five languages, and the Kurdish year begins at Newroz (2727 from late March 2026). The Kurdish and Arabic wording is part of the native-speaker review (#14).
+- The template format is documented in `docs/moments.md` and validated by the tests; golden images cover every template in every language.
+- The service worker is now v26, and precaches `src/moments.js`.
+
 ### Added (layers, #18)
 - **Layers:** a new Layers tab on phones (a section after Text on laptops) with **Add flag sticker**, **Add text** and **Add sun**, up to 10 layers.
   - The list shows the top layer first. Tap one in the list or on the picture to select it.
