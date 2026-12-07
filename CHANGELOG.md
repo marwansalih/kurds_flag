@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+### Added (keep my edit, #23)
+- **Keep my edit on this device:** a switch in the Adjust tab, off unless you turn it on. It asks first.
+  - With it on, the photo (a JPEG of at most 2048 px) and its settings are saved in this browser's IndexedDB a second after each change. They come back the next time the app opens, with a note and **Start over**.
+  - Videos are never saved, only their settings. Their position and trim come back when you choose the same video again.
+  - Deleted by turning the switch off, **Delete saved edit**, **Start over**, or 30 days without use (at the next start). If the browser refuses to store it, the switch turns itself off and says so.
+  - Nothing touches IndexedDB while the switch is off.
+- New texts in all five languages, including one more line in the Privacy dialog. The Kurdish and Arabic wording is part of the native-speaker review (#14).
+- PRIVACY.md describes what is kept, where, and how it is deleted. The proposal (`docs/proposals/local-saving.md`) records the decisions.
+- **Fixed:** text links (Fit photo, Reset adjustments, and the new ones) are a darker green in light mode. The old green had a contrast of 4.2:1; the new one has 5.8:1, above the 4.5:1 minimum.
+- The service worker is now v23.
+
 ### Added (speed readout, #12)
 - Opening the app with `?perf` at the end of the address shows a small readout in the corner: the median redraw time, the frame rate and the share of slow frames. It's for measuring Flag and Sash on real phones (#7), the last open part of #12. Without `?perf` nothing changes.
 - The service worker is now v22.

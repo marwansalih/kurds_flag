@@ -108,5 +108,15 @@
   "sticker": "Flag sticker",
   "stkA": "Sticker strength",
   "a_stkStage": "Flag sticker. Arrow keys move it, plus and minus resize it, square brackets rotate it, Delete removes it, Escape goes back to the photo.",
-  "a_stkSel": "S selects the flag sticker."
+  "a_stkSel": "S selects the flag sticker.",
+  "keep": "Keep my edit on this device",
+  "keepAsk": "Your photo will be saved in this browser on this device, so your edit is still here next time. It is never uploaded. You can delete it at any time.",
+  "keepYes": "Keep it",
+  "keepDel": "Delete saved edit",
+  "kept": "Your saved edit is back.",
+  "keptVid": "Your saved settings are back. Choose the video again to continue.",
+  "startOver": "Start over",
+  "keepGone": "Saved edit deleted.",
+  "keepFail": "This browser didn't allow saving your edit, so Keep my edit is off.",
+  "privacy4": "If you turn on “Keep my edit on this device”, your photo and settings stay in this browser until you turn it off. They are never uploaded. If you don’t use the app for 30 days, they are deleted the next time it opens."
 }
