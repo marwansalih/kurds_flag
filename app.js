@@ -11,6 +11,7 @@ import { createState, loadPrefs, applyPrefs, savePrefs, detectLang, seasonal, sn
 import { renderShare, layout } from './src/story.js';
 import { createSheet } from './src/sheet.js';
 import { newSticker, moveSticker, scaleSticker, rotateSticker, stickerOutline, hitSticker, dragHandle, drawSticker } from './src/sticker.js';
+import { putEdit, getEdit, deleteEdit, photoJpeg } from './src/keep.js';
 
 await loadStrings();
 {
@@ -24,9 +25,47 @@ const cv=$('cv'),ctx=cv.getContext('2d'),vid=$('vid');
 
 /* state and saved preferences: src/state.js */
 const st=createState();
-const save=()=>savePrefs(st,lang());
+const save=()=>{savePrefs(st,lang());keepSoon()};
 const saved=loadPrefs();applyPrefs(st,saved);
 if(!st.style)st.style=seasonal();
+
+/* keep my edit on this device (issue #23, src/keep.js): opt-in, and nothing touches IndexedDB until it is on.
+   The edit is saved a second after each change and when the page is hidden: a photo as a JPEG, a video only as settings. */
+const KEEP_FRAME=['style','size','alpha','speed','text','useText','anim','enhance','sticker','vsize'],KEEP_PLACE=['zoom','ox','oy','vStart','vLen'];
+let keepTimer=0,keepGen=0,keepJpeg=null,keepJpegOf=null,keepName='',pendingVid=null;
+function keepSoon(){if(st.keep&&st.kind){clearTimeout(keepTimer);keepTimer=setTimeout(keepNow,1000)}}
+async function keepNow(){
+ clearTimeout(keepTimer);if(!st.keep||!st.kind)return;const gen=keepGen,m=st.media;
+ try{
+  if(st.kind==='image'&&keepJpegOf!==m){keepJpeg=await photoJpeg(/** @type {HTMLImageElement|HTMLCanvasElement} */(m));keepJpegOf=m}
+  if(gen!==keepGen||!st.keep||st.media!==m)return;
+  const settings={};for(const k of [...KEEP_FRAME,...KEEP_PLACE])settings[k]=st[k];
+  await putEdit({v:1,at:Date.now(),kind:st.kind,name:keepName,photo:st.kind==='image'?keepJpeg:null,settings});
+  /* turned off or deleted while this was being written: delete again */
+  if(gen!==keepGen||!st.keep)await deleteEdit();
+ }catch(e){if(gen===keepGen&&st.keep){keepOff();toast(t('keepFail'))}}
+}
+function syncKeep(){$('keep').checked=st.keep;$('keepDel').hidden=!st.keep}
+/** Deletes the saved edit; a save already under way deletes it again when it finishes. */
+function forget(){keepGen++;clearTimeout(keepTimer);keepJpeg=keepJpegOf=null;return deleteEdit()}
+function keepOff(){st.keep=false;save();syncKeep();$('kept').hidden=true;return forget()}
+/** Copies saved settings back, only those of the expected type. */
+function putBack(s,keys){const d=createState();for(const k of keys)if(k in s&&(k==='sticker'?typeof s[k]==='object':typeof s[k]===typeof d[k]))st[k]=s[k]}
+function showKept(key){const e=$('keptT');e.dataset.i=key;e.textContent=t(key);$('kept').hidden=false}
+async function restore(){
+ let e;try{e=await getEdit()}catch(x){return}
+ /* nothing saved, turned off meanwhile, or the person already chose a photo or video */
+ if(!e||!st.keep||st.kind)return;
+ const s=e.settings&&typeof e.settings==='object'?e.settings:{};
+ if(e.kind==='image'&&e.photo instanceof Blob){
+  const r=await loadImage(new File([e.photo],e.name||'photo.jpg',{type:'image/jpeg'}),false);
+  if('error' in r||!st.keep||st.kind){if(!('error' in r))dropUrl(r.url);return}
+  urls.media=r.url;st.media=r.media;keepJpeg=e.photo;keepJpegOf=r.media;loaded('image',e.name||'photo.jpg',true);
+  putBack(s,[...KEEP_FRAME,'zoom','ox','oy']);st.moved=true;showKept('kept');
+ }else if(e.kind==='video'){putBack(s,KEEP_FRAME);pendingVid={name:e.name,s};showKept('keptVid')}
+ else return;
+ syncAll();setVal('speed',st.speed);hist.reset();syncHist();
+}
 
 $('rays').innerHTML=Array.from({length:21},(_,i)=>`<polygon points="32,15 33.6,24 30.4,24" transform="rotate(${i*360/21} 32 32)"/>`).join('');
 
@@ -112,25 +151,29 @@ async function centreFace(im){
  }catch(e){faceReady=null;if(st.media===im)toast(t(navigator.onLine?'faceErr':'faceOff'))}
  finally{tag.hidden=true}
 }
-function loaded(kind,name){
- st.kind=kind;st.moved=false;Object.assign(st,{zoom:1,ox:0,oy:0});setVal('zoom',100);
+function loaded(kind,name,restored){
+ st.kind=kind;st.moved=false;Object.assign(st,{zoom:1,ox:0,oy:0});setVal('zoom',100);keepName=name;
+ if(!restored)$('kept').hidden=true;
  $('fileLbl').textContent=t('change');$('addPill').hidden=true;
  $('play').hidden=$('mute').hidden=kind!=='video';
  if(kind==='video'){
   const d=isFinite(vid.duration)?vid.duration:MAXVID;st.vStart=0;st.vLen=Math.min(d,15,MAXVID);
-  $('vStart').max=Math.max(0,d-1).toFixed(1);$('vStart').value=0;syncTrim();
+  /* the video of a saved edit, chosen again: its place and trim come back */
+  if(pendingVid&&pendingVid.name===name){putBack(pendingVid.s,KEEP_PLACE);st.vStart=Math.min(st.vStart,Math.max(0,d-1));st.moved=true;setVal('zoom',Math.round(st.zoom*100));vid.currentTime=st.vStart}
+  $('vStart').max=Math.max(0,d-1).toFixed(1);$('vStart').value=st.vStart;syncTrim();
   $('media').textContent=`${name} · ${fmt(d)}`;
  }else $('media').textContent=name;
- syncExport();syncReset();draw();drawThumbs();
- if(kind==='image')centreFace(st.media);
+ pendingVid=null;syncExport();syncReset();draw();drawThumbs();
+ if(kind==='image'&&!restored)centreFace(st.media);
+ keepSoon();
 }
 function syncTrim(){
  const d=isFinite(vid.duration)?vid.duration:MAXVID,maxLen=Math.max(1,Math.min(MAXVID,d-st.vStart));
  st.vLen=Math.min(st.vLen,maxLen);$('vLen').max=maxLen.toFixed(1);$('vLen').value=st.vLen;
  $('vStartV').textContent=fmt(st.vStart);$('vLenV').textContent=Math.round(st.vLen)+' s';
 }
-$('vStart').addEventListener('input',e=>{st.vStart=+e.target.value;syncTrim();vid.currentTime=st.vStart});
-$('vLen').addEventListener('input',e=>{st.vLen=+e.target.value;syncTrim()});
+$('vStart').addEventListener('input',e=>{st.vStart=+e.target.value;syncTrim();vid.currentTime=st.vStart;keepSoon()});
+$('vLen').addEventListener('input',e=>{st.vLen=+e.target.value;syncTrim();keepSoon()});
 /* object URLs: at most one per owner ('media' = current photo or video, 'result' = last export); replacing one revokes the old one */
 const urls={};
 function setUrl(owner,blob){if(urls[owner])URL.revokeObjectURL(urls[owner]);urls[owner]=blob?URL.createObjectURL(blob):null;return urls[owner]}
@@ -261,7 +304,7 @@ $('pngBtn').addEventListener('click',()=>{openSheet(t('picture'));paint();cv.toB
 
 /* undo */
 const hist=new History(()=>snapshot(st));let commitTimer=0;
-function commit(){if(hist.commit())syncHist()}
+function commit(){if(hist.commit())syncHist();keepSoon()}
 function syncHist(){$('undo').disabled=!hist.past.length;$('redo').disabled=!hist.future.length}
 function syncAll(){syncStk();setVal('zoom',Math.round(st.zoom*100));setVal('size',st.size);setVal('alpha',st.alpha);$('txt').value=st.text;$('useText').checked=st.useText;$('txt').disabled=!st.useText;$('enh').checked=st.enhance;syncChips();setStyle(st.style);setAnim(st.anim);syncReset();drawThumbs()}
 function undo(){if(!hist.undo(v=>Object.assign(st,v)))return;syncAll();syncHist();toast(t('undone'));buzz()}
@@ -402,11 +445,31 @@ let countN=0;
 function showCount(){$('count').textContent=countN>=25?t('count').replace('{n}',countN.toLocaleString(isRtl()?'ar-IQ':'en')):''}
 if(hosted)Promise.all(['save-png','save-gif','save-mp4','save-webm'].map(p=>fetch(`https://${GC}.goatcounter.com/counter/${p}.json`).then(r=>r.ok?r.json():{count:'0'}).then(j=>parseInt(String(j.count).replace(/\D/g,''))||0).catch(()=>0))).then(a=>{countN=a.reduce((x,y)=>x+y,0);showCount()});
 
+/* keep my edit: the switch asks first; turning it off, Delete saved edit and Start over delete the saved edit (issue #23) */
+$('keep').addEventListener('change',e=>{
+ if(!e.target.checked){keepOff().then(()=>toast(t('keepGone')));return}
+ e.target.checked=false;$('keepAsk').returnValue='';$('keepAsk').showModal();
+});
+$('keepAsk').addEventListener('close',()=>{if($('keepAsk').returnValue!=='yes')return;st.keep=true;save();syncKeep();keepNow()});
+$('keepDel').addEventListener('click',()=>{$('keep').focus();keepOff().then(()=>toast(t('keepGone')))});
+$('startOver').addEventListener('click',async()=>{
+ await forget();pendingVid=null;$('kept').hidden=true;
+ if(st.kind==='video')releaseVideo();dropUrl(urls.media);urls.media=null;st.media=null;st.kind='';keepName='';
+ Object.assign(st,{zoom:1,ox:0,oy:0,sticker:null,moved:false});
+ $('fileLbl').textContent=t('upload');$('addPill').hidden=false;$('play').hidden=$('mute').hidden=true;$('media').textContent='';
+ syncAll();syncExport();hist.reset();syncHist();draw();drawThumbs();
+ $('fileLbl').parentNode.focus();toast(t('keepGone'));
+});
+addEventListener('pagehide',()=>keepNow());
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')keepNow()});
+
 /* boot */
 $('useText').checked=st.useText;$('txt').disabled=!st.useText;
 setVal('size',st.size);setVal('alpha',st.alpha);setVal('speed',st.speed);
 $('enh').checked=st.enhance;$('enhRow').hidden=!CAN_FILTER;syncMute();setStyle(st.style);setAnim(!!st.anim);syncReset();
 applyLang(detectLang(saved));hist.reset();
+/* a saved edit comes back only while Keep my edit is on; with it off, nothing may be left behind */
+syncKeep();if(st.keep)restore();else deleteEdit();
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{clearTextCaches();draw();drawThumbs()});
 /* A font that loads later (Vazirmatn on a language switch) replaces text drawn with a fallback font. */
 if(document.fonts&&document.fonts.addEventListener)document.fonts.addEventListener('loadingdone',()=>{clearTextCaches();draw();drawThumbs()});

@@ -2,7 +2,7 @@
 // Issue #13: result dialog focus, progress and result announcements, tabs keyboard pattern, keyboard-only flow.
 const path = require('node:path');
 const fs = require('node:fs');
-const { test, expect, open, FIX, setAnimate } = require('./helpers');
+const { test, expect, open, FIX, setAnimate, seriousProblems } = require('./helpers');
 
 test.beforeEach(({ page }) => open(page));
 
@@ -65,18 +65,6 @@ test('export progress is exposed and the result is announced', async ({ page }) 
   await expect(page.locator('#ovMsg')).toHaveAttribute('role', 'status');
   await expect(page.locator('#ovMsg')).not.toBeEmpty();
 });
-
-/** Serious and critical axe violations on the page. @param {import('@playwright/test').Page} page */
-async function seriousProblems(page) {
-  await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
-  return page.evaluate(async () => {
-    // @ts-ignore
-    const r = await window.axe.run(document, { resultTypes: ['violations'] });
-    return r.violations
-      .filter((x) => x.impact === 'serious' || x.impact === 'critical')
-      .map((x) => x.id + ': ' + x.nodes.map((n) => n.target.join(' ') + ' ' + (n.any[0]?.message || '').slice(0, 120)).join(' | '));
-  });
-}
 
 test('no serious accessibility problems with the result dialog open', async ({ page }) => {
   await page.click('#pngBtn');

@@ -83,4 +83,16 @@ async function faceDone(page) {
   await expect(page.locator('#busyTag')).toBeHidden({ timeout: 20_000 });
 }
 
-module.exports = { test, expect, devices, open, faceDone, FIX, STYLES, LANGS, fingerprint, setAnimate, exportFile, startVideo };
+/** Serious and critical axe violations on the page. @param {import('@playwright/test').Page} page */
+async function seriousProblems(page) {
+  await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
+  return page.evaluate(async () => {
+    // @ts-ignore
+    const r = await window.axe.run(document, { resultTypes: ['violations'] });
+    return r.violations
+      .filter((x) => x.impact === 'serious' || x.impact === 'critical')
+      .map((x) => x.id + ': ' + x.nodes.map((n) => n.target.join(' ') + ' ' + (n.any[0]?.message || '').slice(0, 120)).join(' | '));
+  });
+}
+
+module.exports = { test, expect, devices, open, faceDone, FIX, STYLES, LANGS, fingerprint, setAnimate, exportFile, startVideo, seriousProblems };
