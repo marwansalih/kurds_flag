@@ -89,3 +89,16 @@ test('thumbnails follow the size slider once it is released, the preview while d
   await set('change'); // released
   expect(await thumb()).not.toBe(t0);
 });
+
+test('?perf shows a speed readout for testing on phones, and only then', async ({ page }) => {
+  await open(page);
+  await expect(page.locator('#perf')).toHaveCount(0);
+  await page.goto('/?perf');
+  await page.click('.sty[data-s=flag]');
+  await setAnimate(page, true);
+  const readout = page.locator('#perf');
+  await expect(readout).toHaveText(/^flag · draw \d+\.\d ms · \d+ fps · \d+% slow$/);
+  await expect(readout).toHaveAttribute('aria-hidden', 'true');
+  // It doesn't catch taps meant for the app.
+  await expect(readout).toHaveCSS('pointer-events', 'none');
+});
