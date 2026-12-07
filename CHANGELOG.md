@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+### Added (layers, #18)
+- **Layers:** a new Layers tab on phones (a section after Text on laptops) with **Add flag sticker**, **Add text** and **Add sun**, up to 10 layers.
+  - The list shows the top layer first. Tap one in the list or on the picture to select it.
+  - The selected layer can be brought forward, sent back, duplicated or deleted, and has its own strength. A text layer also has its own words (up to 36 letters) and one of the flag's four colours, with a dark outline so it reads on any photo.
+  - Each layer moves, resizes, rotates and fades like the flag sticker: drag, pinch, the corner and rotate handles, or the keyboard. On the picture, S selects the top layer and then each one below it.
+  - Every export (Picture, Story, GIF and video) draws all layers in order; the frame thumbnails don't.
+  - Layers are part of undo and of "Keep my edit". An edit kept before this version comes back with its flag sticker.
+- **Changed:** the flag button under the preview adds a flag sticker each time (it used to add or remove the one sticker). To remove one, select it and press Delete, or use Delete in the Layers list. Its name is now "Add flag sticker".
+- **Changed:** the sticker strength slider moved from Adjust to Layers, as "Strength" for the selected layer.
+- New texts in all five languages, replacing the three sticker-only ones; the Kurdish and Arabic wording is part of the native-speaker review (#14).
+- The service worker is now v25.
+
 ### Added (trim strip, #19 part 2)
 - **Trimming a video** now uses a strip of eight pictures from the clip with a **start** and an **end** handle. They replace the Start and Length sliders.
   - The part kept is bright and framed in gold; the rest is shaded. A line shows where the preview is playing.

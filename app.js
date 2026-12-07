@@ -10,7 +10,7 @@ import { gifEncoder, recType, inspectVideo } from './src/export.js';
 import { createState, loadPrefs, applyPrefs, savePrefs, detectLang, seasonal, snapshot, History } from './src/state.js';
 import { renderShare, layout } from './src/story.js';
 import { createSheet } from './src/sheet.js';
-import { newSticker, moveSticker, scaleSticker, rotateSticker, stickerOutline, hitSticker, dragHandle, drawSticker } from './src/sticker.js';
+import { newLayer, moveSticker, scaleSticker, rotateSticker, stickerOutline, hitSticker, dragHandle, drawLayer, cleanLayers, MAX_LAYERS, MAX_TEXT } from './src/sticker.js';
 import { putEdit, getEdit, deleteEdit, photoJpeg } from './src/keep.js';
 import { grabFrames, drawStrip } from './src/strip.js';
 
@@ -32,7 +32,7 @@ if(!st.style)st.style=seasonal();
 
 /* keep my edit on this device (issue #23, src/keep.js): opt-in, and nothing touches IndexedDB until it is on.
    The edit is saved a second after each change and when the page is hidden: a photo as a JPEG, a video only as settings. */
-const KEEP_FRAME=['style','size','alpha','speed','text','useText','anim','enhance','sticker','vsize'],KEEP_PLACE=['zoom','ox','oy','vStart','vLen'];
+const KEEP_FRAME=['style','size','alpha','speed','text','useText','anim','enhance','layers','vsize'],KEEP_PLACE=['zoom','ox','oy','vStart','vLen'];
 let keepTimer=0,keepGen=0,keepJpeg=null,keepJpegOf=null,keepName='',pendingVid=null;
 function keepSoon(){if(st.keep&&st.kind){clearTimeout(keepTimer);keepTimer=setTimeout(keepNow,1000)}}
 async function keepNow(){
@@ -51,7 +51,9 @@ function syncKeep(){$('keep').checked=st.keep;$('keepDel').hidden=!st.keep}
 function forget(){keepGen++;clearTimeout(keepTimer);keepJpeg=keepJpegOf=null;return deleteEdit()}
 function keepOff(){st.keep=false;save();syncKeep();$('kept').hidden=true;return forget()}
 /** Copies saved settings back, only those of the expected type. */
-function putBack(s,keys){const d=createState();for(const k of keys)if(k in s&&(k==='sticker'?typeof s[k]==='object':typeof s[k]===typeof d[k]))st[k]=s[k]}
+function putBack(s,keys){const d=createState();for(const k of keys)if(k in s&&(k==='layers'?Array.isArray(s[k]):typeof s[k]===typeof d[k]))st[k]=k==='layers'?cleanLayers(s[k]):s[k];
+ /* an edit kept before layers (#18) has one flag sticker */
+ if(keys.includes('layers')&&!Array.isArray(s.layers)&&s.sticker&&typeof s.sticker==='object')st.layers=cleanLayers([s.sticker])}
 function showKept(key){const e=$('keptT');e.dataset.i=key;e.textContent=t(key);$('kept').hidden=false}
 async function restore(){
  let e;try{e=await getEdit()}catch(x){return}
@@ -75,7 +77,7 @@ function render(c,s,style,T,showText,bare,thumb){
  c.fillStyle='#fff';c.fillRect(0,0,s,s);drawMedia(c,s,st.media,st);
  if(bare)return;
  overlayFrame(c,s,style,T,showText?st.text.trim():'',st.size,st.alpha/100);
- if(st.sticker&&!thumb)drawSticker(c,s,st.sticker);
+ if(!thumb)for(const k of st.layers)drawLayer(c,s,k);
 }
 /* draw() asks for a redraw on the next animation frame (at most one per frame); paint() redraws now. */
 let need=false;
@@ -107,7 +109,7 @@ function applyLang(l){
  qsa('.sty').forEach(b=>{b.querySelector('span').textContent=t('s_'+b.dataset.s)});
  const all=allTexts();if(!st.text||all.includes(st.text))st.text=t('texts')[0];
  $('txt').value=st.text;buildChips();syncExport();$('ovClose').textContent=busy?t('cancel'):t('close');
- syncStk();clearTextCaches();draw();drawThumbs();showCount();stripPaint();
+ syncLayers();clearTextCaches();draw();drawThumbs();showCount();stripPaint();
 }
 function setStyle(k){if(!STYLES.includes(k))k='ring';st.style=k;qsa('.sty').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.s===k)));draw();save()}
 function setAnim(on){st.anim=on;$('anim').checked=on;if(!on)st.t=.2;syncExport();draw();save()}
@@ -243,59 +245,89 @@ function ensureAudio(){
 function syncMute(){$('muteIco').innerHTML=st.muted?'<path d="M4 9h4l5-4v14l-5-4H4zM17 9l4 6M21 9l-4 6"/>':'<path d="M4 9h4l5-4v14l-5-4H4zM16 8a5 5 0 0 1 0 8M19 5a9 9 0 0 1 0 14"/>'}
 $('mute').addEventListener('click',()=>{st.muted=!st.muted;ensureAudio();if(actx){actx.resume();gain.gain.value=st.muted?0:1}else vid.muted=st.muted;syncMute()});
 
-/* drag + pinch: on the flag sticker they move, resize and rotate it (issue #17); elsewhere they move and zoom the photo */
+/* drag + pinch: on a layer they move, resize and rotate it (issues #17, #18); elsewhere they move and zoom the photo */
 const stage=$('stage'),pts=new Map();let g0=null;
-/* mode: what the pointers move ('photo', or the sticker's 'body', 'resize' or 'rotate' handle); k0: the sticker when the gesture (re)started */
-let mode='photo',k0=null,stkSel=false;
-/* square pixels per CSS pixel (handle sizes, hit tolerance); GAP: rotate handle distance above the sticker, in CSS pixels */
+/* mode: what the pointers move ('photo', or the selected layer's 'body', 'resize' or 'rotate' handle); k0: that layer when the gesture (re)started; sel: the selected layer, or -1 */
+let mode='photo',k0=null,sel=-1;
+/* square pixels per CSS pixel (handle sizes, hit tolerance); GAP: rotate handle distance above the layer, in CSS pixels */
 const unit=()=>S/(cv.clientWidth||S),GAP=30;
 function toSq(x,y){const b=cv.getBoundingClientRect();return{x:(x-b.left)/b.width*S,y:(y-b.top)/b.height*S}}
-function stkPart(e,handles){if(!st.sticker)return null;const p=toSq(e.clientX,e.clientY),u=unit();return hitSticker(st.sticker,S,p.x,p.y,(e.pointerType==='mouse'?12:24)*u,GAP*u,handles)}
+/* the layer under the pointer: the selected layer's handles first, then each layer from the top down */
+function layerAt(e){const L=st.layers,p=toSq(e.clientX,e.clientY),u=unit(),tol=(e.pointerType==='mouse'?12:24)*u;
+ if(L[sel]){const h=hitSticker(L[sel],S,p.x,p.y,tol,GAP*u,true);if(h&&h!=='body')return{i:sel,part:h}}
+ for(let i=L.length-1;i>=0;i--){const h=hitSticker(L[i],S,p.x,p.y,tol,GAP*u,false);if(h)return{i,part:h}}
+ return null}
 function gest(){const p=[...pts.values()];const cx=p.reduce((a,b)=>a+b.x,0)/p.length,cy=p.reduce((a,b)=>a+b.y,0)/p.length;const d=p.length>1?Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y):0,ang=p.length>1?Math.atan2(p[1].y-p[0].y,p[1].x-p[0].x):0;return{cx,cy,d,ang,ox:st.ox,oy:st.oy,zoom:st.zoom}}
 stage.addEventListener('pointerdown',e=>{if(e.target.closest('.add'))return;stage.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
- if(pts.size===1){const part=stkPart(e,stkSel);mode=part||'photo';if(stkSel!==!!part){stkSel=!!part;syncStk()}}
+ if(pts.size===1){const h=layerAt(e),i=h?h.i:-1;mode=h?h.part:'photo';if(i!==sel){sel=i;syncLayers()}}
  else if(mode!=='photo')mode='body';
- g0=gest();if(mode!=='photo')k0=st.sticker});
+ g0=gest();if(mode!=='photo')k0=st.layers[sel]});
 stage.addEventListener('pointermove',e=>{
- if(!pts.has(e.pointerId)){if(e.pointerType==='mouse'){const part=stkPart(e,stkSel);stage.style.cursor=part==='body'?'move':part==='resize'?'nwse-resize':part==='rotate'?'crosshair':''}return}
+ if(!pts.has(e.pointerId)){if(e.pointerType==='mouse'){const part=layerAt(e)?.part;stage.style.cursor=part==='body'?'move':part==='resize'?'nwse-resize':part==='rotate'?'crosshair':''}return}
  pts.set(e.pointerId,{x:e.clientX,y:e.clientY});const g=gest(),w=stage.clientWidth;
- if(mode!=='photo'){
-  if(pts.size>1&&g0.d&&g.d){const b=cv.getBoundingClientRect();st.sticker=moveSticker(rotateSticker(scaleSticker(k0,g.d/g0.d),g.ang-g0.ang),(g.cx-g0.cx)/b.width,(g.cy-g0.cy)/b.height)}
-  else st.sticker=dragHandle(k0,/** @type {any} */(mode),S,toSq(g0.cx,g0.cy),toSq(g.cx,g.cy));
+ if(mode!=='photo'){if(!st.layers[sel])return;
+  if(pts.size>1&&g0.d&&g.d){const b=cv.getBoundingClientRect();st.layers[sel]=moveSticker(rotateSticker(scaleSticker(k0,g.d/g0.d),g.ang-g0.ang),(g.cx-g0.cx)/b.width,(g.cy-g0.cy)/b.height)}
+  else st.layers[sel]=dragHandle(k0,/** @type {any} */(mode),S,toSq(g0.cx,g0.cy),toSq(g.cx,g.cy));
   draw();return}
  st.ox=g0.ox+(g.cx-g0.cx)/w;st.oy=g0.oy+(g.cy-g0.cy)/w;st.moved=true;
  if(g0.d&&g.d){st.zoom=Math.min(3,Math.max(1,g0.zoom*g.d/g0.d));setVal('zoom',Math.round(st.zoom*100))}
  draw();syncReset()});
-const up=e=>{pts.delete(e.pointerId);g0=pts.size?gest():null;if(mode!=='photo')k0=st.sticker;if(!pts.size){commit();mode='photo'}};
+const up=e=>{pts.delete(e.pointerId);g0=pts.size?gest():null;if(mode!=='photo')k0=st.layers[sel];if(!pts.size){commit();mode='photo'}};
 stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
-/* flag sticker controls (issue #17): the toolbar button adds or removes it, the slider sets its strength */
-function syncStk(){const k=st.sticker;if(!k)stkSel=false;$('stk').setAttribute('aria-pressed',String(!!k));$('stkRow').hidden=!k;
- if(k){$('stkA').value=k.a;$('stkAV').textContent=k.a+'%'}
- stage.setAttribute('aria-label',k&&stkSel?t('a_stkStage'):t('a_stage')+(k?' '+t('a_stkSel'):''));syncStkUi()}
+/* Layers (issue #18): the list, top layer first; the selected layer's order, copy, delete, strength, text and colour */
+const LAY_ICON={flag:'<path d="M5 21V4"/><path d="M5 4h13l-2.5 4.5L18 13H5"/>',text:'<path d="M5 7V4h14v3M12 4v16M9 20h6"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>'};
+const layName=k=>k.kind==='text'?t('text')+': '+(k.text||''):t(k.kind==='sun'?'lSun':'sticker');
+function syncLayers(){const L=st.layers,full=L.length>=MAX_LAYERS;if(!L[sel])sel=-1;const k=L[sel],list=$('lays'),had=list.contains(document.activeElement);
+ for(const id of ['stk','addFlag','addText','addSun'])$(id).disabled=full;
+ list.innerHTML=L.map((_,j)=>{const i=L.length-1-j;return`<li><button class="lay" type="button" data-n="${i}" aria-pressed="${i===sel}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">${LAY_ICON[L[i].kind||'flag']}</svg><span dir="auto"></span></button></li>`}).join('');
+ list.querySelectorAll('.lay').forEach(b=>{const q=L[+b.dataset.n];b.lastChild.textContent=q.kind==='text'?q.text||'…':layName(q);b.setAttribute('aria-label',layName(q))});
+ if(had)(list.querySelector('[aria-pressed=true]')||list.querySelector('.lay')||$('addFlag')).focus();
+ $('layHint').hidden=!!L.length;$('layEd').hidden=!k;
+ if(k){$('layUp').disabled=sel===L.length-1;$('layDown').disabled=sel===0;$('layDup').disabled=full;$('stkA').value=k.a;$('stkAV').textContent=k.a+'%';
+  $('layTextEd').hidden=k.kind!=='text';
+  if(k.kind==='text'){if($('layTxt').value!==k.text)$('layTxt').value=k.text||'';qsa('#swatches button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.c===(k.color||'white'))))}}
+ stage.setAttribute('aria-label',k?layName(k)+'. '+t('a_layStage'):t('a_stage')+(L.length?' '+t('a_laySel'):''));syncStkUi()}
 /* the selection outline and handles: an SVG over the preview, so they never appear in exports or recordings */
-function syncStkUi(){const ui=$('stkUi'),k=st.sticker,on=!!(k&&stkSel&&!st.compare);ui.toggleAttribute('hidden',!on);if(!on)return;
+function syncStkUi(){const ui=$('stkUi'),k=st.layers[sel],on=!!(k&&!st.compare);ui.toggleAttribute('hidden',!on);if(!on)return;
  const u=unit(),o=stickerOutline(k,S,GAP*u),hs=ui.querySelectorAll('.h'),f=v=>v.toFixed(1);
  ui.style.strokeWidth=f(2*u);ui.style.strokeDasharray=f(8*u)+' '+f(6*u);
  $('stkBox').setAttribute('points',o.corners.map(p=>f(p.x)+','+f(p.y)).join(' '));
  const ln=$('stkStem');ln.setAttribute('x1',f(o.top.x));ln.setAttribute('y1',f(o.top.y));ln.setAttribute('x2',f(o.handle.x));ln.setAttribute('y2',f(o.handle.y));
  [...o.corners,o.handle].forEach((p,i)=>{hs[i].setAttribute('cx',f(p.x));hs[i].setAttribute('cy',f(p.y));hs[i].setAttribute('r',f(8*u))})}
-$('stk').addEventListener('click',()=>{if(st.sticker)st.sticker=null;else{st.sticker=newSticker();stkSel=true}syncStk();draw();commit();buzz()});
-$('stkA').addEventListener('input',e=>{if(!st.sticker)return;const v=+e.target.value;st.sticker={...st.sticker,a:v};$('stkAV').textContent=v+'%';draw()});
+/* a change to the layers: select `i`, redraw, record an undo step */
+function layersDone(i){sel=i;syncLayers();draw();commit()}
+function addLayer(kind){if(st.layers.length>=MAX_LAYERS)return;clearTimeout(commitTimer);commit();st.layers=[...st.layers,newLayer(kind,kind==='text'?t('texts')[0]:'')];layersDone(st.layers.length-1);buzz()}
+function removeLayer(){if(!st.layers[sel])return;clearTimeout(commitTimer);commit();st.layers=st.layers.filter((_,i)=>i!==sel);layersDone(-1);buzz()}
+function moveLayer(d){const L=[...st.layers],j=sel+d;if(!L[sel]||!L[j])return;[L[sel],L[j]]=[L[j],L[sel]];st.layers=L;layersDone(j)}
+$('stk').addEventListener('click',()=>addLayer('flag'));
+$('addFlag').addEventListener('click',()=>addLayer('flag'));
+$('addText').addEventListener('click',()=>addLayer('text'));
+$('addSun').addEventListener('click',()=>addLayer('sun'));
+$('lays').addEventListener('click',e=>{const b=e.target.closest('.lay');if(!b||+b.dataset.n===sel)return;clearTimeout(commitTimer);commit();sel=+b.dataset.n;syncLayers()});
+$('layUp').addEventListener('click',()=>moveLayer(1));
+$('layDown').addEventListener('click',()=>moveLayer(-1));
+$('layDup').addEventListener('click',()=>{const k=st.layers[sel];if(!k||st.layers.length>=MAX_LAYERS)return;const L=[...st.layers];L.splice(sel+1,0,moveSticker(k,.04,.04));st.layers=L;layersDone(sel+1);buzz()});
+$('layDel').addEventListener('click',()=>{removeLayer();($('lays').querySelector('.lay')||$('addFlag')).focus()});
+$('stkA').addEventListener('input',e=>{const k=st.layers[sel];if(!k)return;const v=+e.target.value;st.layers[sel]={...k,a:v};$('stkAV').textContent=v+'%';draw()});
 $('stkA').addEventListener('change',()=>commit());
+$('layTxt').addEventListener('input',e=>{const k=st.layers[sel];if(!k||k.kind!=='text')return;st.layers[sel]={...k,text:e.target.value.slice(0,MAX_TEXT)};syncLayers();draw()});
+$('layTxt').addEventListener('change',()=>commit());
+$('swatches').addEventListener('click',e=>{const b=e.target.closest('button'),k=st.layers[sel];if(!b||!k||k.kind!=='text')return;st.layers[sel]={...k,color:b.dataset.c};syncLayers();draw();commit()});
 /* Keyboard: arrow keys move the photo (Shift: larger steps), + and − zoom, 0 fits it. Same limits as dragging and the wheel. */
 function fit(){st.moved=true;Object.assign(st,{zoom:1,ox:0,oy:0});setVal('zoom',100);draw();syncReset();commit()}
 $('fit').addEventListener('click',fit);
 stage.addEventListener('keydown',e=>{if(e.target!==stage||e.ctrlKey||e.metaKey||e.altKey)return;
  const step=e.shiftKey?.05:.01,k=e.key;let z=st.zoom;
- if(st.sticker&&!stkSel&&(k==='s'||k==='S')){e.preventDefault();clearTimeout(commitTimer);commit();stkSel=true;syncStk();return}
- if(st.sticker&&stkSel){let q=st.sticker;const rot=(e.shiftKey?15:5)*Math.PI/180;
+ const L=st.layers,n=L.length;
+ if(k==='s'||k==='S'){if(!n)return;e.preventDefault();clearTimeout(commitTimer);commit();sel=sel<0?n-1:(sel+n-1)%n;syncLayers();return}
+ if(L[sel]){let q=L[sel];const rot=(e.shiftKey?15:5)*Math.PI/180;
   if(k==='ArrowLeft')q=moveSticker(q,-step,0);else if(k==='ArrowRight')q=moveSticker(q,step,0);else if(k==='ArrowUp')q=moveSticker(q,0,-step);else if(k==='ArrowDown')q=moveSticker(q,0,step);
   else if(k==='+'||k==='=')q=scaleSticker(q,1.06);else if(k==='-'||k==='_')q=scaleSticker(q,1/1.06);
   else if(k==='['||k==='{')q=rotateSticker(q,-rot);else if(k===']'||k==='}')q=rotateSticker(q,rot);
-  else if(k==='Delete'||k==='Backspace'){e.preventDefault();st.sticker=null;syncStk();draw();commit();return}
-  else if(k==='Escape'){e.preventDefault();e.stopPropagation();clearTimeout(commitTimer);commit();stkSel=false;syncStk();return}
+  else if(k==='Delete'||k==='Backspace'){e.preventDefault();removeLayer();return}
+  else if(k==='Escape'){e.preventDefault();e.stopPropagation();clearTimeout(commitTimer);commit();sel=-1;syncLayers();return}
   else return;
-  e.preventDefault();st.sticker=q;draw();clearTimeout(commitTimer);commitTimer=setTimeout(commit,400);return}
+  e.preventDefault();st.layers[sel]=q;draw();clearTimeout(commitTimer);commitTimer=setTimeout(commit,400);return}
  if(k==='ArrowLeft')st.ox-=step;else if(k==='ArrowRight')st.ox+=step;else if(k==='ArrowUp')st.oy-=step;else if(k==='ArrowDown')st.oy+=step;
  else if(k==='+'||k==='=')z+=.05;else if(k==='-'||k==='_')z-=.05;else if(k==='0'){e.preventDefault();fit();return}else return;
  e.preventDefault();st.moved=true;st.zoom=Math.min(3,Math.max(1,z));setVal('zoom',Math.round(st.zoom*100));draw();syncReset();clearTimeout(commitTimer);commitTimer=setTimeout(commit,400)});
@@ -332,7 +364,7 @@ $('pngBtn').addEventListener('click',()=>{openSheet(t('picture'));paint();cv.toB
 const hist=new History(()=>snapshot(st));let commitTimer=0;
 function commit(){if(hist.commit())syncHist();keepSoon()}
 function syncHist(){$('undo').disabled=!hist.past.length;$('redo').disabled=!hist.future.length}
-function syncAll(){syncStk();setVal('zoom',Math.round(st.zoom*100));setVal('size',st.size);setVal('alpha',st.alpha);$('txt').value=st.text;$('useText').checked=st.useText;$('txt').disabled=!st.useText;$('enh').checked=st.enhance;syncChips();setStyle(st.style);setAnim(st.anim);syncReset();drawThumbs()}
+function syncAll(){syncLayers();setVal('zoom',Math.round(st.zoom*100));setVal('size',st.size);setVal('alpha',st.alpha);$('txt').value=st.text;$('useText').checked=st.useText;$('txt').disabled=!st.useText;$('enh').checked=st.enhance;syncChips();setStyle(st.style);setAnim(st.anim);syncReset();drawThumbs()}
 function undo(){if(!hist.undo(v=>Object.assign(st,v)))return;syncAll();syncHist();toast(t('undone'));buzz()}
 function redo(){if(!hist.redo(v=>Object.assign(st,v)))return;syncAll();syncHist();toast(t('redone'));buzz()}
 $('undo').addEventListener('click',undo);$('redo').addEventListener('click',redo);
@@ -482,7 +514,7 @@ $('keepDel').addEventListener('click',()=>{$('keep').focus();keepOff().then(()=>
 $('startOver').addEventListener('click',async()=>{
  await forget();pendingVid=null;$('kept').hidden=true;
  if(st.kind==='video')releaseVideo();stripStop();dropUrl(urls.media);urls.media=null;st.media=null;st.kind='';keepName='';
- Object.assign(st,{zoom:1,ox:0,oy:0,sticker:null,moved:false});
+ Object.assign(st,{zoom:1,ox:0,oy:0,layers:[],moved:false});sel=-1;
  $('fileLbl').textContent=t('upload');$('addPill').hidden=false;$('play').hidden=$('mute').hidden=true;$('media').textContent='';
  syncAll();syncExport();hist.reset();syncHist();draw();drawThumbs();
  $('fileLbl').parentNode.focus();toast(t('keepGone'));

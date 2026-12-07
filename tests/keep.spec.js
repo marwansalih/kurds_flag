@@ -211,6 +211,50 @@ for (const how of ['the switch', 'Delete saved edit', 'Start over']) {
   });
 }
 
+test('the layers come back with the edit; an edit kept before layers comes back with its flag sticker', async ({ page }) => {
+  await open(page);
+  await addPhoto(page);
+  await keepOn(page);
+  await page.click('#addFlag');
+  await page.click('#addText');
+  await page.locator('#layTxt').fill('Newroz');
+  await page.locator('#layTxt').blur();
+  await expect.poll(async () => (await savedEdit(page))?.settings?.layers?.[1]?.text, { timeout: 5000 }).toBe('Newroz');
+  await page.reload();
+  await expect(page.locator('#lays .lay')).toHaveCount(2);
+  await expect(page.locator('#lays .lay').first()).toHaveAttribute('aria-label', 'Text: Newroz');
+
+  // The version before layers kept one `sticker` instead of `layers`. Rewrite the saved edit that way, from a page without the app.
+  await page.goto('/icon-192.png');
+  await page.waitForTimeout(500);
+  await page.evaluate(async () => {
+    /** @type {IDBDatabase} */
+    const db = await new Promise((resolve, reject) => {
+      const r = indexedDB.open('kf-edit');
+      r.onsuccess = () => resolve(r.result);
+      r.onerror = () => reject(r.error);
+    });
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction('edit', 'readwrite'),
+        s = tx.objectStore('edit'),
+        g = s.get('current');
+      g.onsuccess = () => {
+        const settings = { ...g.result.settings, sticker: { x: 0.4, y: 0.6, s: 0.3, r: 0, a: 60 } };
+        delete settings.layers;
+        s.put({ ...g.result, settings }, 'current');
+      };
+      tx.oncomplete = resolve;
+      tx.onerror = () => reject(tx.error);
+    });
+    db.close();
+  });
+  await page.goto('/');
+  await expect(page.locator('#lays .lay')).toHaveCount(1);
+  await expect(page.locator('#lays .lay')).toHaveAttribute('aria-label', 'Flag sticker');
+  await page.locator('#lays .lay').click();
+  await expect(page.locator('#stkA')).toHaveValue('60');
+});
+
 test('an edit not used for 30 days is deleted the next time the app opens, without being shown', async ({ page }) => {
   await open(page);
   await addPhoto(page);

@@ -65,7 +65,7 @@
 
 **Migration status:** the planned steps are done. Splitting the remaining wiring further is optional and can happen when a feature needs it.
 
-**Flag sticker (#17):** `src/sticker.js` (strict TypeScript) holds the sticker's transform maths (hit testing, move, resize, rotate) and draws it. `render()` draws it on top of the frame, so every export includes it; the frame thumbnails leave it out. The selection outline and handles are an SVG over the preview, never drawn on the canvas, so they can't appear in exports or recordings. The sticker is part of the undo history, but not of the saved preferences, because its position belongs to the current photo.
+**Layers (#17, #18):** `st.layers` is a list, bottom first, of flag stickers, texts and suns: `{kind, x, y, s, r, a}`, plus `text` and `color` for a text. `src/sticker.js` (strict TypeScript) holds their transform maths (hit testing, move, resize, rotate), their box (a flag is 3:2, a sun square, a text as wide as its words at its font size, so resizing a text changes its font size), checks layers read back from storage (`cleanLayers`), and draws them. `render()` draws every layer in order on top of the frame, so every export includes them; the frame thumbnails leave them out. The pointer picks the selected layer's handles first, then the topmost layer under it, otherwise the photo. The selection outline and handles are an SVG over the preview, never drawn on the canvas, so they can't appear in exports or recordings. The Layers list (a fourth tab on phones) shows the top layer first and acts on the selected one. Layers are part of the undo history and of "Keep my edit" (an edit kept before layers, with one `sticker`, comes back as one flag layer), but not of the saved preferences, because their positions belong to the current photo.
 
 **Trim strip (#19, part 2):** `src/strip.js` (strict TypeScript) reads 8 frames of the clip with a second, muted video element (`grabFrames`), so the preview keeps playing, and draws them across the strip's canvas (`drawStrip`), mirrored in right-to-left languages. The trim is still `vStart` and `vLen`. The two handles are range inputs laid over the strip; `trimTo` keeps 1 s to `MAXVID` between them, moving the other handle along when needed. Reading stops before the clip's object URL is revoked (`stripStop`). The strip is drawn again when it gets a size (a `ResizeObserver`: on phones it starts hidden in the Adjust tab) and when the language changes.
 
@@ -217,7 +217,7 @@ kurds_flag/
 - `Document = { background: Media, frame: FrameRef, layers: Layer[] }`
 - `Layer = Sticker | Text`, each with `{x, y, scale, rotation, opacity, z}`
 
-Rendering iterates layers after the frame. Hit-testing picks the topmost layer under the pointer, otherwise the photo moves. Phase 3 starts with a single flag sticker; the layers panel comes after real use shows the need.
+Rendering iterates layers after the frame. Hit-testing picks the topmost layer under the pointer, otherwise the photo moves. Phase 3 started with a single flag sticker (#17); the layers list followed (#18). As built, the stacking order is the order of `st.layers`, not a `z` field, and the sizes are `s` (see "Layers" above).
 
 **Localisation.** Strings move to one JSON file per language, with the same keys as today. Each language declares `dir`, `lang`, font and digits. Adding Kurmanji means adding `kmr.json` (Latin script, LTR), restored from commit `7f21d33`.
 
