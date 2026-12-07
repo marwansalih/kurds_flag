@@ -63,7 +63,7 @@
     <button class="ib" id="play" type="button" data-ia="a_pause" aria-label="Pause" hidden><svg viewBox="0 0 24 24" fill="currentColor" id="playIco"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
     <button class="ib" id="mute" type="button" data-ia="a_sound" aria-label="Sound" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="muteIco"><path d="M4 9h4l5-4v14l-5-4H4zM17 9l4 6M21 9l-4 6"/></svg></button>
     <button class="ib" id="cmp" type="button" data-ia="a_cmp" aria-label="Hold to compare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18M5 6h4v12H5zM15 6h4v12h-4z"/></svg></button>
-    <button class="ib" id="stk" type="button" data-ia="sticker" aria-label="Flag sticker" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 21V4"/><path d="M5 4h13l-2.5 4.5L18 13H5"/></svg></button>
+    <button class="ib" id="stk" type="button" data-ia="addFlag" aria-label="Add flag sticker"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 21V4"/><path d="M5 4h13l-2.5 4.5L18 13H5"/></svg></button>
     <button class="ib" id="crop" type="button" data-ia="a_crop" aria-label="Round or square"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><rect x="3" y="3" width="18" height="18" rx="2" stroke-dasharray="3 3"/></svg></button>
    </div>
  </section>
@@ -80,6 +80,7 @@
    <button class="tab" role="tab" id="tab-frame" aria-controls="sec-frame" tabindex="0" data-t="frame" aria-selected="true" data-i="frame">Frame</button>
    <button class="tab" role="tab" id="tab-adjust" aria-controls="sec-adjust" tabindex="-1" data-t="adjust" aria-selected="false" data-i="adjust">Adjust</button>
    <button class="tab" role="tab" id="tab-text" aria-controls="sec-text" tabindex="-1" data-t="text" aria-selected="false" data-i="text">Text</button>
+   <button class="tab" role="tab" id="tab-layers" aria-controls="sec-layers" tabindex="-1" data-t="layers" aria-selected="false" data-i="layers">Layers</button>
   </div>
   <div class="sec on" data-tab="frame" id="sec-frame" role="tabpanel" aria-labelledby="tab-frame">
    <div class="sh"><h2 data-i="frame">Frame</h2><label class="sw"><input id="anim" type="checkbox"> <span data-i="animate">Animate</span></label></div>
@@ -89,7 +90,6 @@
    <div class="sh solo"><h2 data-i="adjust">Adjust</h2></div>
    <div class="sh enh" id="enhRow"><label class="sw"><input id="enh" type="checkbox"> <span data-i="enhance">Enhance photo</span></label></div>
    <div class="row"><label for="alpha" data-i="alpha">Flag strength</label><input id="alpha" type="range" min="15" max="100" value="100"><output id="alphaV">100%</output></div>
-   <div class="row" id="stkRow" hidden><label for="stkA" data-i="stkA">Sticker strength</label><input id="stkA" type="range" min="15" max="100" value="100"><output id="stkAV">100%</output></div>
    <div class="row"><label for="size" data-i="size">Frame size</label><input id="size" type="range" min="5" max="20" value="10"><output id="sizeV">10%</output></div>
    <div class="row"><label for="zoom" data-i="zoom">Zoom</label><input id="zoom" type="range" min="100" max="300" value="100"><output id="zoomV">100%</output></div>
    <div class="row" id="speedRow" hidden><label for="speed" data-i="speed">Speed</label><input id="speed" type="range" min="25" max="200" value="100"><output id="speedV">100%</output></div>
@@ -104,6 +104,17 @@
    <div class="sh"><h2 data-i="text">Text</h2><label class="sw"><input id="useText" type="checkbox" checked> <span data-i="showText">Show text</span></label></div>
    <div class="chips" id="chips"></div>
    <input id="txt" type="text" maxlength="36" aria-label="Text" dir="auto">
+  </div>
+  <div class="sec" data-tab="layers" id="sec-layers" role="tabpanel" aria-labelledby="tab-layers">
+   <div class="sh solo"><h2 data-i="layers">Layers</h2></div>
+   <div class="adds"><button class="btn" id="addFlag" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-i="addFlag">Add flag sticker</span></button><button class="btn" id="addText" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-i="addText">Add text</span></button><button class="btn" id="addSun" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-i="addSun">Add sun</span></button></div>
+   <p class="note" id="layHint" data-i="layHint">Add a flag sticker, a text or the sun, then drag it on the picture.</p>
+   <ul class="lays" id="lays" aria-labelledby="tab-layers"></ul>
+   <div class="layed" id="layEd" hidden>
+    <div class="lacts"><button class="ib" id="layUp" type="button" data-ia="up" aria-label="Bring forward"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button><button class="ib" id="layDown" type="button" data-ia="down" aria-label="Send back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button><button class="ib" id="layDup" type="button" data-ia="dup" aria-label="Duplicate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V4H4v12h4"/></svg></button><button class="ib" id="layDel" type="button" data-ia="del" aria-label="Delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></div>
+    <div class="row" id="stkRow"><label for="stkA" data-i="layA">Strength</label><input id="stkA" type="range" min="15" max="100" value="100"><output id="stkAV">100%</output></div>
+    <div class="laytext" id="layTextEd" hidden><input id="layTxt" type="text" maxlength="36" dir="auto" data-ia="layTxt" aria-label="Layer text"><div class="swatches"><span id="colorL" data-i="color">Colour</span><div id="swatches" role="group" aria-labelledby="colorL"><button type="button" data-c="white" data-ia="cWhite" aria-label="White" aria-pressed="true"></button><button type="button" data-c="gold" data-ia="cGold" aria-label="Gold" aria-pressed="false"></button><button type="button" data-c="red" data-ia="cRed" aria-label="Red" aria-pressed="false"></button><button type="button" data-c="green" data-ia="cGreen" aria-label="Green" aria-pressed="false"></button></div></div></div>
+   </div>
   </div>
   <div class="sec ex">
    <div class="export">

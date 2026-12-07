@@ -8,7 +8,7 @@ Add the Kurdistan flag to a profile picture or video: https://marwansalih.github
 - Share sizes: the Story sheet also makes a 4:5 post (1080 × 1350) and a Facebook cover (1640 × 624)
 - Undo (button or Ctrl+Z), Enhance photo switch
 - Flag strength slider (15–100%)
-- Flag sticker: place a flag anywhere on the picture, then move, resize, rotate and fade it (drag, pinch, corner and rotate handles, or the keyboard); it is in every export
+- Layers: add flag stickers, your own texts in the flag's colours, and suns; move, resize, rotate and fade each one (drag, pinch, corner and rotate handles, or the keyboard) and change their order in the Layers list; they are in every export
 - Upload a video: the frame is added to the clip, with sound. A trim strip shows pictures of the clip with start and end handles (up to 60 s kept)
 - Video sizes: Profile (1080 square), Story (1080 × 1920, the moving picture in the Story layout) or Small (720 square, lighter for slower phones), with the time it takes shown before recording
 - Faces are centred automatically after a photo upload (runs on the device)

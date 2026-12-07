@@ -13,7 +13,7 @@ import { isLang } from './i18n.js';
  * @property {number} speed @property {number} t @property {boolean} anim @property {boolean} useText @property {string} text
  * @property {boolean} compare @property {boolean} muted @property {number} vStart @property {number} vLen
  * @property {boolean} moved the user has placed the photo, so face centring must not move it
- * @property {import('./sticker.js').Sticker | null} sticker the flag sticker (issue #17), or null
+ * @property {import('./sticker.js').Sticker[]} layers flag stickers, texts and suns over the picture (issues #17, #18), bottom first
  * @property {'square' | 'vertical' | 'small'} vsize the video size (issue #19): 1080 square, 1080 × 1920 Story, or 720 square
  * @property {boolean} keep "Keep my edit on this device" is on (issue #23)
  */
@@ -40,7 +40,7 @@ export function createState() {
     vStart: 0,
     vLen: 15,
     moved: false,
-    sticker: null,
+    layers: [],
     vsize: 'square',
     keep: false,
   };
@@ -129,7 +129,7 @@ export const snapshot = (st) =>
     useText: st.useText,
     anim: st.anim,
     enhance: st.enhance,
-    sticker: st.sticker,
+    layers: st.layers,
   });
 
 /** Undo and redo over snapshots, at most `max` steps back. A new change clears the redo steps. */

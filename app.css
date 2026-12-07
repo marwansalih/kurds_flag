@@ -171,3 +171,20 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:8px 16px 28px}
 .strip input[type=range]:focus-visible::-moz-range-thumb{outline:3px solid var(--sel);outline-offset:1px}
 .tt{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mut);margin-bottom:4px}
 .tt output{color:var(--ink);font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
+/* Layers (issue #18): add buttons, the list (top layer first) and the selected layer's controls; fits a 360 px phone */
+.adds{display:flex;flex-wrap:wrap;gap:8px}
+.adds .btn{flex:1 1 auto;padding:0 12px}
+.lays{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+.lays:empty,.layed[hidden],.laytext[hidden],.note[hidden]{display:none}
+.lay{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:0 12px;border:1px solid var(--edge);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-size:14px;text-align:start;cursor:pointer}
+.lay svg{width:20px;height:20px;flex:none}
+.lay span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lay[aria-pressed=true]{border-color:var(--sel);box-shadow:inset 0 0 0 1px var(--sel);font-weight:600}
+.layed{margin-top:10px;padding-top:10px;border-top:1px solid var(--edge);display:grid;gap:10px}
+.lacts{display:flex;flex-wrap:wrap;gap:8px}
+.laytext{display:grid;gap:8px}
+.swatches{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;font-size:14px}
+#swatches{display:flex;gap:8px}
+#swatches button{width:40px;height:40px;border-radius:50%;border:2px solid var(--edge);cursor:pointer;padding:0}
+#swatches button[aria-pressed=true]{outline:3px solid var(--sel);outline-offset:2px}
+#swatches [data-c=white]{background:#fff}#swatches [data-c=gold]{background:#FEBD11}#swatches [data-c=red]{background:#ED2024}#swatches [data-c=green]{background:#278E43}

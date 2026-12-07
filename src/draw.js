@@ -151,11 +151,30 @@ function cached(m, k, make, max) {
   return v;
 }
 
+/** @type {Map<string, number>} */
+const widths = new Map();
+/** @type {Ctx | null} */
+let measurer = null;
+/** The width of a line of text at 100 px, plus 0.3 em of margin (cached). @param {string} text */
+export function textWidth(text) {
+  return cached(
+    widths,
+    text,
+    () => {
+      const m = measurer || (measurer = ctx2d(canvas(1, 1)));
+      m.font = font(100);
+      return m.measureText(text).width + 30;
+    },
+    64,
+  );
+}
+
 /** Forgets drawn text and flags, e.g. after a font loads or the language changes. */
 export function clearTextCaches() {
   flags.clear();
   strips.clear();
   arcs.clear();
+  widths.clear();
 }
 
 /** @param {number} fs @param {string} text @param {string} col @param {string} [stroke] */
