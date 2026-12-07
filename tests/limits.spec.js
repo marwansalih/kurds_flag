@@ -134,7 +134,13 @@ test('a video over 60 seconds is accepted with a note and at most 60 s used', as
   await page.setInputFiles('#file', path.join(FIX, 'clip-90s.webm'));
   await expect(page.locator('#media')).toContainText('clip-90s.webm');
   await expectToast(page, 'vMax');
-  expect(Number(await page.locator('#vLen').getAttribute('max'))).toBeLessThanOrEqual(60);
+  // Dragging the end handle near the end keeps 60 s: the start moves along.
+  await page.locator('#vEnd').fill('89');
+  const start = Number(await page.locator('#vStart').inputValue()),
+    end = Number(await page.locator('#vEnd').inputValue());
+  expect(end).toBeGreaterThan(85);
+  expect(end - start).toBeLessThanOrEqual(60.05);
+  await expect(page.locator('#vLenV')).toHaveText('60 s');
 });
 
 test('files without a type are recognised from their contents', async ({ page }) => {
