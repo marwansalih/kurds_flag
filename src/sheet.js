@@ -16,6 +16,8 @@ export function createSheet() {
     msg = el('ovMsg'),
     next = el('next'),
     sizes = el('sizes'),
+    vsizes = el('vsizes'),
+    rec = /** @type {HTMLButtonElement} */ (el('ovRec')),
     close = /** @type {HTMLButtonElement} */ (el('ovClose')),
     save = /** @type {HTMLButtonElement} */ (el('ovSave')),
     img = /** @type {HTMLImageElement} */ (el('ovImg')),
@@ -81,9 +83,38 @@ export function createSheet() {
       vid.hidden = true;
       next.hidden = true;
       sizes.hidden = true;
+      vsizes.hidden = true;
+      rec.hidden = true;
+      save.hidden = false;
       close.textContent = cancellable ? t('cancel') : t('close');
       progress(0);
       close.focus();
+    },
+    /**
+     * The video set-up (issue #19): the size choice, a still preview and the time it takes, with Record.
+     * Nothing records until Record is pressed. @param {string} title @param {string} text
+     */
+    setup(title, text) {
+      if (!ov.classList.contains('on')) opener = document.activeElement;
+      el('ovT').textContent = title;
+      ov.classList.add('on');
+      done();
+      vid.hidden = true;
+      next.hidden = true;
+      sizes.hidden = true;
+      vsizes.hidden = false;
+      save.hidden = true;
+      rec.hidden = false;
+      close.textContent = t('close');
+      msg.textContent = text;
+      rec.focus();
+    },
+    /** A still preview in the set-up: round for a profile video, tall for a Story. @param {string} url @param {boolean} tall */
+    preview(url, tall) {
+      img.hidden = false;
+      img.src = url;
+      img.classList.toggle('tall', tall);
+      img.classList.remove('post', 'cover');
     },
     /**
      * Shows a finished export. The share images (Story, post, cover) also show the size switcher.

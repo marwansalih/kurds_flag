@@ -133,11 +133,12 @@
  <div class="sheet">
   <strong id="ovT"></strong>
   <div class="sizes" id="sizes" role="group" data-ia="a_sizes" aria-label="Image size" hidden><button type="button" data-k="story" data-i="story" aria-pressed="true">Story</button><button type="button" data-k="post" data-i="post" aria-pressed="false">Post</button><button type="button" data-k="cover" data-i="cover" aria-pressed="false">Facebook cover</button></div>
+  <div class="sizes" id="vsizes" role="group" data-ia="a_vsizes" aria-label="Video size" hidden><button type="button" data-v="square" aria-pressed="true"><span data-i="vProfile">Profile</span><small>1080</small></button><button type="button" data-v="vertical" aria-pressed="false"><span data-i="story">Story</span><small>1080 × 1920</small></button><button type="button" data-v="small" aria-pressed="false"><span data-i="vSmall">Small</span><small>720</small></button></div>
   <img id="ovImg" alt="">
   <video id="ovVid" muted loop autoplay playsinline hidden></video>
   <div class="bar" id="bar" role="progressbar" aria-labelledby="ovT" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden><i id="barI"></i></div>
   <p id="ovMsg" role="status"></p>
-  <div class="acts"><button class="btn" id="ovClose" type="button"></button><button class="btn pri" id="ovSave" type="button" data-i="save">Save</button></div>
+  <div class="acts"><button class="btn" id="ovClose" type="button"></button><button class="btn pri" id="ovRec" type="button" data-i="record" hidden>Record</button><button class="btn pri" id="ovSave" type="button" data-i="save">Save</button></div>
   <div class="next" id="next" hidden>
    <strong data-i="nextT">Now set it as your profile picture</strong>
    <div class="acts"><a class="btn ig" href="https://www.instagram.com/accounts/edit/" target="_blank" rel="noopener">Instagram</a><a class="btn fb" href="https://www.facebook.com/me" target="_blank" rel="noopener">Facebook</a></div>

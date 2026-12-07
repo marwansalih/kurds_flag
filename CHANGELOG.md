@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Added (video sizes, #19 part 1)
+- **Video** now opens a short set-up before recording. It shows the size, a still preview and how long it takes ("Takes about 5 seconds"). **Record** starts it.
+  - **Sizes:** **Profile** (1080 × 1080, as before), **Story** (1080 × 1920: the moving picture in the Story layout, for Stories, Reels and WhatsApp status) and **Small** (720 × 720, lighter for slower phones).
+  - **Remembered:** the chosen size is kept on this device, with the other settings.
+  - **Time estimate:** videos still record in real time, so the estimate is the clip's length, or two loops of the animation, plus about a second.
+- New texts in all five languages; the Kurdish and Arabic wording is part of the native-speaker review (#14).
+- **Changed:** making a video now takes one more tap, Record.
+- The service worker is now v21.
+
 ### Added (Kurmanji, #22)
 - **Kurmanji in Latin script** is the fifth language. The language menu is now: Sorani, Badini, Kurmanji, Arabic, English.
   - 58 texts come back from the earlier Kurmanji version (commit `7f21d33`). The other 47 are new and need a native-speaker review (#14).

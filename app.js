@@ -1,14 +1,14 @@
 // Kurdistan Flag Frame: the app (moved out of index.html, issue #15).
 // Loaded as an ES module: strict mode, runs after the page is parsed.
 // Constants, translations, drawing, frames, media, export, state, the Story and the result sheet are modules in src/; the rest moves there step by step (see ARCHITECTURE.md).
-import { S, PERIOD, MAXVID, SITE, STYLES, SPECIAL, DEF, LIM } from './src/constants.js';
+import { S, PERIOD, MAXVID, SITE, STYLES, SPECIAL, DEF, LIM, TAU } from './src/constants.js';
 import { loadStrings, t, lang, setLang, isRtl, allTexts, HTML_LANG } from './src/i18n.js';
 import { clearTextCaches } from './src/draw.js';
 import { overlayFrame } from './src/frames.js';
 import { CAN_FILTER, mediaSize, drawMedia, faceFocus, sniff, probeVideo, loadImage } from './src/media.js';
 import { gifEncoder, recType, inspectVideo } from './src/export.js';
 import { createState, loadPrefs, applyPrefs, savePrefs, detectLang, seasonal, snapshot, History } from './src/state.js';
-import { renderShare } from './src/story.js';
+import { renderShare, layout } from './src/story.js';
 import { createSheet } from './src/sheet.js';
 import { newSticker, moveSticker, scaleSticker, rotateSticker, stickerOutline, hitSticker, dragHandle, drawSticker } from './src/sticker.js';
 
@@ -40,7 +40,7 @@ function render(c,s,style,T,showText,bare,thumb){
 /* draw() asks for a redraw on the next animation frame (at most one per frame); paint() redraws now. */
 let need=false;
 function draw(){need=true}
-function paint(){need=false;render(ctx,S,st.style,st.t,st.useText,st.compare);syncStkUi()}
+function paint(){need=false;render(ctx,S,st.style,st.t,st.useText,st.compare);syncStkUi();if(recFrame)recFrame()}
 function drawThumbs(){qsa('.sty canvas').forEach(cn=>render(cn.getContext('2d'),cn.width,cn.parentNode.dataset.s,.2,false,false,true))}
 
 /* UI */
@@ -233,7 +233,7 @@ stage.addEventListener('keydown',e=>{if(e.target!==stage||e.ctrlKey||e.metaKey||
 stage.addEventListener('wheel',e=>{e.preventDefault();st.moved=true;st.zoom=Math.min(3,Math.max(1,st.zoom-Math.sign(e.deltaY)*.08));setVal('zoom',Math.round(st.zoom*100));draw();syncReset();clearTimeout(commitTimer);commitTimer=setTimeout(commit,400)},{passive:false});
 
 /* export */
-let result=null,busy=false,cancelRec=null;
+let result=null,busy=false,cancelRec=null,recFrame=null;
 /* result sheet: src/sheet.js (focus moves in on open, Tab stays inside, focus returns to the opener) */
 const sheet=createSheet();
 function openSheet(title){sheet.open(title,busy)}
@@ -298,15 +298,34 @@ $('gifBtn').addEventListener('click',async()=>{
  }catch(e){if(cancelled)return;end();sheet.fail(t('eGif'))}
 });
 function canRec(){return !!(cv.captureStream&&recType())}
-$('vidBtn').addEventListener('click',async()=>{
- if(busy)return;const type=recType(),isVid=st.kind==='video';
- const stream=cv.captureStream(30);
+/* video (issue #19): Video opens a set-up with the size, a still preview and the time it takes; Record records in real time.
+   Story (1080 × 1920) puts the moving picture in the Story layout; Small (720) is lighter for slower phones. */
+const VSIZES={square:[1080,1080],vertical:[1080,1920],small:[720,720]};
+/* the recording lasts the clip's length, or two loops of the animation (at most 8 s); about a second more to seek and finish */
+const vidDur=()=>st.kind==='video'?st.vLen:Math.min(8,2*PERIOD/(st.speed/100));
+const vidEta=()=>Math.max(1,Math.round(vidDur()+1));
+/* the canvas a non-square size records, and how to redraw it from the preview */
+function recCanvas(size){const [W,H]=VSIZES[size]||VSIZES.square,o=document.createElement('canvas');o.width=W;o.height=H;const x=/** @type {CanvasRenderingContext2D} */(o.getContext('2d'));
+ if(size==='vertical'){const bg=renderShare('story',()=>{}),L=layout('story',isRtl());
+  return{o,draw:()=>{x.drawImage(bg,0,0);x.save();x.beginPath();x.arc(L.cx,L.cy,L.r,0,TAU);x.clip();x.drawImage(cv,L.cx-L.r,L.cy-L.r,2*L.r,2*L.r);x.restore()}}}
+ return{o,draw:()=>x.drawImage(cv,0,0,W,H)}}
+function syncVsize(){qsa('#vsizes button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===st.vsize)))}
+/* the still preview in the set-up: the first frame at the chosen size */
+function vidPreview(){paint();const r=recCanvas(st.vsize);r.draw();const p=document.createElement('canvas'),k=Math.min(1,480/r.o.height);p.width=Math.round(r.o.width*k);p.height=Math.round(r.o.height*k);
+ /** @type {CanvasRenderingContext2D} */(p.getContext('2d')).drawImage(r.o,0,0,p.width,p.height);sheet.preview(p.toDataURL('image/jpeg',.85),st.vsize==='vertical')}
+$('vidBtn').addEventListener('click',()=>{if(busy)return;sheet.setup(t('video'),t('eta').replace('{n}',String(vidEta())));syncVsize();vidPreview()});
+qsa('#vsizes button').forEach(b=>b.addEventListener('click',()=>{const v=/** @type {any} */(b).dataset.v;if(!VSIZES[v])return;st.vsize=v;save();syncVsize();vidPreview()}));
+$('ovRec').addEventListener('click',()=>{record()});
+async function record(){
+ if(busy)return;const type=recType(),isVid=st.kind==='video',size=st.vsize in VSIZES?st.vsize:'square';
+ const rc=size==='square'?null:recCanvas(size);if(rc){rc.draw();recFrame=rc.draw}
+ const stream=(rc?rc.o:cv).captureStream(30);
  if(isVid&&ensureAudio()){await actx.resume().catch(()=>{});mdest.stream.getAudioTracks().forEach(x=>stream.addTrack(x))}
- const endStream=()=>stream.getTracks().forEach(x=>{stream.removeTrack(x);if(x.kind==='video')x.stop()});
- let rec;try{rec=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:8e6})}catch(e){endStream();openSheet(t('video'));sheet.done();sheet.message(t('eRec'));return}
+ const endStream=()=>{recFrame=null;stream.getTracks().forEach(x=>{stream.removeTrack(x);if(x.kind==='video')x.stop()})};
+ let rec;try{rec=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:size==='vertical'?10e6:size==='small'?4e6:8e6})}catch(e){endStream();openSheet(t('video'));sheet.done();sheet.message(t('eRec'));return}
  busy=true;openSheet(t('video'));sheet.message((isVid?t('recClip'):t('recording'))+(/mp4/.test(type)?'':' '+t('wCompat')));
  const parts=[];let stopped=false,cancelled=false,failed=false;rec.ondataavailable=e=>{if(e.data.size)parts.push(e.data)};
- const dur=isVid?st.vLen:Math.min(8,2*PERIOD/(st.speed/100)),end=st.vStart+dur;
+ const dur=vidDur(),end=st.vStart+dur;
  const stop=()=>{if(stopped)return;stopped=true;rec.stop();if(isVid){vid.play().catch(()=>{});syncPlay()}};
  cancelRec=()=>{cancelled=true;stop()};
  rec.onerror=()=>{failed=true;stop()};
@@ -314,13 +333,13 @@ $('vidBtn').addEventListener('click',async()=>{
  rec.onstop=async()=>{endStream();busy=false;cancelRec=null;if(cancelled){sheet.hide();return}
   const blob=new Blob(parts,{type:type.split(';')[0]});
   if(failed||!blob.size){sheet.fail(t('eRecFail'));return}
-  const v=await inspectVideo(blob);ready(new Blob(parts,{type:v.mime}),'kurdistan-'+(isVid?'video':'profile')+'.'+v.ext,'video');
+  const v=await inspectVideo(blob);ready(new Blob(parts,{type:v.mime}),'kurdistan-'+(size==='vertical'?'story':isVid?'video':'profile')+'.'+v.ext,'video');
   if(!v.compat)sheet.message(t('rVid')+' '+t('wCompat'))};
  if(isVid){vid.pause();vid.currentTime=st.vStart;await /** @type {Promise<void>} */(new Promise(r=>{vid.onseeked=()=>{vid.onseeked=null;r()};setTimeout(r,800)}));vid.onended=stop;if(!begin())return;await vid.play().catch(()=>{});syncPlay()}
  else{st.t=0;if(!begin())return}
  const t0=performance.now();
  const tick=()=>{if(stopped)return;const p=isVid?(vid.currentTime-st.vStart)/dur:(performance.now()-t0)/1000/dur;sheet.progress(p);if(p>=1||(isVid&&vid.currentTime>=end-.03))stop();else requestAnimationFrame(tick)};requestAnimationFrame(tick);
-});
+}
 
 let last=performance.now();
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;

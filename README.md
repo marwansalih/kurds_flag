@@ -10,6 +10,7 @@ Add the Kurdistan flag to a profile picture or video: https://marwansalih.github
 - Flag strength slider (15–100%)
 - Flag sticker: place a flag anywhere on the picture, then move, resize, rotate and fade it (drag, pinch, corner and rotate handles, or the keyboard); it is in every export
 - Upload a video: the frame is added to the clip, with start/length trimming (up to 60 s) and sound
+- Video sizes: Profile (1080 square), Story (1080 × 1920, the moving picture in the Story layout) or Small (720 square, lighter for slower phones), with the time it takes shown before recording
 - Faces are centred automatically after a photo upload (runs on the device)
 - Share sheet after saving: open Instagram or Facebook, or challenge a friend
 - Live "profiles framed" counter from GoatCounter (`kurdsflag`), no cookies. See [PRIVACY.md](PRIVACY.md)

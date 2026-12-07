@@ -1,7 +1,7 @@
 // @ts-check
 // Issue #2: object URLs, capture-stream tracks and video decoders must be released.
 const path = require('node:path');
-const { test, expect, open, FIX, setAnimate, exportFile } = require('./helpers');
+const { test, expect, open, FIX, setAnimate, exportFile, startVideo } = require('./helpers');
 
 // Counts live object URLs.
 const PATCH = () => {
@@ -84,7 +84,7 @@ test('no canvas capture track stays live after a video export', async ({ page })
 
 test('no canvas capture track stays live after a cancelled export', async ({ page }) => {
   await setAnimate(page, true);
-  await page.click('#vidBtn');
+  await startVideo(page);
   await expect(page.locator('#ov')).toHaveClass(/\bon\b/);
   await page.waitForTimeout(500);
   await page.click('#ovClose'); // "Cancel" while recording
@@ -111,7 +111,7 @@ test('clip sound still works for a second export', async ({ page }) => {
           window.MediaRecorder.isTypeSupported = orig.isTypeSupported;
         }),
     );
-    await page.click('#vidBtn');
+    await startVideo(page);
     expect(await audio).toEqual(['live']);
     await expect(page.locator('#ovSave')).toBeEnabled({ timeout: 45_000 });
     await page.click('#ovClose');
