@@ -146,3 +146,4 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:8px 16px 28px}
 @media(max-width:359px){header{gap:6px;padding-inline:12px}header>svg{width:30px;height:30px}header h1{font-size:14px}.lang{font-size:13px;padding-inline:30px 10px}.langw svg{inset-inline-start:8px}}
 @media(max-width:300px){header>svg{display:none}}
 @media(prefers-reduced-motion:reduce){.mask,.sw input,.sw input::after,.toast{transition:none}}
+#perf{position:fixed;left:8px;bottom:8px;z-index:50;padding:4px 8px;border-radius:6px;background:rgba(0,0,0,.78);color:#fff;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;direction:ltr;pointer-events:none}

@@ -341,6 +341,14 @@ async function record(){
  const tick=()=>{if(stopped)return;const p=isVid?(vid.currentTime-st.vStart)/dur:(performance.now()-t0)/1000/dur;sheet.progress(p);if(p>=1||(isVid&&vid.currentTime>=end-.03))stop();else requestAnimationFrame(tick)};requestAnimationFrame(tick);
 }
 
+/* speed readout for testing on phones (issue #12): open the app with ?perf. Over the last 120 frames it shows the median
+   time of one redraw, the frame rate, and the share of slow frames (more than 1.5 times the usual time between frames). */
+const meter=new URLSearchParams(location.search).has('perf')?(()=>{
+ const el=document.createElement('div');el.id='perf';el.setAttribute('aria-hidden','true');document.body.append(el);
+ const ds=[],gs=[],med=a=>{const b=[...a].sort((x,y)=>x-y);return b[b.length>>1]||0};let prev=0,shown=0;
+ return(now,ms)=>{if(prev)gs.push(now-prev);prev=now;if(ms>=0)ds.push(ms);if(gs.length>120)gs.shift();if(ds.length>120)ds.shift();
+  if(now-shown<500)return;shown=now;const g=med(gs),slow=gs.filter(x=>x>g*1.5).length;
+  el.textContent=`${st.style} · draw ${med(ds).toFixed(1)} ms · ${g?Math.round(1e3/g):0} fps · ${Math.round(100*slow/Math.max(1,gs.length))}% slow`}})():null;
 let last=performance.now();
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function loop(now){const dt=Math.min(.1,(now-last)/1000);last=now;let dirty=false;
@@ -349,7 +357,8 @@ function loop(now){const dt=Math.min(.1,(now-last)/1000);last=now;let dirty=fals
   if(!busy&&!vid.paused&&(vid.currentTime>=st.vStart+st.vLen||vid.currentTime<st.vStart-.2||vid.ended)){vid.currentTime=st.vStart;if(vid.paused)vid.play().catch(()=>{})}
   if(!vid.paused)dirty=true;
  }
- if(dirty||need)paint();requestAnimationFrame(loop)}
+ let ms=-1;if(dirty||need){const s=performance.now();paint();ms=performance.now()-s}
+ if(meter)meter(now,ms);requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 vid.addEventListener('ended',()=>{if(!busy){vid.currentTime=st.vStart;vid.play().catch(()=>{})}});
 

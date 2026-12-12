@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Added (speed readout, #12)
+- Opening the app with `?perf` at the end of the address shows a small readout in the corner: the median redraw time, the frame rate and the share of slow frames. It's for measuring Flag and Sash on real phones (#7), the last open part of #12. Without `?perf` nothing changes.
+- The service worker is now v22.
+
 ### Added (video sizes, #19 part 1)
 - **Video** now opens a short set-up before recording. It shows the size, a still preview and how long it takes ("Takes about 5 seconds"). **Record** starts it.
   - **Sizes:** **Profile** (1080 × 1080, as before), **Story** (1080 × 1920: the moving picture in the Story layout, for Stories, Reels and WhatsApp status) and **Small** (720 × 720, lighter for slower phones).
