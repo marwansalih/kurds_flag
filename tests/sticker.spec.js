@@ -1,5 +1,6 @@
 // @ts-check
 // Issue #17: the flag sticker. Transform maths, mouse, touch and keyboard, undo, and every export.
+// Since layers (issue #18) the toolbar button adds a flag sticker each time; Delete, or the Delete button of the Layers list, removes it.
 const { test, expect, open, exportFile } = require('./helpers');
 
 const S = 1080;
@@ -91,7 +92,8 @@ test('add, move, resize, rotate, fade, deselect and remove with the mouse; the p
   await open(page);
   await expect(page.locator('#stkRow')).toBeHidden();
   await page.click('#stk');
-  await expect(page.locator('#stk')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#lays .lay')).toHaveCount(1);
+  await expect(page.locator('#lays .lay')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#stkRow')).toBeVisible();
   let o = await outline(page);
   expect(o).not.toBeNull();
@@ -142,14 +144,15 @@ test('add, move, resize, rotate, fade, deselect and remove with the mouse; the p
   await drag(page, far, { x: far.x + 40, y: far.y - 30 });
   await expect(page.locator('#fit')).toBeEnabled();
   expect(await outline(page)).toBeNull();
-  await expect(page.locator('#stage')).toHaveAttribute('aria-label', /S selects the flag sticker/);
+  await expect(page.locator('#stage')).toHaveAttribute('aria-label', /S selects a layer/);
+  await expect(page.locator('#lays .lay')).toHaveAttribute('aria-pressed', 'false');
 
-  // Clicking the sticker selects it again; the toolbar button removes it.
+  // Clicking the sticker selects it again; the Delete button of the Layers list removes it.
   const back = await toPage(page, o2.cx, o2.cy);
   await page.mouse.click(back.x, back.y);
   expect(await outline(page)).not.toBeNull();
-  await page.click('#stk');
-  await expect(page.locator('#stk')).toHaveAttribute('aria-pressed', 'false');
+  await page.click('#layDel');
+  await expect(page.locator('#lays .lay')).toHaveCount(0);
   await expect(page.locator('#stkRow')).toBeHidden();
   expect(await outline(page)).toBeNull();
 });
@@ -197,9 +200,9 @@ test('keyboard: the sticker keys, Escape back to the photo, S to select, Delete 
   // Delete removes it, and undo brings it back.
   await page.locator('#stage').focus();
   await page.keyboard.press('Delete');
-  await expect(page.locator('#stk')).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('#lays .lay')).toHaveCount(0);
   await page.click('#undo');
-  await expect(page.locator('#stk')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#lays .lay')).toHaveCount(1);
 });
 
 test.describe('touch', () => {

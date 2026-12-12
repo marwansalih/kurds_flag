@@ -100,23 +100,23 @@ for (const [lang, next, prev] of [
     await page.setViewportSize({ width: 390, height: 844 });
     await page.selectOption('#lang', lang);
     const tabIndexes = () => page.locator('.tab').evaluateAll((t) => t.map((x) => /** @type {HTMLElement} */ (x).tabIndex));
-    expect(await tabIndexes()).toEqual([0, -1, -1]);
+    expect(await tabIndexes()).toEqual([0, -1, -1, -1]);
     await page.focus('#tab-frame');
     await page.keyboard.press(next);
     await expect(page.locator('#tab-adjust')).toBeFocused();
     await expect(page.locator('#tab-adjust')).toHaveAttribute('aria-selected', 'true');
     await expect(page.locator('#sec-adjust')).toBeVisible();
     await expect(page.locator('#sec-frame')).toBeHidden();
-    expect(await tabIndexes()).toEqual([-1, 0, -1]);
+    expect(await tabIndexes()).toEqual([-1, 0, -1, -1]);
     await page.keyboard.press('End');
-    await expect(page.locator('#tab-text')).toBeFocused();
+    await expect(page.locator('#tab-layers')).toBeFocused();
     await page.keyboard.press(next); // wraps around
     await expect(page.locator('#tab-frame')).toBeFocused();
     await page.keyboard.press(prev);
-    await expect(page.locator('#tab-text')).toBeFocused();
+    await expect(page.locator('#tab-layers')).toBeFocused();
     await page.keyboard.press('Home');
     await expect(page.locator('#tab-frame')).toHaveAttribute('aria-selected', 'true');
-    for (const t of ['frame', 'adjust', 'text']) await expect(page.locator(`#sec-${t}`)).toHaveAttribute('aria-labelledby', `tab-${t}`);
+    for (const t of ['frame', 'adjust', 'text', 'layers']) await expect(page.locator(`#sec-${t}`)).toHaveAttribute('aria-labelledby', `tab-${t}`);
   });
 }
 

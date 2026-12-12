@@ -126,8 +126,10 @@ for (const lang of Object.keys(LANGS)) {
       expect(await axe(page), 'desktop layout').toEqual([]);
       // Phone layout: the controls are split into tabs, and only the open one is checked by axe.
       await page.setViewportSize({ width: 390, height: 844 });
-      for (const tab of ['frame', 'adjust', 'text']) {
+      for (const tab of ['frame', 'adjust', 'text', 'layers']) {
         await page.click(`.tab[data-t=${tab}]`);
+        // The Layers tab with a text layer, so its list, buttons and colours are checked too.
+        if (tab === 'layers') await page.click('#addText');
         expect(await axe(page), `phone layout, ${tab} tab`).toEqual([]);
       }
     });
