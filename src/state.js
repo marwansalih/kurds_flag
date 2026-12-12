@@ -1,6 +1,7 @@
 // @ts-check
 // App state, saved preferences and undo history (issue #15, step 7). Checked by TypeScript in strict mode.
-// Preferences are small settings only (style, sizes, text, language); photos and videos are never stored.
+// Preferences are small settings only (style, sizes, text, language); photos and videos are never stored here.
+// The opt-in saved edit (issue #23) is in src/keep.js.
 import { isLang } from './i18n.js';
 
 /**
@@ -14,6 +15,7 @@ import { isLang } from './i18n.js';
  * @property {boolean} moved the user has placed the photo, so face centring must not move it
  * @property {import('./sticker.js').Sticker | null} sticker the flag sticker (issue #17), or null
  * @property {'square' | 'vertical' | 'small'} vsize the video size (issue #19): 1080 square, 1080 × 1920 Story, or 720 square
+ * @property {boolean} keep "Keep my edit on this device" is on (issue #23)
  */
 
 /** @returns {State} */
@@ -40,12 +42,13 @@ export function createState() {
     moved: false,
     sticker: null,
     vsize: 'square',
+    keep: false,
   };
 }
 
 const KEY = 'kff';
 /** Settings restored on the next visit. */
-const PREF_KEYS = /** @type {const} */ (['style', 'size', 'alpha', 'speed', 'anim', 'useText', 'text', 'enhance', 'vsize']);
+const PREF_KEYS = /** @type {const} */ (['style', 'size', 'alpha', 'speed', 'anim', 'useText', 'text', 'enhance', 'vsize', 'keep']);
 
 /** The saved preferences, or {} when there are none or they can't be read. @returns {Record<string, any>} */
 export function loadPrefs() {
@@ -78,6 +81,7 @@ export function savePrefs(st, lang) {
         useText: st.useText,
         text: st.text,
         vsize: st.vsize,
+        keep: st.keep,
         lang,
       }),
     );

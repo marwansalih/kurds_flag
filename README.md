@@ -14,6 +14,7 @@ Add the Kurdistan flag to a profile picture or video: https://marwansalih.github
 - Faces are centred automatically after a photo upload (runs on the device)
 - Share sheet after saving: open Instagram or Facebook, or challenge a friend
 - Live "profiles framed" counter from GoatCounter (`kurdsflag`), no cookies. See [PRIVACY.md](PRIVACY.md)
+- Keep my edit on this device (off unless you turn it on): the photo and its settings come back next time; delete it at any time, and it expires after 30 days without use. Videos are never kept
 - Installable app (PWA), works offline; photos and videos never leave the device
 
 ## Development

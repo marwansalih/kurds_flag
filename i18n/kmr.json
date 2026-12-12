@@ -108,5 +108,15 @@
   "sticker": "Stîkera alê",
   "stkA": "Hêza stîkerê",
   "a_stkStage": "Stîkera alê. Bişkokên tîrê wê dilivînin, zêde û kêm mezinahiya wê diguherînin, kevanên çargoşe wê dizivirînin, Delete wê radike, Escape vedigere ser wêneyê.",
-  "a_stkSel": "S stîkera alê hildibijêre."
+  "a_stkSel": "S stîkera alê hildibijêre.",
+  "keep": "Guhertina min li ser vê cîhazê bihêle",
+  "keepAsk": "Wêneyê te dê di vê gerokê de li ser vê cîhazê were tomarkirin, da ku guhertina te carekê din jî li vir be. Ew qet nayê barkirin. Tu dikarî her dem jê bibî.",
+  "keepYes": "Bihêle",
+  "keepDel": "Guhertina tomarkirî jê bibe",
+  "kept": "Guhertina te ya tomarkirî vegeriya.",
+  "keptVid": "Eyarên te yên tomarkirî vegeriyan. Ji bo berdewamiyê vîdyoyê dîsa hilbijêre.",
+  "startOver": "Ji nû ve dest pê bike",
+  "keepGone": "Guhertina tomarkirî hate jêbirin.",
+  "keepFail": "Vê gerokê destûr neda ku guhertina te were tomarkirin, ji ber vê yekê hilanîn hate girtin.",
+  "privacy4": "Heke tu «Guhertina min li ser vê cîhazê bihêle» vekî, wêne û eyarên te di vê gerokê de dimînin heta ku tu wê bigirî. Ew qet nayên barkirin. Heke tu 30 rojan sepanê bikar neynî, gava tu cara din wê vekî ew têne jêbirin."
 }
