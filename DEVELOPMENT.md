@@ -21,7 +21,7 @@ How to work on the app, how a change goes live, the one-time GitHub settings, an
 1. Every change goes through a pull request. CI (`.github/workflows/ci.yml`, job `smoke`) runs the checks and the tests on the root and on the build.
 2. Merging into `main` starts **Deploy** (`.github/workflows/deploy.yml`). It builds `dist/`, runs the checks and the whole test suite against it, and only then deploys it to GitHub Pages.
 
-Step 2 deploys only once the Pages source is "GitHub Actions" (below). Until then Pages serves the repository root of `main` directly, and the deploy step fails harmlessly.
+Until the Pages source is "GitHub Actions" (below), GitHub also publishes `main` straight from the branch on every push ("pages build and deployment"), with no tests. That untested copy is live for about three minutes, until Deploy replaces it with the tested build. If Deploy's tests fail, the untested copy stays live.
 
 ## One-time settings (owner)
 
@@ -38,7 +38,7 @@ Only the repository owner can change these. They can't be changed from a pull re
 2. Name it `main`, set **Enforcement status** to **Active**, and under **Target branches** add the default branch.
 3. Turn on:
    - **Restrict deletions**
-   - **Require a pull request before merging**
+   - **Require a pull request before merging**, leaving **Required approvals** at 0 (GitHub doesn't let you approve your own pull request)
    - **Require status checks to pass**, adding the check `smoke`
    - **Block force pushes**
 4. Save. From then on, every change to `main` needs a pull request with green CI.
