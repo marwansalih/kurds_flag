@@ -10,6 +10,7 @@ import { gifEncoder, recType, inspectVideo } from './src/export.js';
 import { createState, loadPrefs, applyPrefs, savePrefs, detectLang, seasonal, snapshot, History } from './src/state.js';
 import { renderShare, layout } from './src/story.js';
 import { createSheet } from './src/sheet.js';
+import { MOMENTS, momentState, orderMoments } from './src/moments.js';
 import { newLayer, moveSticker, scaleSticker, rotateSticker, stickerOutline, hitSticker, dragHandle, drawLayer, cleanLayers, MAX_LAYERS, MAX_TEXT } from './src/sticker.js';
 import { putEdit, getEdit, deleteEdit, photoJpeg } from './src/keep.js';
 import { grabFrames, drawStrip } from './src/strip.js';
@@ -83,9 +84,14 @@ function render(c,s,style,T,showText,bare,thumb){
 let need=false;
 function draw(){need=true}
 function paint(){need=false;render(ctx,S,st.style,st.t,st.useText,st.compare);syncStkUi();if(recFrame)recFrame()}
-function drawThumbs(){qsa('.sty canvas').forEach(cn=>render(cn.getContext('2d'),cn.width,cn.parentNode.dataset.s,.2,false,false,true))}
+function drawThumbs(){qsa('.sty canvas').forEach(cn=>render(cn.getContext('2d'),cn.width,cn.parentNode.dataset.s,.2,false,false,true));drawMoments()}
+/* Kurdish Moments (issue #20): each template's thumbnail is the user's photo with its frame, frame text and layers */
+const momentOf=id=>momentState(MOMENTS.find(m=>m.id===id),t,new Date());
+function drawMoments(){qsa('.mom canvas').forEach(cn=>{const c=cn.getContext('2d'),s=cn.width,a=momentOf(cn.parentNode.dataset.m);
+ c.fillStyle='#fff';c.fillRect(0,0,s,s);drawMedia(c,s,st.media,st);overlayFrame(c,s,a.style,.2,a.text,st.size,st.alpha/100);for(const k of a.layers)drawLayer(c,s,k)})}
 
 /* UI */
+$('moments').innerHTML=orderMoments(MOMENTS).map(m=>`<button class="mom" type="button" data-m="${m.id}"><canvas width="150" height="150" aria-hidden="true"></canvas><span></span></button>`).join('');
 $('styles').innerHTML=STYLES.map(k=>`<button class="sty${SPECIAL.has(k)?' sp':''}" type="button" data-s="${k}" aria-pressed="false"><canvas width="150" height="150"></canvas><span></span></button>`).join('');
 function buildChips(){const list=t('texts');$('chips').innerHTML=list.map(()=>'<button class="chip" type="button" dir="auto"></button>').join('');[...$('chips').children].forEach((b,i)=>{b.textContent=list[i];b.dataset.v=list[i]});syncChips()}
 function syncChips(){[...$('chips').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st.text))}
@@ -106,7 +112,7 @@ function applyLang(l){
  qsa('[data-i]').forEach(e=>{e.textContent=t(e.dataset.i)});qsa('[data-ia]').forEach(e=>{e.setAttribute('aria-label',t(e.dataset.ia));e.title=t(e.dataset.ia)});
  if(st.media)$('fileLbl').textContent=t('change');
  document.title=t('title');
- qsa('.sty').forEach(b=>{b.querySelector('span').textContent=t('s_'+b.dataset.s)});
+ qsa('.sty').forEach(b=>{b.querySelector('span').textContent=t('s_'+b.dataset.s)});qsa('.mom').forEach(b=>{b.querySelector('span').textContent=t('m_'+b.dataset.m)});
  const all=allTexts();if(!st.text||all.includes(st.text))st.text=t('texts')[0];
  $('txt').value=st.text;buildChips();syncExport();$('ovClose').textContent=busy?t('cancel'):t('close');
  syncLayers();clearTextCaches();draw();drawThumbs();showCount();stripPaint();
@@ -116,6 +122,9 @@ function setAnim(on){st.anim=on;$('anim').checked=on;if(!on)st.t=.2;syncExport()
 
 $('lang').addEventListener('change',e=>{applyLang(e.target.value);save()});
 $('styles').addEventListener('click',e=>{const b=e.target.closest('.sty');if(b){setStyle(b.dataset.s);buzz();commit()}});
+/* applying a moment keeps the photo and sets the frame, its text and the layers, as one undo step */
+$('moments').addEventListener('click',e=>{const b=e.target.closest('.mom');if(!b)return;const a=momentOf(b.dataset.m);clearTimeout(commitTimer);commit();
+ Object.assign(st,{style:a.style,text:a.text,useText:true,layers:a.layers});sel=-1;syncAll();draw();save();commit();toast(t('momentOn').replace('{name}',t('m_'+b.dataset.m)));buzz()});
 $('anim').addEventListener('change',e=>{setAnim(e.target.checked);commit()});
 $('enh').addEventListener('change',e=>{st.enhance=e.target.checked;draw();drawThumbs();save();commit()});
 $('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;st.text=b.dataset.v;$('txt').value=st.text;if(!st.useText){st.useText=true;$('useText').checked=true;$('txt').disabled=false}syncChips();draw();save();commit()});

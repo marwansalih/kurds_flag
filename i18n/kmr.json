@@ -135,5 +135,20 @@
   "startOver": "Ji nû ve dest pê bike",
   "keepGone": "Guhertina tomarkirî hate jêbirin.",
   "keepFail": "Vê gerokê destûr neda ku guhertina te were tomarkirin, ji ber vê yekê hilanîn hate girtin.",
-  "privacy4": "Heke tu «Guhertina min li ser vê cîhazê bihêle» vekî, wêne û eyarên te di vê gerokê de dimînin heta ku tu wê bigirî. Ew qet nayên barkirin. Heke tu 30 rojan sepanê bikar neynî, gava tu cara din wê vekî ew têne jêbirin."
+  "privacy4": "Heke tu «Guhertina min li ser vê cîhazê bihêle» vekî, wêne û eyarên te di vê gerokê de dimînin heta ku tu wê bigirî. Ew qet nayên barkirin. Heke tu 30 rojan sepanê bikar neynî, gava tu cara din wê vekî ew têne jêbirin.",
+  "moments": "Demên Kurdî",
+  "momentsHint": "Wêneyê te bi çarçove, nivîs û tebeqeyên amade. Paşê her tiştî biguherîne.",
+  "momentOn": "{name} hate sepandin",
+  "m_newroz": "Newroz",
+  "m_flagday": "Roja Alê",
+  "m_language": "Cejna Zimên",
+  "m_clothes": "Roja Cilan",
+  "m_congrats": "Pîrozbahî",
+  "mt_newroz": "Newroz {kyear}",
+  "mt_flagday": "Bijî ala Kurdistanê",
+  "mt_language": "Cejna Zimanê Kurdî",
+  "mt_clothes": "Roja Cilên Kurdî",
+  "mt_congrats": "Pîroz be!",
+  "ml_language": "کوردی · Kurdî",
+  "ml_year": "{year}"
 }
