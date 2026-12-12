@@ -12,6 +12,7 @@ import { renderShare, layout } from './src/story.js';
 import { createSheet } from './src/sheet.js';
 import { newSticker, moveSticker, scaleSticker, rotateSticker, stickerOutline, hitSticker, dragHandle, drawSticker } from './src/sticker.js';
 import { putEdit, getEdit, deleteEdit, photoJpeg } from './src/keep.js';
+import { grabFrames, drawStrip } from './src/strip.js';
 
 await loadStrings();
 {
@@ -106,7 +107,7 @@ function applyLang(l){
  qsa('.sty').forEach(b=>{b.querySelector('span').textContent=t('s_'+b.dataset.s)});
  const all=allTexts();if(!st.text||all.includes(st.text))st.text=t('texts')[0];
  $('txt').value=st.text;buildChips();syncExport();$('ovClose').textContent=busy?t('cancel'):t('close');
- syncStk();clearTextCaches();draw();drawThumbs();showCount();
+ syncStk();clearTextCaches();draw();drawThumbs();showCount();stripPaint();
 }
 function setStyle(k){if(!STYLES.includes(k))k='ring';st.style=k;qsa('.sty').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.s===k)));draw();save()}
 function setAnim(on){st.anim=on;$('anim').checked=on;if(!on)st.t=.2;syncExport();draw();save()}
@@ -157,23 +158,48 @@ function loaded(kind,name,restored){
  $('fileLbl').textContent=t('change');$('addPill').hidden=true;
  $('play').hidden=$('mute').hidden=kind!=='video';
  if(kind==='video'){
-  const d=isFinite(vid.duration)?vid.duration:MAXVID;st.vStart=0;st.vLen=Math.min(d,15,MAXVID);
+  const d=vdur();st.vStart=0;st.vLen=Math.min(d,15,MAXVID);
   /* the video of a saved edit, chosen again: its place and trim come back */
-  if(pendingVid&&pendingVid.name===name){putBack(pendingVid.s,KEEP_PLACE);st.vStart=Math.min(st.vStart,Math.max(0,d-1));st.moved=true;setVal('zoom',Math.round(st.zoom*100));vid.currentTime=st.vStart}
-  $('vStart').max=Math.max(0,d-1).toFixed(1);$('vStart').value=st.vStart;syncTrim();
+  if(pendingVid&&pendingVid.name===name){putBack(pendingVid.s,KEEP_PLACE);st.moved=true;setVal('zoom',Math.round(st.zoom*100))}
+  syncTrim();if(st.vStart)vid.currentTime=st.vStart;stripLoad();
   $('media').textContent=`${name} · ${fmt(d)}`;
  }else $('media').textContent=name;
  pendingVid=null;syncExport();syncReset();draw();drawThumbs();
  if(kind==='image'&&!restored)centreFace(st.media);
  keepSoon();
 }
+/* trim strip (issue #19, part 2): pictures of the clip with a start and an end handle. The handles are two range inputs over
+   the strip, so the keyboard and screen readers work as with any slider. The part kept is 1 s to MAXVID long:
+   moving one handle past that moves the other along. */
+const vdur=()=>isFinite(vid.duration)?vid.duration:MAXVID;
 function syncTrim(){
- const d=isFinite(vid.duration)?vid.duration:MAXVID,maxLen=Math.max(1,Math.min(MAXVID,d-st.vStart));
- st.vLen=Math.min(st.vLen,maxLen);$('vLen').max=maxLen.toFixed(1);$('vLen').value=st.vLen;
- $('vStartV').textContent=fmt(st.vStart);$('vLenV').textContent=Math.round(st.vLen)+' s';
+ const d=vdur();
+ st.vStart=Math.max(0,Math.min(st.vStart,Math.max(0,d-1)));st.vLen=Math.max(Math.min(1,d),Math.min(st.vLen,MAXVID,d-st.vStart));
+ const end=st.vStart+st.vLen,pc=x=>(100*x/d).toFixed(3)+'%';
+ const handle=(id,v)=>{const e=$(id);e.max=String(Math.round(d*10)/10);e.value=String(Math.round(v*10)/10);e.setAttribute('aria-valuetext',fmt(v))};
+ handle('vStart',st.vStart);handle('vEnd',end);
+ $('vStartV').textContent=fmt(st.vStart);$('vEndV').textContent=fmt(end);$('vLenV').textContent=Math.round(st.vLen)+' s';
+ $('shadeA').style.width=pc(st.vStart);$('shadeB').style.width=pc(d-end);$('win').style.insetInlineStart=pc(st.vStart);$('win').style.width=pc(st.vLen);
 }
-$('vStart').addEventListener('input',e=>{st.vStart=+e.target.value;syncTrim();vid.currentTime=st.vStart;keepSoon()});
-$('vLen').addEventListener('input',e=>{st.vLen=+e.target.value;syncTrim();keepSoon()});
+/** Sets the trim from a handle: the other end stays where it is unless the part would be under 1 s or over MAXVID. */
+function trimTo(start,end,moved){
+ const d=vdur(),min=Math.min(1,d);start=Math.max(0,Math.min(start,d));end=Math.max(0,Math.min(end,d));
+ if(moved==='start'){start=Math.min(start,end-min);if(end-start>MAXVID)end=start+MAXVID}
+ else{end=Math.max(end,start+min);if(end-start>MAXVID)start=end-MAXVID}
+ st.vStart=Math.max(0,start);st.vLen=Math.min(d,end)-st.vStart;syncTrim();keepSoon();
+}
+$('vStart').addEventListener('input',e=>{trimTo(+e.target.value,st.vStart+st.vLen,'start');vid.currentTime=st.vStart});
+/* the end handle shows the last second before the end */
+$('vEnd').addEventListener('input',e=>{trimTo(st.vStart,+e.target.value,'end');vid.currentTime=Math.max(st.vStart,st.vStart+st.vLen-1)});
+/* the strip's pictures: read once per clip by src/strip.js, then drawn at the strip's size and direction */
+let strip=null,stripPics=[];
+function stripStop(){if(strip){strip.stop();strip=null}}
+function stripPaint(){const c=$('stripCv'),w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;const r=Math.min(2,devicePixelRatio||1);
+ if(c.width!==Math.round(w*r)||c.height!==Math.round(h*r)){c.width=Math.round(w*r);c.height=Math.round(h*r)}drawStrip(c,stripPics,isRtl())}
+function stripLoad(){stripStop();stripPics=Array(8).fill(null);stripPaint();const s=grabFrames(urls.media,8,96,f=>{if(strip===s){stripPics=f;stripPaint()}});strip=s;
+ s.done.then(f=>{if(strip===s){strip=null;stripPics=f;stripPaint()}})}
+/* the strip has no size while the Adjust tab is hidden on phones: draw it when it gets one */
+if(window.ResizeObserver)new ResizeObserver(()=>stripPaint()).observe($('stripCv'));
 /* object URLs: at most one per owner ('media' = current photo or video, 'result' = last export); replacing one revokes the old one */
 const urls={};
 function setUrl(owner,blob){if(urls[owner])URL.revokeObjectURL(urls[owner]);urls[owner]=blob?URL.createObjectURL(blob):null;return urls[owner]}
@@ -190,7 +216,7 @@ async function loadFile(f){
   const ok=await probeVideo(u);
   if(ok!=='ok'){dropUrl(u);toast(t(ok==='long'?'eVidLong':'eVideo'));return}
   vid.pause();vid.src=u;vid.muted=!actx&&st.muted;
-  vid.onloadeddata=()=>{vid.onloadeddata=vid.onerror=null;dropUrl(urls.media);urls.media=u;st.media=vid;loaded('video',f.name);vid.play().then(syncPlay).catch(syncPlay);
+  vid.onloadeddata=()=>{vid.onloadeddata=vid.onerror=null;stripStop();dropUrl(urls.media);urls.media=u;st.media=vid;loaded('video',f.name);vid.play().then(syncPlay).catch(syncPlay);
    if(isFinite(vid.duration)&&vid.duration>MAXVID+.5)setTimeout(()=>toast(t('vMax')),300)};
   vid.onerror=()=>{vid.onloadeddata=vid.onerror=null;dropUrl(u);toast(t('eVideo'))};
   vid.load();return;
@@ -199,7 +225,7 @@ async function loadFile(f){
  if(f.size>LIM.photoBytes){toast(t('eBig'));return}
  const r=await loadImage(f,heic);
  if('error' in r){toast(t(r.error));return}
- if(vid.getAttribute('src'))releaseVideo();dropUrl(urls.media);urls.media=r.url;st.media=r.media;loaded('image',f.name);
+ if(vid.getAttribute('src'))releaseVideo();stripStop();dropUrl(urls.media);urls.media=r.url;st.media=r.media;loaded('image',f.name);
 }
 /* The upload labels act as buttons, so the keyboard can reach them (the file input itself is hidden). */
 qsa('label[for=file]').forEach(l=>l.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('file').click()}}));
@@ -399,6 +425,7 @@ function loop(now){const dt=Math.min(.1,(now-last)/1000);last=now;let dirty=fals
  if(st.kind==='video'){
   if(!busy&&!vid.paused&&(vid.currentTime>=st.vStart+st.vLen||vid.currentTime<st.vStart-.2||vid.ended)){vid.currentTime=st.vStart;if(vid.paused)vid.play().catch(()=>{})}
   if(!vid.paused)dirty=true;
+  $('head').style.insetInlineStart=(100*vid.currentTime/vdur()).toFixed(3)+'%';
  }
  let ms=-1;if(dirty||need){const s=performance.now();paint();ms=performance.now()-s}
  if(meter)meter(now,ms);requestAnimationFrame(loop)}
@@ -454,7 +481,7 @@ $('keepAsk').addEventListener('close',()=>{if($('keepAsk').returnValue!=='yes')r
 $('keepDel').addEventListener('click',()=>{$('keep').focus();keepOff().then(()=>toast(t('keepGone')))});
 $('startOver').addEventListener('click',async()=>{
  await forget();pendingVid=null;$('kept').hidden=true;
- if(st.kind==='video')releaseVideo();dropUrl(urls.media);urls.media=null;st.media=null;st.kind='';keepName='';
+ if(st.kind==='video')releaseVideo();stripStop();dropUrl(urls.media);urls.media=null;st.media=null;st.kind='';keepName='';
  Object.assign(st,{zoom:1,ox:0,oy:0,sticker:null,moved:false});
  $('fileLbl').textContent=t('upload');$('addPill').hidden=false;$('play').hidden=$('mute').hidden=true;$('media').textContent='';
  syncAll();syncExport();hist.reset();syncHist();draw();drawThumbs();

@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+### Added (trim strip, #19 part 2)
+- **Trimming a video** now uses a strip of eight pictures from the clip with a **start** and an **end** handle. They replace the Start and Length sliders.
+  - The part kept is bright and framed in gold; the rest is shaded. A line shows where the preview is playing.
+  - The handles are sliders underneath, so the keyboard (arrow keys move 0.1 s) and screen readers work as before, and each says its time.
+  - At least 1 s and at most 60 s is kept: moving one handle past that moves the other along.
+  - In Sorani, Badini and Arabic the strip runs right to left, like the other sliders.
+  - The pictures are read with a second, muted copy of the clip, so the preview keeps playing. If a browser can't read them, the strip works without pictures.
+- **Changed:** the Length slider is gone; the length shows between the start and end times.
+- **Fixed:** the clip length ("15 s") no longer reads "s 15" in right-to-left languages.
+- New text "End" in all five languages; the Kurdish and Arabic wording is part of the native-speaker review (#14).
+- The service worker is now v24.
+
 ### Added (keep my edit, #23)
 - **Keep my edit on this device:** a switch in the Adjust tab, off unless you turn it on. It asks first.
   - With it on, the photo (a JPEG of at most 2048 px) and its settings are saved in this browser's IndexedDB a second after each change. They come back the next time the app opens, with a note and **Start over**.

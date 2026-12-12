@@ -153,3 +153,21 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:8px 16px 28px}
 .kept .link{min-height:32px;font-size:13px}
 .help p{margin:0 0 18px;line-height:1.45}
 .help form.two{gap:10px}
+.strip{--hw:16px;position:relative;height:48px;margin:12px calc(var(--hw)/2) 6px;border-radius:8px;background:var(--edge)}
+.strip canvas{display:block;width:100%;height:100%;border-radius:8px}
+.strip .shade{position:absolute;top:0;bottom:0;width:0;background:rgba(0,0,0,.55);pointer-events:none}
+#shadeA{inset-inline-start:0;border-start-start-radius:8px;border-end-start-radius:8px}
+#shadeB{inset-inline-end:0;border-start-end-radius:8px;border-end-end-radius:8px}
+.strip .win{position:absolute;top:-3px;bottom:-3px;inset-inline-start:0;width:100%;border-block:3px solid var(--gold);pointer-events:none}
+.strip .head{position:absolute;top:-5px;bottom:-5px;inset-inline-start:0;width:2px;margin-inline-start:-1px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.45);pointer-events:none}
+.strip input[type=range]{position:absolute;top:0;height:100%;inset-inline-start:calc(var(--hw)/-2);width:calc(100% + var(--hw));margin:0;background:none;pointer-events:none}
+.strip input[type=range]:focus-visible{outline:none}
+.strip input[type=range]::-webkit-slider-runnable-track{height:100%;background:none}
+.strip input[type=range]::-moz-range-track{background:none}
+.strip input[type=range]::-moz-range-progress{background:none}
+.strip input[type=range]::-webkit-slider-thumb{pointer-events:auto;cursor:ew-resize;width:var(--hw);height:58px;margin-top:-5px;border-radius:6px;background:var(--gold);border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45)}
+.strip input[type=range]::-moz-range-thumb{pointer-events:auto;cursor:ew-resize;width:12px;height:54px;border-radius:6px;background:var(--gold);border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45)}
+.strip input[type=range]:focus-visible::-webkit-slider-thumb{outline:3px solid var(--sel);outline-offset:1px}
+.strip input[type=range]:focus-visible::-moz-range-thumb{outline:3px solid var(--sel);outline-offset:1px}
+.tt{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mut);margin-bottom:4px}
+.tt output{color:var(--ink);font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
