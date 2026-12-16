@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+### Changed (simpler for everyone)
+- **One way to start:** before there is a photo, one green button on the picture, "Add your photo or video". The second button under the picture, "Upload photo or video", is gone: it did the same, and "upload" sounded as if the photo left the phone. Under the picture, a line says your photos and videos never leave your device.
+- **One green button at a time:** before there is a photo, Picture is a plain button, so nobody saves the grey sample face by mistake. With your photo, Picture turns green.
+- **Words under the icons:** Undo, Redo, Compare and Shape (and Play or Pause and Sound for a video) have their word under the icon. The longer hints ("Hold to see the original", "Round or square preview") are read out as descriptions. The play button now says Play or Pause, as it should.
+- **The save window asks one thing at a time:** first Save; the next steps (set it as your profile picture, Instagram, Facebook, Challenge a friend) appear after saving.
+- **"Layers" is now "Stickers",** a word everybody knows. Nothing moved: More options → Stickers.
+- **Bigger, darker small text:** frame and Moment names 12 → 14 px, notes and the More options line 12.5 → 14 px, other small text 13 → 14 px, labels 14 → 15 px, section titles 14 → 16 px; grey text is darker (contrast on white 7.8 : 1 instead of 5.9 : 1). On phones, the gaps are a little tighter, so the frames, More options and Save still fit on a 390 × 844 screen with a photo.
+- Three new short texts in all five languages (Compare, Shape, Sound) and the new name Stickers; the Kurdish and Arabic wording is part of the native-speaker review (#14). The unused "Upload photo or video" text is removed.
+- Tests: `tests/simple.spec.js` (8 tests). The curved-text reference images now hide the start button instead of masking it, so they show the drawing alone; only the masked strip changed.
+- The service worker is now v28.
+
 ### Changed (simpler layout)
 - **Three taps up front:** the panel now shows the frames and the Picture and Story buttons. Text, Adjust, Layers and Kurdish Moments moved under one **More options** button, as tabs, on phones and laptops alike. No feature was removed.
   - On a phone with a photo, the picture, the frames, More options and Save fit on the first screen. Opening More options scrolls the tabs into view.

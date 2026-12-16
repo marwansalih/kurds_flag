@@ -4,12 +4,12 @@
 @font-face{font-family:Rubik;font-style:normal;font-display:swap;font-weight:300 900;src:url(fonts/rubik-latin-ext-wght-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:Vazirmatn;font-style:normal;font-display:swap;font-weight:100 900;src:url(fonts/vazirmatn-arabic-wght-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
 /* VOICE a polished mobile-first creative tool in three languages, few words
-   IDEA three taps: photo, frame, save. Everything else waits under More options
+   IDEA three taps: photo, frame, save. Everything else waits under More options. One green button at a time
    PICTURE the live 1080 preview with the round crop, photo or video
    COLOUR white app ground, flag red / green / sun gold as working colours
    TYPE Rubik 800 for the name, Rubik for controls (Latin and Arabic script)
    LAYOUT laptop: preview left, panel right; phone: preview, frames, More options, sticky export bar */
-:root{color-scheme:light dark;--bg:light-dark(#f3f5f3,#0c100e);--card:light-dark(#ffffff,#151b17);--ink:light-dark(#111412,#eef2ef);--mut:light-dark(#5d6660,#9aa59d);--edge:light-dark(#e1e6e2,#252e28);--red:#ED2024;--green:#278E43;--pri:#25863F;--gold:#FEBD11;--sel:light-dark(#278E43,#3fbf63)}
+:root{color-scheme:light dark;--bg:light-dark(#f3f5f3,#0c100e);--card:light-dark(#ffffff,#151b17);--ink:light-dark(#111412,#eef2ef);--mut:light-dark(#4b544e,#9aa59d);--edge:light-dark(#e1e6e2,#252e28);--red:#ED2024;--green:#278E43;--pri:#25863F;--gold:#FEBD11;--sel:light-dark(#278E43,#3fbf63)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -32,7 +32,7 @@ header h1{font-size:19px;font-weight:800;letter-spacing:-.01em;margin:0;flex:1;m
 .stkui[hidden]{display:none}.stkui{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;filter:drop-shadow(0 0 1.5px rgba(0,0,0,.7))}.stkui polygon,.stkui line{fill:none;stroke:#fff}.stkui .h{fill:#fff;stroke:#1d6b33;stroke-dasharray:none}.stkui .rot{fill:#1d6b33;stroke:#fff}
 .mask{position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 999px color-mix(in srgb,var(--card) 78%,transparent);pointer-events:none;transition:opacity .2s}
 .stage.sq .mask{opacity:0}
-.tools{display:flex;justify-content:center;gap:8px;margin-top:12px}
+.tools{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;margin-top:10px}
 .ib{width:44px;height:44px;border-radius:50%;border:1px solid var(--edge);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer}
 .ib:hover{border-color:var(--mut)}
 .ib:disabled{opacity:.35;cursor:default}
@@ -40,8 +40,16 @@ header h1{font-size:19px;font-weight:800;letter-spacing:-.01em;margin:0;flex:1;m
 .ib:active{background:var(--edge)}
 .ib svg{width:20px;height:20px}
 .ib[hidden]{display:none}
-.add{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);box-shadow:0 4px 16px rgba(0,0,0,.25);display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:22px;background:rgba(17,20,18,.8);color:#fff;font-weight:500;font-size:14px;cursor:pointer;white-space:nowrap}
-.add svg{width:18px;height:18px}
+.tools .ib{width:auto;height:auto;min-width:62px;padding:2px 4px 4px;border:0;border-radius:12px;background:none;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;font-weight:500;line-height:1.2;color:var(--ink)}
+.tools .ib svg{width:44px;height:44px;padding:11px;border:1px solid var(--edge);border-radius:50%;background:var(--card)}
+.tools .ib:hover svg{border-color:var(--mut)}
+.tools .ib:active{background:none}.tools .ib:active svg{background:var(--edge)}
+.tools .ib[hidden]{display:none}
+.safe{display:flex;align-items:center;justify-content:center;gap:6px;margin:10px 0 0;font-size:14px;color:var(--mut);text-align:center}.safe svg{width:16px;height:16px;flex:none}.safe[hidden]{display:none}
+/* One green button at a time: before there is a photo it is the start button, after it Picture. */
+body:not(.has) #pngBtn{background:var(--card);border-color:var(--edge);color:var(--ink);font-weight:500}
+.add{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);box-shadow:0 4px 16px rgba(0,0,0,.3);display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;width:max-content;max-width:calc(100% - 24px);padding:6px 22px;border-radius:26px;background:var(--pri);color:#fff;font-weight:700;font-size:16px;line-height:1.25;text-align:center;cursor:pointer}
+.add svg{width:20px;height:20px;flex:none}
 .add[hidden]{display:none}
 .chg{position:absolute;inset-inline-end:10px;bottom:10px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--card);color:var(--ink);border:1px solid var(--edge);box-shadow:0 2px 10px rgba(0,0,0,.2);cursor:pointer}
 .chg svg{width:20px;height:20px}
@@ -52,7 +60,7 @@ header h1{font-size:19px;font-weight:800;letter-spacing:-.01em;margin:0;flex:1;m
 .sec{padding:16px 18px;border-bottom:1px solid var(--edge)}
 .sec:last-child{border-bottom:0}
 .sh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px;min-height:28px}
-.sh h2{font-size:14px;font-weight:700;margin:0}
+.sh h2{font-size:16px;font-weight:700;margin:0}
 .btn{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--edge);background:var(--card);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:500;white-space:nowrap;text-decoration:none}
 .btn:hover:not(:disabled){border-color:var(--mut)}
 .btn svg{width:18px;height:18px;flex:none}
@@ -61,8 +69,6 @@ header h1{font-size:19px;font-weight:800;letter-spacing:-.01em;margin:0;flex:1;m
 .btn:disabled{opacity:.4;cursor:not-allowed}
 .btn[hidden]{display:none}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-.photo{display:flex}
-.photo label{flex:1}
 .media{font-size:13px;color:var(--mut);margin:8px 0 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .media:empty{display:none}
 /* More options: one button that unfolds Text, Adjust, Layers and Kurdish Moments, in tabs on every screen size */
@@ -71,7 +77,7 @@ header h1{font-size:19px;font-weight:800;letter-spacing:-.01em;margin:0;flex:1;m
 .morebtn svg{width:20px;height:20px;flex:none}
 .morebtn .mt{flex:1;display:grid;gap:1px}
 .morebtn .mt>span{font-weight:700}
-.morebtn small{font-size:12.5px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.morebtn small{font-size:14px;color:var(--mut)}
 .morebtn .chev{transition:transform .2s}
 .morebtn[aria-expanded=true] .chev{transform:rotate(180deg)}
 .morebox{border-bottom:1px solid var(--edge)}
@@ -83,17 +89,17 @@ header h1{font-size:19px;font-weight:800;letter-spacing:-.01em;margin:0;flex:1;m
 .sec[data-tab].on{display:block}
 .sec[data-tab] .sh h2,.sh.solo,.sh[hidden]{display:none}
 .styles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
-.sty{position:relative;border:2px solid transparent;background:none;padding:3px;border-radius:14px;cursor:pointer;display:grid;gap:4px;justify-items:center;font-size:12px;color:var(--mut);line-height:1.2;text-align:center}
+.sty{position:relative;border:2px solid transparent;background:none;padding:3px;border-radius:14px;cursor:pointer;display:grid;gap:4px;justify-items:center;font-size:14px;color:var(--mut);line-height:1.2;text-align:center}
 .sty canvas{width:100%;aspect-ratio:1;border-radius:50%;display:block;background:#fff}
 .sty[aria-pressed=true]{border-color:var(--sel);color:var(--ink);font-weight:500}
 .sty.sp::after{content:"";position:absolute;top:4px;right:4px;width:12px;height:12px;border-radius:50%;background:var(--gold);border:2px solid var(--card)}
-.sw{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:14px;font-weight:500}
+.sw{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:15px;font-weight:500}
 .sw input{appearance:none;-webkit-appearance:none;width:42px;height:24px;border-radius:12px;background:var(--edge);position:relative;cursor:pointer;margin:0;transition:background .15s;flex:none}
 .sw input::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .15s;box-shadow:0 1px 2px rgba(0,0,0,.3)}
 .sw input:checked{background:var(--green)}
 .sw input:checked::after{transform:translateX(18px)}
 [dir=rtl] .sw input:checked::after{transform:translateX(-18px)}
-.row{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3.4em;gap:10px;align-items:center;font-size:14px}
+.row{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3.4em;gap:10px;align-items:center;font-size:15px}
 .row output{text-align:end;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
 .row[hidden],.trim[hidden]{display:none}
 .trim{border-top:1px solid var(--edge);margin-top:6px;padding-top:6px}
@@ -115,8 +121,8 @@ input[type=text]:disabled{opacity:.5}
 .ex{position:sticky;bottom:0;z-index:5;background:var(--card);box-shadow:0 -6px 20px rgba(0,0,0,.08)}
 .export{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
 .export .btn{padding:0 8px}
-.note{font-size:12.5px;color:var(--mut);margin:10px 0 0}
-footer{text-align:center;color:var(--mut);font-size:13px;padding:8px 16px 28px}
+.note{font-size:14px;color:var(--mut);margin:10px 0 0}
+footer{text-align:center;color:var(--mut);font-size:14px;padding:8px 16px 28px}
 .lnk{font:inherit;color:inherit;background:none;border:0;padding:4px;text-decoration:underline;cursor:pointer}
 .help ul.plain{margin:0 0 18px;padding:0 0 0 18px;display:grid;gap:10px;line-height:1.45}
 .help ul.plain li{display:list-item}
@@ -131,7 +137,7 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:8px 16px 28px}
 .sizes{display:flex;gap:4px;padding:3px;border-radius:12px;background:var(--bg);width:100%}
 .sizes[hidden]{display:none}
 .sizes button{flex:1;min-height:40px;padding:0 8px;border:0;border-radius:9px;background:none;color:var(--mut);font:inherit;font-size:14px;font-weight:500;cursor:pointer}
-.sizes small{display:block;font-size:11px;font-weight:400;color:var(--mut);direction:ltr}
+.sizes small{display:block;font-size:12px;font-weight:400;color:var(--mut);direction:ltr}
 .sizes button[aria-pressed=true]{background:var(--card);color:var(--ink);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.14)}
 .sheet p{margin:0;color:var(--mut);font-size:14px}
 .acts{display:flex;gap:8px;width:100%}
@@ -160,7 +166,7 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:8px 16px 28px}
 .upd button{font:inherit;font-weight:600;background:#FEBD11;color:#111412;border:0;border-radius:8px;padding:8px 14px;cursor:pointer}
 #vid{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 @media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}.view{position:static}.ex{padding-bottom:max(16px,env(safe-area-inset-bottom))}.ex .note{display:none}}
-@media(max-width:600px){.tools{margin-top:8px}.ib{width:42px;height:42px}header{padding:10px 16px}header h1{font-size:17px}.app{padding:0;gap:0}.view{border-radius:0;border-width:0 0 1px;padding:12px}.panel{border-radius:0;border-width:0}.tabs{position:sticky;top:0;z-index:4}.sec[data-tab]{min-height:190px}.sh.enh{margin-bottom:4px}.styles{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:6px;padding-bottom:4px}.sty{flex:0 0 76px;scroll-snap-align:start}footer{padding-bottom:16px}}
+@media(max-width:600px){.tools{margin-top:8px}.ib{width:42px;height:42px}.tools .ib{gap:3px;padding:0 2px 2px}.tools .ib svg{width:40px;height:40px;padding:10px}.sec{padding:12px 16px}.sec.more{padding:10px 16px}.sh{margin-bottom:8px}.morebtn{padding:6px 14px}.morebtn small{line-height:1.3}header{padding:10px 16px}header h1{font-size:17px}.app{padding:0;gap:0}.view{border-radius:0;border-width:0 0 1px;padding:12px}.panel{border-radius:0;border-width:0}.tabs{position:sticky;top:0;z-index:4}.sec[data-tab]{min-height:190px}.sh.enh{margin-bottom:4px}.styles{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:6px;padding-bottom:4px}.sty{flex:0 0 76px;scroll-snap-align:start}footer{padding-bottom:16px}}
 /* narrow phones: the Install button shows only its icon (its name stays as the label and tooltip), and below 360px the header tightens so the title never breaks inside a word */
 @media(max-width:480px){#install{width:44px;padding:0;border-radius:22px;flex:none}#install span{display:none}}
 @media(max-width:359px){header{gap:6px;padding-inline:12px}header>svg{width:30px;height:30px}header h1{font-size:14px}.lang{font-size:13px;padding-inline:30px 10px}.langw svg{inset-inline-start:8px}}
@@ -169,8 +175,8 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:8px 16px 28px}
 #perf{position:fixed;left:8px;bottom:8px;z-index:50;padding:4px 8px;border-radius:6px;background:rgba(0,0,0,.78);color:#fff;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;direction:ltr;pointer-events:none}
 .keep{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;margin-top:14px;padding-top:12px;border-top:1px solid var(--edge)}
 .keep .link[hidden],.kept[hidden]{display:none}
-.kept{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 8px;margin:8px 0 0;font-size:13px;text-align:center}
-.kept .link{min-height:32px;font-size:13px}
+.kept{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 8px;margin:8px 0 0;font-size:14px;text-align:center}
+.kept .link{min-height:32px;font-size:14px}
 .help p{margin:0 0 18px;line-height:1.45}
 .help form.two{gap:10px}
 .strip{--hw:16px;position:relative;height:48px;margin:12px calc(var(--hw)/2) 6px;border-radius:8px;background:var(--edge)}
@@ -189,7 +195,7 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:8px 16px 28px}
 .strip input[type=range]::-moz-range-thumb{pointer-events:auto;cursor:ew-resize;width:12px;height:54px;border-radius:6px;background:var(--gold);border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45)}
 .strip input[type=range]:focus-visible::-webkit-slider-thumb{outline:3px solid var(--sel);outline-offset:1px}
 .strip input[type=range]:focus-visible::-moz-range-thumb{outline:3px solid var(--sel);outline-offset:1px}
-.tt{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mut);margin-bottom:4px}
+.tt{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:var(--mut);margin-bottom:4px}
 .tt output{color:var(--ink);font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
 /* Layers (issue #18): add buttons, the list (top layer first) and the selected layer's controls; fits a 360 px phone */
 .adds{display:flex;flex-wrap:wrap;gap:8px}
@@ -211,7 +217,7 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:8px 16px 28px}
 /* Kurdish Moments (issue #20): template thumbnails in their own tab under More options; a scrolling row on phones */
 #sec-moments .note{margin:0 0 10px}
 .moments{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
-.mom{border:2px solid transparent;background:none;padding:3px;border-radius:14px;cursor:pointer;display:grid;gap:4px;justify-items:center;font-size:12px;color:var(--ink);line-height:1.2;text-align:center}
+.mom{border:2px solid transparent;background:none;padding:3px;border-radius:14px;cursor:pointer;display:grid;gap:4px;justify-items:center;font-size:14px;color:var(--ink);line-height:1.2;text-align:center}
 .mom:hover{border-color:var(--edge)}
 .mom canvas{width:100%;aspect-ratio:1;border-radius:50%;display:block;background:#fff}
 @media(max-width:600px){.moments{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px}.mom{flex:0 0 76px;scroll-snap-align:start}}

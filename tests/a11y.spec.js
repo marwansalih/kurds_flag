@@ -135,7 +135,7 @@ for (const [lang, next, prev] of [
 }
 
 test('keyboard only: choose a photo, pick a frame and save the picture', async ({ page }) => {
-  // Tab from the top of the page to the upload button.
+  // Tab from the top of the page to the start button on the picture.
   const reach = async (sel, max = 60) => {
     for (let i = 0; i < max; i++) {
       if (await page.evaluate((s) => document.activeElement?.matches(s), sel)) return;
@@ -145,7 +145,7 @@ test('keyboard only: choose a photo, pick a frame and save the picture', async (
   };
   // Listen first: Playwright turns on file-chooser interception asynchronously.
   const choosing = page.waitForEvent('filechooser');
-  await reach('label.btn[for=file]');
+  await reach('#addPill');
   await page.keyboard.press('Enter');
   const chooser = await choosing;
   await chooser.setFiles(path.join(FIX, 'photo.jpg'));
