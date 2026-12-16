@@ -2,7 +2,7 @@
 // Issue #12: redraw and slider timings. Prints a table; thresholds are loose because CI machines vary.
 // Run alone for numbers: npx playwright test tests/perf.spec.js --workers=1
 const path = require('node:path');
-const { test, expect, open, faceDone, FIX, STYLES, setAnimate } = require('./helpers');
+const { test, expect, open, faceDone, FIX, STYLES, setAnimate, tab } = require('./helpers');
 
 // Times every animation-frame callback (the app's redraw loop runs in one).
 const TIME_RAF = () => {
@@ -28,6 +28,7 @@ test('redraw and slider timings', async ({ page }) => {
   await page.setInputFiles('#file', path.join(FIX, 'photo.jpg'));
   await expect(page.locator('#media')).toContainText('photo.jpg');
   await faceDone(page);
+  await tab(page, 'text');
   await page.fill('#txt', 'Kurdistan');
   await setAnimate(page, true);
   const rows = {};

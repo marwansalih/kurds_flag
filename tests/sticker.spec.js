@@ -1,7 +1,7 @@
 // @ts-check
 // Issue #17: the flag sticker. Transform maths, mouse, touch and keyboard, undo, and every export.
 // Since layers (issue #18) the toolbar button adds a flag sticker each time; Delete, or the Delete button of the Layers list, removes it.
-const { test, expect, open, exportFile } = require('./helpers');
+const { test, expect, open, exportFile, tab } = require('./helpers');
 
 const S = 1080;
 /** Waits until the app has redrawn (it redraws on the next animation frame). */
@@ -91,7 +91,8 @@ test('sticker maths: hit testing, moving, resizing and rotating', async ({ page 
 test('add, move, resize, rotate, fade, deselect and remove with the mouse; the photo still moves elsewhere', async ({ page }) => {
   await open(page);
   await expect(page.locator('#stkRow')).toBeHidden();
-  await page.click('#stk');
+  await tab(page, 'layers');
+  await page.click('#addFlag');
   await expect(page.locator('#lays .lay')).toHaveCount(1);
   await expect(page.locator('#lays .lay')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#stkRow')).toBeVisible();
@@ -159,7 +160,8 @@ test('add, move, resize, rotate, fade, deselect and remove with the mouse; the p
 
 test('keyboard: the sticker keys, Escape back to the photo, S to select, Delete to remove; undo and redo', async ({ page }) => {
   await open(page);
-  await page.click('#stk');
+  await tab(page, 'layers');
+  await page.click('#addFlag');
   const o = await outline(page);
   if (!o) throw new Error('no sticker');
   await page.locator('#stage').focus();
@@ -209,7 +211,8 @@ test.describe('touch', () => {
   test.use({ hasTouch: true });
   test('two fingers on the sticker resize and turn it; the photo keeps its zoom', async ({ page }) => {
     await open(page);
-    await page.click('#stk');
+    await tab(page, 'layers');
+    await page.click('#addFlag');
     const o = await outline(page);
     if (!o) throw new Error('no sticker');
     const c = await toPage(page, o.cx, o.cy);
@@ -242,7 +245,8 @@ test.describe('touch', () => {
 test('the sticker is in the PNG, Story, GIF and video', async ({ page }) => {
   test.setTimeout(90_000);
   await open(page);
-  await page.click('#stk');
+  await tab(page, 'layers');
+  await page.click('#addFlag');
   const o = await outline(page);
   if (!o) throw new Error('no sticker');
   const x = o.cx / S,

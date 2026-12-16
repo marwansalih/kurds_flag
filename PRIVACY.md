@@ -10,7 +10,7 @@ Kurdistan Flag Frame (https://marwansalih.github.io/kurds_flag/) is a static web
 
 ## If you turn on "Keep my edit on this device"
 
-This switch, in the Adjust tab, is off unless you turn it on, and it asks first.
+This switch, under More options → Adjust, is off unless you turn it on, and it asks first.
 
 - **What is kept:** only your latest edit: the photo as a JPEG of at most 2048 × 2048 pixels, and its settings (frame, sliders, position, zoom, text, layers). Videos are never kept, only their settings; you choose the video again.
 - **Where:** in this browser's IndexedDB storage on this device. Other websites can't read it. Anyone who uses this browser on this device can see it.

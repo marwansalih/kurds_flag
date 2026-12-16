@@ -2,7 +2,7 @@
 // Issue #4: photo exports match the preview exactly and have the right layout.
 const fs = require('node:fs');
 const path = require('node:path');
-const { test, expect, open, FIX, STYLES, LANGS, exportFile } = require('./helpers');
+const { test, expect, open, FIX, STYLES, LANGS, exportFile, tab } = require('./helpers');
 
 test.beforeEach(({ page }) => open(page));
 
@@ -54,8 +54,11 @@ test('the PNG matches the preview with Enhance, text off and flag strength chang
   await page.setInputFiles('#file', path.join(FIX, 'photo.jpg'));
   await expect(page.locator('#media')).toContainText('photo.jpg');
   await page.click('.sty[data-s=ring]');
+  await tab(page, 'adjust');
   await page.locator('.sw:has(#enh)').click();
+  await tab(page, 'text');
   await page.locator('.sw:has(#useText)').click();
+  await tab(page, 'adjust');
   await page.locator('#alpha').fill('40');
   const { bytes } = await exportFile(page, 'pngBtn');
   expect((await decode(page, bytes)).hash).toBe(await previewHash(page));

@@ -3,7 +3,7 @@
 // With it on, the edit comes back after a reload, and a video keeps only its settings. Turning it off, Delete saved edit,
 // Start over and 30 days without use each delete it. Refused storage turns it off with a message. axe in every language.
 const path = require('node:path');
-const { test, expect, open, faceDone, FIX, LANGS, seriousProblems } = require('./helpers');
+const { test, expect, open, faceDone, FIX, LANGS, seriousProblems, tab } = require('./helpers');
 
 const DAY = 864e5;
 
@@ -71,6 +71,7 @@ async function addPhoto(page, file = 'photo.jpg') {
 
 /** Turns the switch on and answers Keep it. @param {import('@playwright/test').Page} page */
 async function keepOn(page) {
+  await tab(page, 'adjust');
   await page.locator('.sw:has(#keep)').click();
   await expect(page.locator('#keepAsk')).toBeVisible();
   await page.click('#keepYes');
@@ -96,6 +97,7 @@ test('off by default: an edit and a reload leave IndexedDB empty and bring nothi
 test('turning it on asks first; with it on, the photo and its settings come back after a reload', async ({ page }) => {
   await open(page);
   await addPhoto(page);
+  await tab(page, 'adjust');
   const sw = page.locator('.sw:has(#keep)'),
     ask = page.locator('#keepAsk');
   // Cancel and Escape leave it off, with nothing stored.
@@ -115,7 +117,9 @@ test('turning it on asks first; with it on, the photo and its settings come back
   await expect(page.locator('#keep')).toBeChecked();
   await expect(page.locator('#keepDel')).toBeVisible();
   await page.click('.sty[data-s=sun]');
+  await tab(page, 'text');
   await page.fill('#txt', 'Test 123');
+  await tab(page, 'adjust');
   await page.locator('#zoom').fill('150');
   await expect.poll(async () => (await savedEdit(page))?.settings, { timeout: 5000 }).toMatchObject({ style: 'sun', text: 'Test 123', zoom: 1.5 });
   expect(await savedEdit(page)).toMatchObject({ kind: 'image', name: 'photo.jpg', photo: { type: 'image/jpeg' } });
@@ -165,6 +169,7 @@ test('a video keeps only its settings, and its trim comes back when the same vid
   await page.setInputFiles('#file', path.join(FIX, 'clip.webm'));
   await expect(page.locator('#media')).toContainText('clip.webm');
   await page.click('.sty[data-s=wave]');
+  await tab(page, 'adjust');
   await page.locator('#vStart').fill('1');
   await expect.poll(async () => (await savedEdit(page))?.settings?.vStart, { timeout: 5000 }).toBe(1);
   expect(await savedEdit(page)).toMatchObject({ kind: 'video', name: 'clip.webm', photo: null });
@@ -215,6 +220,7 @@ test('the layers come back with the edit; an edit kept before layers comes back 
   await open(page);
   await addPhoto(page);
   await keepOn(page);
+  await tab(page, 'layers');
   await page.click('#addFlag');
   await page.click('#addText');
   await page.locator('#layTxt').fill('Newroz');
@@ -251,6 +257,7 @@ test('the layers come back with the edit; an edit kept before layers comes back 
   await page.goto('/');
   await expect(page.locator('#lays .lay')).toHaveCount(1);
   await expect(page.locator('#lays .lay')).toHaveAttribute('aria-label', 'Flag sticker');
+  await tab(page, 'layers');
   await page.locator('#lays .lay').click();
   await expect(page.locator('#stkA')).toHaveValue('60');
 });
@@ -309,6 +316,7 @@ for (const lang of Object.keys(LANGS)) {
     await open(page);
     await page.selectOption('#lang', lang);
     await addPhoto(page);
+    await tab(page, 'adjust');
     await page.locator('.sw:has(#keep)').click();
     await expect(page.locator('#keepAsk')).toBeVisible();
     expect(await seriousProblems(page)).toEqual([]);

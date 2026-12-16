@@ -4,7 +4,7 @@
 // layers, which can all be changed, as one undo step; golden images of every template in every language.
 // Update the golden images after an intended change with: npx playwright test tests/moments.spec.js --update-snapshots
 const path = require('node:path');
-const { test, expect, open, faceDone, FIX, LANGS } = require('./helpers');
+const { test, expect, open, faceDone, FIX, LANGS, tab } = require('./helpers');
 
 /** The templates in the Moments row, in order. @param {import('@playwright/test').Page} page */
 const row = (page) => page.locator('.mom').evaluateAll((b) => b.map((x) => /** @type {HTMLElement} */ (x).dataset.m));
@@ -98,6 +98,7 @@ test('applying a template keeps the photo, sets the frame, its text and the laye
   await expect(page.locator('#media')).toContainText('photo.jpg');
   await faceDone(page);
   await page.click('.sty[data-s=wave]');
+  await tab(page, 'layers');
   await page.click('#addSun');
   // Each thumbnail shows the template on the photo.
   const drawn = await page.locator('.mom canvas').evaluateAll((cs) =>
@@ -108,6 +109,7 @@ test('applying a template keeps the photo, sets the frame, its text and the laye
   );
   expect(drawn).toEqual([true, true, true, true, true]);
 
+  await tab(page, 'moments');
   await page.click('.mom[data-m=congrats]');
   await expect(page.locator('#toast')).toHaveText('Congratulations applied');
   await expect(page.locator('#media')).toContainText('photo.jpg');
@@ -119,7 +121,9 @@ test('applying a template keeps the photo, sets the frame, its text and the laye
   await expect(page.locator('#lays .lay')).toHaveAttribute('aria-label', 'Text: 2026');
 
   // Everything can be changed: the frame text, and the layer's words.
+  await tab(page, 'text');
   await page.locator('#txt').fill('Class of 2026');
+  await tab(page, 'layers');
   await page.locator('#lays .lay').click();
   await page.locator('#layTxt').fill('Dilan');
   await page.locator('#layTxt').blur();
@@ -138,6 +142,7 @@ test('applying a template keeps the photo, sets the frame, its text and the laye
 test('on a 360 px phone the Moments row scrolls sideways, without widening the page', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await open(page);
+  await tab(page, 'moments');
   await expect(page.locator('.mom').first()).toBeVisible();
   const r = await page.evaluate(() => {
     const m = /** @type {HTMLElement} */ (document.getElementById('moments'));
@@ -159,6 +164,7 @@ for (const lang of Object.keys(LANGS)) {
     await open(page);
     await page.selectOption('#lang', lang);
     await page.evaluate(() => document.fonts.ready);
+    await tab(page, 'moments');
     for (const id of ['newroz', 'flagday', 'language', 'clothes', 'congrats']) {
       await page.click(`.mom[data-m=${id}]`);
       await page.evaluate(() => document.fonts.ready);

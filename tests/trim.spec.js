@@ -2,12 +2,13 @@
 // Issue #19, part 2: the video trim strip. Pictures of the clip, a start and an end handle (range inputs, so the keyboard
 // works), at least 1 s kept, the window and the playhead drawn over the strip, mirrored in right-to-left languages.
 const path = require('node:path');
-const { test, expect, open, FIX, seriousProblems } = require('./helpers');
+const { test, expect, open, FIX, seriousProblems, tab } = require('./helpers');
 
 /** @param {import('@playwright/test').Page} page */
 async function addClip(page) {
   await page.setInputFiles('#file', path.join(FIX, 'clip.webm'));
   await expect(page.locator('#media')).toContainText('clip.webm');
+  await tab(page, 'adjust');
   await expect(page.locator('#trim')).toBeVisible();
 }
 

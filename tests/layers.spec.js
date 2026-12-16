@@ -2,7 +2,7 @@
 // Issue #18: layers. Flag stickers, texts and suns in a stacking order: added, selected, reordered, copied and deleted
 // from the Layers list and the keyboard; a text layer's words, size and colour; every export draws all layers, in order;
 // the list works on a 360 px phone, left to right and right to left.
-const { test, expect, open, exportFile, seriousProblems } = require('./helpers');
+const { test, expect, open, exportFile, seriousProblems, tab } = require('./helpers');
 
 const S = 1080;
 /** @typedef {import('@playwright/test').Page} Page */
@@ -75,6 +75,7 @@ const look = (page, bytes, pts, box) =>
 
 test('add, select, reorder, copy and delete layers with the Layers list and the keyboard; undo brings them back', async ({ page }) => {
   await open(page);
+  await tab(page, 'layers');
   await expect(page.locator('#layHint')).toBeVisible();
   await page.click('#addFlag');
   await page.click('#addText');
@@ -130,6 +131,7 @@ test('add, select, reorder, copy and delete layers with the Layers list and the 
 
 test('a text layer: its own words, sized by its font, in the colours of the flag', async ({ page }) => {
   await open(page);
+  await tab(page, 'layers');
   await page.click('#addText');
   await expect(page.locator('#layTextEd')).toBeVisible();
   await expect(page.locator('#layTxt')).toHaveValue('بژی کوردستان');
@@ -165,7 +167,8 @@ test('a text layer: its own words, sized by its font, in the colours of the flag
 test('the PNG draws every layer, in the stacking order', async ({ page }) => {
   test.setTimeout(60_000);
   await open(page);
-  await page.click('#stk');
+  await tab(page, 'layers');
+  await page.click('#addFlag');
   const o = await outline(page);
   // A copy over it, moved back onto it and turned half a turn: the copy's green stripe lies over the first flag's red one.
   await page.click('#layDup');
@@ -215,9 +218,9 @@ for (const lang of ['en', 'ckb']) {
     await page.setViewportSize({ width: 360, height: 740 });
     await open(page);
     await page.selectOption('#lang', lang);
-    await page.click('#tab-layers');
+    await tab(page, 'layers');
     await expect(page.locator('#sec-layers')).toBeVisible();
-    await expect(page.locator('#sec-frame')).toBeHidden();
+    await expect(page.locator('#sec-text')).toBeHidden();
     await page.click('#addFlag');
     await page.click('#addSun');
     await page.click('#addText');

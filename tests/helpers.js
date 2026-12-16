@@ -95,4 +95,11 @@ async function seriousProblems(page) {
   });
 }
 
-module.exports = { test, expect, devices, open, faceDone, FIX, STYLES, LANGS, fingerprint, setAnimate, exportFile, startVideo, seriousProblems };
+/** Opens More options, if it is folded, and one of its tabs: text, adjust, layers or moments. */
+async function tab(page, name) {
+  const more = page.locator('#moreBtn');
+  if ((await more.getAttribute('aria-expanded')) !== 'true') await more.click();
+  await page.click(`#tab-${name}`);
+}
+
+module.exports = { test, expect, devices, open, faceDone, FIX, STYLES, LANGS, fingerprint, setAnimate, exportFile, startVideo, seriousProblems, tab };

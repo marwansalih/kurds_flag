@@ -2,7 +2,7 @@
 // Issue #3: upload validation and resource limits.
 const fs = require('node:fs');
 const path = require('node:path');
-const { test, expect, open, FIX, exportFile } = require('./helpers');
+const { test, expect, open, FIX, exportFile, tab } = require('./helpers');
 
 test.beforeEach(({ page }) => open(page));
 
@@ -135,6 +135,7 @@ test('a video over 60 seconds is accepted with a note and at most 60 s used', as
   await expect(page.locator('#media')).toContainText('clip-90s.webm');
   await expectToast(page, 'vMax');
   // Dragging the end handle near the end keeps 60 s: the start moves along.
+  await tab(page, 'adjust');
   await page.locator('#vEnd').fill('89');
   const start = Number(await page.locator('#vStart').inputValue()),
     end = Number(await page.locator('#vEnd').inputValue());
@@ -148,6 +149,7 @@ test('files without a type are recognised from their contents', async ({ page })
   await expect(page.locator('#media')).toContainText('IMG_0001');
   await page.setInputFiles('#file', { name: 'VID_0001', mimeType: '', buffer: fs.readFileSync(path.join(FIX, 'clip.webm')) });
   await expect(page.locator('#media')).toContainText('VID_0001');
+  await tab(page, 'adjust');
   await expect(page.locator('#trim')).toBeVisible();
 });
 
