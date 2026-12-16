@@ -102,8 +102,8 @@ function toast(m){const e=$('toast');e.textContent=m;e.classList.add('on');clear
 function fmt(sec){sec=Math.max(0,Math.round(sec));return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')}
 function syncExport(){
  const isVid=st.kind==='video';
- $('gifBtn').disabled=!st.anim||isVid;
- $('vidBtn').disabled=!(st.anim||isVid)||!canRec();
+ $('gifBtn').hidden=!st.anim||isVid;
+ $('vidBtn').hidden=!(st.anim||isVid);$('vidBtn').disabled=!canRec();
  $('speedRow').hidden=!st.anim;$('trim').hidden=!isVid;
  $('exNote').textContent=isVid?t('nVid'):st.anim?t('nAnim'):t('nPic');
 }
@@ -111,6 +111,7 @@ function applyLang(l){
  const L=setLang(l),h=document.documentElement;h.lang=HTML_LANG[L];h.dir=isRtl(L)?'rtl':'ltr';$('lang').value=L;
  qsa('[data-i]').forEach(e=>{e.textContent=t(e.dataset.i)});qsa('[data-ia]').forEach(e=>{e.setAttribute('aria-label',t(e.dataset.ia));e.title=t(e.dataset.ia)});
  if(st.media)$('fileLbl').textContent=t('change');
+ $('moreSub').textContent=['text','adjust','layers','moments'].map(k=>t(k)).join(' · ');
  document.title=t('title');
  qsa('.sty').forEach(b=>{b.querySelector('span').textContent=t('s_'+b.dataset.s)});qsa('.mom').forEach(b=>{b.querySelector('span').textContent=t('m_'+b.dataset.m)});
  const all=allTexts();if(!st.text||all.includes(st.text))st.text=t('texts')[0];
@@ -138,6 +139,11 @@ $('crop').addEventListener('click',()=>$('stage').classList.toggle('sq'));
 const cmpOn=e=>{e.preventDefault();st.compare=true;draw()},cmpOff=()=>{if(st.compare){st.compare=false;draw()}};
 $('cmp').addEventListener('pointerdown',cmpOn);['pointerup','pointerleave','pointercancel'].forEach(ev=>$('cmp').addEventListener(ev,cmpOff));
 $('cmp').addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter')cmpOn(e)});$('cmp').addEventListener('keyup',cmpOff);
+/* More options: Text, Adjust, Layers and Kurdish Moments stay folded away until asked for (a disclosure button) */
+/* Opening it scrolls just enough to show the tabs and the start of the open tab above the sticky Save bar, so the tap visibly does something. */
+$('moreBtn').addEventListener('click',()=>{const b=$('moreBtn'),box=$('moreBox'),open=b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',String(open));box.hidden=!open;if(!open)return;
+ const room=innerHeight-$('ex').offsetHeight,need=box.getBoundingClientRect().top+Math.min(box.offsetHeight,240)-room;
+ if(need>0)scrollBy({top:need,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})});
 /* Tabs (WAI-ARIA tabs pattern): one tab in the Tab order, arrow keys move between tabs (mirrored right to left), Home and End. */
 function selectTab(b,focus){qsa('.tab').forEach(x=>{x.setAttribute('aria-selected',String(x===b));x.tabIndex=x===b?0:-1});qsa('.sec[data-tab]').forEach(x=>x.classList.toggle('on',x.dataset.tab===b.dataset.t));if(focus)b.focus()}
 qsa('.tabs')[0].addEventListener('click',e=>{const b=e.target.closest('.tab');if(b)selectTab(b)});
@@ -166,7 +172,7 @@ async function centreFace(im){
 function loaded(kind,name,restored){
  st.kind=kind;st.moved=false;Object.assign(st,{zoom:1,ox:0,oy:0});setVal('zoom',100);keepName=name;
  if(!restored)$('kept').hidden=true;
- $('fileLbl').textContent=t('change');$('addPill').hidden=true;
+ $('fileLbl').textContent=t('change');$('addPill').hidden=$('phSec').hidden=true;$('chgPill').hidden=false;
  $('play').hidden=$('mute').hidden=kind!=='video';
  if(kind==='video'){
   const d=vdur();st.vStart=0;st.vLen=Math.min(d,15,MAXVID);
@@ -267,7 +273,7 @@ function layerAt(e){const L=st.layers,p=toSq(e.clientX,e.clientY),u=unit(),tol=(
  for(let i=L.length-1;i>=0;i--){const h=hitSticker(L[i],S,p.x,p.y,tol,GAP*u,false);if(h)return{i,part:h}}
  return null}
 function gest(){const p=[...pts.values()];const cx=p.reduce((a,b)=>a+b.x,0)/p.length,cy=p.reduce((a,b)=>a+b.y,0)/p.length;const d=p.length>1?Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y):0,ang=p.length>1?Math.atan2(p[1].y-p[0].y,p[1].x-p[0].x):0;return{cx,cy,d,ang,ox:st.ox,oy:st.oy,zoom:st.zoom}}
-stage.addEventListener('pointerdown',e=>{if(e.target.closest('.add'))return;stage.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+stage.addEventListener('pointerdown',e=>{if(e.target.closest('.add,.chg'))return;stage.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
  if(pts.size===1){const h=layerAt(e),i=h?h.i:-1;mode=h?h.part:'photo';if(i!==sel){sel=i;syncLayers()}}
  else if(mode!=='photo')mode='body';
  g0=gest();if(mode!=='photo')k0=st.layers[sel]});
@@ -287,7 +293,7 @@ stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up
 const LAY_ICON={flag:'<path d="M5 21V4"/><path d="M5 4h13l-2.5 4.5L18 13H5"/>',text:'<path d="M5 7V4h14v3M12 4v16M9 20h6"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>'};
 const layName=k=>k.kind==='text'?t('text')+': '+(k.text||''):t(k.kind==='sun'?'lSun':'sticker');
 function syncLayers(){const L=st.layers,full=L.length>=MAX_LAYERS;if(!L[sel])sel=-1;const k=L[sel],list=$('lays'),had=list.contains(document.activeElement);
- for(const id of ['stk','addFlag','addText','addSun'])$(id).disabled=full;
+ for(const id of ['addFlag','addText','addSun'])$(id).disabled=full;
  list.innerHTML=L.map((_,j)=>{const i=L.length-1-j;return`<li><button class="lay" type="button" data-n="${i}" aria-pressed="${i===sel}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">${LAY_ICON[L[i].kind||'flag']}</svg><span dir="auto"></span></button></li>`}).join('');
  list.querySelectorAll('.lay').forEach(b=>{const q=L[+b.dataset.n];b.lastChild.textContent=q.kind==='text'?q.text||'…':layName(q);b.setAttribute('aria-label',layName(q))});
  if(had)(list.querySelector('[aria-pressed=true]')||list.querySelector('.lay')||$('addFlag')).focus();
@@ -308,7 +314,6 @@ function layersDone(i){sel=i;syncLayers();draw();commit()}
 function addLayer(kind){if(st.layers.length>=MAX_LAYERS)return;clearTimeout(commitTimer);commit();st.layers=[...st.layers,newLayer(kind,kind==='text'?t('texts')[0]:'')];layersDone(st.layers.length-1);buzz()}
 function removeLayer(){if(!st.layers[sel])return;clearTimeout(commitTimer);commit();st.layers=st.layers.filter((_,i)=>i!==sel);layersDone(-1);buzz()}
 function moveLayer(d){const L=[...st.layers],j=sel+d;if(!L[sel]||!L[j])return;[L[sel],L[j]]=[L[j],L[sel]];st.layers=L;layersDone(j)}
-$('stk').addEventListener('click',()=>addLayer('flag'));
 $('addFlag').addEventListener('click',()=>addLayer('flag'));
 $('addText').addEventListener('click',()=>addLayer('text'));
 $('addSun').addEventListener('click',()=>addLayer('sun'));
@@ -524,7 +529,7 @@ $('startOver').addEventListener('click',async()=>{
  await forget();pendingVid=null;$('kept').hidden=true;
  if(st.kind==='video')releaseVideo();stripStop();dropUrl(urls.media);urls.media=null;st.media=null;st.kind='';keepName='';
  Object.assign(st,{zoom:1,ox:0,oy:0,layers:[],moved:false});sel=-1;
- $('fileLbl').textContent=t('upload');$('addPill').hidden=false;$('play').hidden=$('mute').hidden=true;$('media').textContent='';
+ $('fileLbl').textContent=t('upload');$('addPill').hidden=$('phSec').hidden=false;$('chgPill').hidden=true;$('play').hidden=$('mute').hidden=true;$('media').textContent='';
  syncAll();syncExport();hist.reset();syncHist();draw();drawThumbs();
  $('fileLbl').parentNode.focus();toast(t('keepGone'));
 });

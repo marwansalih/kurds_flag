@@ -54,6 +54,7 @@
    <canvas id="cv" width="1080" height="1080" aria-label="Preview"></canvas>
    <div class="mask"></div>
    <label class="add" for="file" id="addPill" tabindex="0" role="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg><span data-i="add">Add your photo or video</span></label>
+   <label class="chg" for="file" id="chgPill" tabindex="0" role="button" data-ia="change" aria-label="Change photo or video" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></label>
    <svg class="stkui" id="stkUi" viewBox="0 0 1080 1080" aria-hidden="true" hidden><polygon id="stkBox"/><line id="stkStem"/><circle class="h" r="8"/><circle class="h" r="8"/><circle class="h" r="8"/><circle class="h" r="8"/><circle class="h rot" r="8"/></svg>
    <span class="busy" id="busyTag" hidden></span>
    <video id="vid" playsinline muted preload="auto"></video>
@@ -64,29 +65,36 @@
     <button class="ib" id="play" type="button" data-ia="a_pause" aria-label="Pause" hidden><svg viewBox="0 0 24 24" fill="currentColor" id="playIco"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
     <button class="ib" id="mute" type="button" data-ia="a_sound" aria-label="Sound" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="muteIco"><path d="M4 9h4l5-4v14l-5-4H4zM17 9l4 6M21 9l-4 6"/></svg></button>
     <button class="ib" id="cmp" type="button" data-ia="a_cmp" aria-label="Hold to compare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18M5 6h4v12H5zM15 6h4v12h-4z"/></svg></button>
-    <button class="ib" id="stk" type="button" data-ia="addFlag" aria-label="Add flag sticker"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 21V4"/><path d="M5 4h13l-2.5 4.5L18 13H5"/></svg></button>
     <button class="ib" id="crop" type="button" data-ia="a_crop" aria-label="Round or square"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><rect x="3" y="3" width="18" height="18" rx="2" stroke-dasharray="3 3"/></svg></button>
    </div>
+   <p class="kept" id="kept" role="status" hidden><span id="keptT"></span><button class="link" type="button" id="startOver" data-i="startOver">Start over</button></p>
  </section>
  <section class="panel">
-  <div class="sec">
+  <div class="sec" id="phSec">
    <div class="photo">
     <label class="btn pri" for="file" tabindex="0" role="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 16l4-4 4 4 3-3 5 5M4 4h16v16H4z"/><circle cx="15" cy="8" r="1.5"/></svg><span id="fileLbl" data-i="upload">Upload photo or video</span></label>
     <input id="file" type="file" accept="image/*,video/*" hidden>
    </div>
    <p class="media" id="media" dir="auto"></p>
-   <p class="kept" id="kept" role="status" hidden><span id="keptT"></span><button class="link" type="button" id="startOver" data-i="startOver">Start over</button></p>
   </div>
-  <div class="tabs" role="tablist">
-   <button class="tab" role="tab" id="tab-frame" aria-controls="sec-frame" tabindex="0" data-t="frame" aria-selected="true" data-i="frame">Frame</button>
-   <button class="tab" role="tab" id="tab-adjust" aria-controls="sec-adjust" tabindex="-1" data-t="adjust" aria-selected="false" data-i="adjust">Adjust</button>
-   <button class="tab" role="tab" id="tab-text" aria-controls="sec-text" tabindex="-1" data-t="text" aria-selected="false" data-i="text">Text</button>
-   <button class="tab" role="tab" id="tab-layers" aria-controls="sec-layers" tabindex="-1" data-t="layers" aria-selected="false" data-i="layers">Layers</button>
-  </div>
-  <div class="sec on" data-tab="frame" id="sec-frame" role="tabpanel" aria-labelledby="tab-frame">
+  <div class="sec" id="sec-frame">
    <div class="sh"><h2 data-i="frame">Frame</h2><label class="sw"><input id="anim" type="checkbox"> <span data-i="animate">Animate</span></label></div>
    <div class="styles" id="styles"></div>
-   <div class="moms"><h3 data-i="moments">Kurdish Moments</h3><p class="note" data-i="momentsHint">Your photo with a ready frame, words and layers. Change anything afterwards.</p><div class="moments" id="moments"></div></div>
+  </div>
+  <div class="sec more">
+   <button class="morebtn" id="moreBtn" type="button" aria-expanded="false" aria-controls="moreBox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg><span class="mt"><span id="moreT" data-i="more">More options</span><small id="moreSub"></small></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+  </div>
+  <div class="morebox" id="moreBox" hidden>
+  <div class="tabs" role="tablist" aria-labelledby="moreT">
+   <button class="tab" role="tab" id="tab-text" aria-controls="sec-text" tabindex="0" data-t="text" aria-selected="true" data-i="text">Text</button>
+   <button class="tab" role="tab" id="tab-adjust" aria-controls="sec-adjust" tabindex="-1" data-t="adjust" aria-selected="false" data-i="adjust">Adjust</button>
+   <button class="tab" role="tab" id="tab-layers" aria-controls="sec-layers" tabindex="-1" data-t="layers" aria-selected="false" data-i="layers">Layers</button>
+   <button class="tab" role="tab" id="tab-moments" aria-controls="sec-moments" tabindex="-1" data-t="moments" aria-selected="false" data-i="moments">Kurdish Moments</button>
+  </div>
+  <div class="sec on" data-tab="text" id="sec-text" role="tabpanel" aria-labelledby="tab-text">
+   <div class="sh"><h2 data-i="text">Text</h2><label class="sw"><input id="useText" type="checkbox" checked> <span data-i="showText">Show text</span></label></div>
+   <div class="chips" id="chips"></div>
+   <input id="txt" type="text" maxlength="36" aria-label="Text" dir="auto">
   </div>
   <div class="sec" data-tab="adjust" id="sec-adjust" role="tabpanel" aria-labelledby="tab-adjust">
    <div class="sh solo"><h2 data-i="adjust">Adjust</h2></div>
@@ -102,11 +110,6 @@
    <div class="reset"><button class="link" id="fit" type="button" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span data-i="fit">Fit photo</span></button><button class="link" id="reset" type="button" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4"/></svg><span data-i="reset">Reset adjustments</span></button></div>
    <div class="keep"><label class="sw"><input id="keep" type="checkbox"> <span data-i="keep">Keep my edit on this device</span></label><button class="link" id="keepDel" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><span data-i="keepDel">Delete saved edit</span></button></div>
   </div>
-  <div class="sec" data-tab="text" id="sec-text" role="tabpanel" aria-labelledby="tab-text">
-   <div class="sh"><h2 data-i="text">Text</h2><label class="sw"><input id="useText" type="checkbox" checked> <span data-i="showText">Show text</span></label></div>
-   <div class="chips" id="chips"></div>
-   <input id="txt" type="text" maxlength="36" aria-label="Text" dir="auto">
-  </div>
   <div class="sec" data-tab="layers" id="sec-layers" role="tabpanel" aria-labelledby="tab-layers">
    <div class="sh solo"><h2 data-i="layers">Layers</h2></div>
    <div class="adds"><button class="btn" id="addFlag" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-i="addFlag">Add flag sticker</span></button><button class="btn" id="addText" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-i="addText">Add text</span></button><button class="btn" id="addSun" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-i="addSun">Add sun</span></button></div>
@@ -118,12 +121,17 @@
     <div class="laytext" id="layTextEd" hidden><input id="layTxt" type="text" maxlength="36" dir="auto" data-ia="layTxt" aria-label="Layer text"><div class="swatches"><span id="colorL" data-i="color">Colour</span><div id="swatches" role="group" aria-labelledby="colorL"><button type="button" data-c="white" data-ia="cWhite" aria-label="White" aria-pressed="true"></button><button type="button" data-c="gold" data-ia="cGold" aria-label="Gold" aria-pressed="false"></button><button type="button" data-c="red" data-ia="cRed" aria-label="Red" aria-pressed="false"></button><button type="button" data-c="green" data-ia="cGreen" aria-label="Green" aria-pressed="false"></button></div></div></div>
    </div>
   </div>
-  <div class="sec ex">
+  <div class="sec" data-tab="moments" id="sec-moments" role="tabpanel" aria-labelledby="tab-moments">
+   <p class="note" data-i="momentsHint">Your photo with a ready frame, words and layers. Change anything afterwards.</p>
+   <div class="moments" id="moments"></div>
+  </div>
+  </div>
+  <div class="sec ex" id="ex">
    <div class="export">
     <button class="btn pri" id="pngBtn" type="button" data-i="picture">Picture</button>
     <button class="btn" id="storyBtn" type="button" data-i="story">Story</button>
-    <button class="btn" id="gifBtn" type="button" disabled>GIF</button>
-    <button class="btn" id="vidBtn" type="button" disabled data-i="video">Video</button>
+    <button class="btn" id="gifBtn" type="button" hidden>GIF</button>
+    <button class="btn" id="vidBtn" type="button" hidden data-i="video">Video</button>
    </div>
    <p class="note" id="exNote"></p>
   </div>

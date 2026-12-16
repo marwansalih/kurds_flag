@@ -2,7 +2,7 @@
 // Smoke tests around the current single-file app. They only use the public UI
 // and must keep passing through every refactor.
 const path = require('node:path');
-const { test, expect, open, FIX, STYLES, LANGS, fingerprint, setAnimate, exportFile } = require('./helpers');
+const { test, expect, open, FIX, STYLES, LANGS, fingerprint, setAnimate, exportFile, tab } = require('./helpers');
 
 test.beforeEach(({ page }) => open(page));
 
@@ -90,6 +90,7 @@ test('animated video export produces a video file', async ({ page }) => {
 test('uploaded clip exports with the frame', async ({ page }) => {
   await page.setInputFiles('#file', path.join(FIX, 'clip.webm'));
   await expect(page.locator('#media')).toContainText('clip.webm');
+  await tab(page, 'adjust');
   await expect(page.locator('#trim')).toBeVisible();
   const { bytes, name } = await exportFile(page, 'vidBtn', 45_000);
   expect(name).toMatch(/\.(mp4|webm)$/);
@@ -124,13 +125,14 @@ for (const lang of Object.keys(LANGS)) {
       await page.emulateMedia({ colorScheme: scheme });
       await page.selectOption('#lang', lang);
       expect(await axe(page), 'desktop layout').toEqual([]);
-      // Phone layout: the controls are split into tabs, and only the open one is checked by axe.
+      // Phone layout: the main view, then each tab under More options (axe checks only what is shown).
       await page.setViewportSize({ width: 390, height: 844 });
-      for (const tab of ['frame', 'adjust', 'text', 'layers']) {
-        await page.click(`.tab[data-t=${tab}]`);
+      expect(await axe(page), 'phone layout').toEqual([]);
+      for (const name of ['text', 'adjust', 'layers', 'moments']) {
+        await tab(page, name);
         // The Layers tab with a text layer, so its list, buttons and colours are checked too.
-        if (tab === 'layers') await page.click('#addText');
-        expect(await axe(page), `phone layout, ${tab} tab`).toEqual([]);
+        if (name === 'layers') await page.click('#addText');
+        expect(await axe(page), `phone layout, ${name} tab`).toEqual([]);
       }
     });
   }

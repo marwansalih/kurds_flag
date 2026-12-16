@@ -1,7 +1,7 @@
 // @ts-check
 // Issue #5: GIF encoding runs in a worker, keeps the page responsive and memory flat, and can be cancelled.
 const path = require('node:path');
-const { test, expect, open, faceDone, FIX, setAnimate, exportFile } = require('./helpers');
+const { test, expect, open, faceDone, FIX, setAnimate, exportFile, tab } = require('./helpers');
 
 // Hides module-worker support, so the app uses its on-page fallback encoder.
 const NO_MODULE_WORKERS = () => {
@@ -55,6 +55,7 @@ test.describe('with a photo and animation', () => {
   });
 
   test('30 frames at 480 × 480, looping, with the delay following the speed', async ({ page }) => {
+    await tab(page, 'adjust');
     await page.locator('#speed').fill('200');
     const g = parseGif((await exportFile(page, 'gifBtn')).bytes);
     expect({ w: g.w, h: g.h, frames: g.frames, loops: g.loops }).toEqual({ w: 480, h: 480, frames: 30, loops: 0 });

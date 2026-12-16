@@ -2,7 +2,7 @@
 // Issue #13: result dialog focus, progress and result announcements, tabs keyboard pattern, keyboard-only flow.
 const path = require('node:path');
 const fs = require('node:fs');
-const { test, expect, open, FIX, setAnimate, seriousProblems } = require('./helpers');
+const { test, expect, open, FIX, setAnimate, seriousProblems, tab } = require('./helpers');
 
 test.beforeEach(({ page }) => open(page));
 
@@ -96,27 +96,41 @@ for (const [lang, next, prev] of [
   ['en', 'ArrowRight', 'ArrowLeft'],
   ['ar', 'ArrowLeft', 'ArrowRight'],
 ]) {
-  test(`phone tabs follow the tabs pattern (${lang})`, async ({ page }) => {
+  test(`More options unfolds tabs that follow the tabs pattern (${lang})`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.selectOption('#lang', lang);
+    // Folded at first: the frames and Save are all there is.
+    await expect(page.locator('#moreBtn')).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.locator('#moreBtn')).toHaveAttribute('aria-controls', 'moreBox');
+    await expect(page.locator('#moreBox')).toBeHidden();
+    await expect(page.locator('#sec-frame')).toBeVisible();
+    await page.click('#moreBtn');
+    await expect(page.locator('#moreBtn')).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.locator('#moreBox')).toBeVisible();
     const tabIndexes = () => page.locator('.tab').evaluateAll((t) => t.map((x) => /** @type {HTMLElement} */ (x).tabIndex));
     expect(await tabIndexes()).toEqual([0, -1, -1, -1]);
-    await page.focus('#tab-frame');
+    await expect(page.locator('#tab-text')).toHaveAttribute('aria-selected', 'true');
+    await page.focus('#tab-text');
     await page.keyboard.press(next);
     await expect(page.locator('#tab-adjust')).toBeFocused();
     await expect(page.locator('#tab-adjust')).toHaveAttribute('aria-selected', 'true');
     await expect(page.locator('#sec-adjust')).toBeVisible();
-    await expect(page.locator('#sec-frame')).toBeHidden();
+    await expect(page.locator('#sec-text')).toBeHidden();
+    await expect(page.locator('#sec-frame')).toBeVisible(); // the frames never fold away
     expect(await tabIndexes()).toEqual([-1, 0, -1, -1]);
     await page.keyboard.press('End');
-    await expect(page.locator('#tab-layers')).toBeFocused();
+    await expect(page.locator('#tab-moments')).toBeFocused();
     await page.keyboard.press(next); // wraps around
-    await expect(page.locator('#tab-frame')).toBeFocused();
+    await expect(page.locator('#tab-text')).toBeFocused();
     await page.keyboard.press(prev);
-    await expect(page.locator('#tab-layers')).toBeFocused();
+    await expect(page.locator('#tab-moments')).toBeFocused();
     await page.keyboard.press('Home');
-    await expect(page.locator('#tab-frame')).toHaveAttribute('aria-selected', 'true');
-    for (const t of ['frame', 'adjust', 'text', 'layers']) await expect(page.locator(`#sec-${t}`)).toHaveAttribute('aria-labelledby', `tab-${t}`);
+    await expect(page.locator('#tab-text')).toHaveAttribute('aria-selected', 'true');
+    for (const t of ['text', 'adjust', 'layers', 'moments']) await expect(page.locator(`#sec-${t}`)).toHaveAttribute('aria-labelledby', `tab-${t}`);
+    // Folding it again hides the tabs.
+    await page.click('#moreBtn');
+    await expect(page.locator('#moreBtn')).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.locator('#moreBox')).toBeHidden();
   });
 }
 
@@ -187,6 +201,7 @@ async function detailedPhoto(page) {
 test('arrow keys move the photo, + zooms, 0 fits it again', async ({ page }) => {
   await detailedPhoto(page);
   await expect(page.locator('#busyTag')).toBeHidden({ timeout: 20_000 });
+  await tab(page, 'adjust');
   if (await page.locator('#fit').isEnabled()) await page.click('#fit'); // face centring may have zoomed in; start from the fitted photo
   await expect(page.locator('#fit')).toBeDisabled();
   const fitted = await pos(page);
@@ -209,6 +224,7 @@ test('arrow keys move the photo, + zooms, 0 fits it again', async ({ page }) => 
 });
 
 test('the Fit button resets only position and zoom', async ({ page }) => {
+  await tab(page, 'adjust');
   await page.locator('#size').fill('20');
   await page.focus('#stage');
   await page.keyboard.press('ArrowLeft');

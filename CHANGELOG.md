@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+### Changed (simpler layout)
+- **Three taps up front:** the panel now shows the frames and the Picture and Story buttons. Text, Adjust, Layers and Kurdish Moments moved under one **More options** button, as tabs, on phones and laptops alike. No feature was removed.
+  - On a phone with a photo, the picture, the frames, More options and Save fit on the first screen. Opening More options scrolls the tabs into view.
+  - On a laptop the panel is a third as long, and Save stays at the bottom of the screen when More options makes the panel long.
+- **GIF and Video** appear when they can be used (Animate on, or a video) instead of showing disabled.
+- **Change photo** is a camera button on the picture's corner once there is a photo, in place of the big button and the file name under it. The big upload button still shows before there is a photo.
+- **Removed duplicate:** the flag button under the preview. Use More options → Layers → Add flag sticker.
+- **Kurdish Moments** moved from under the frames to their own tab under More options, so the frames are the one row of looks on the main screen.
+- One new text in all five languages, "More options"; the Kurdish and Arabic wording is part of the native-speaker review (#14).
+- The service worker is now v27.
+
 ### Added (Kurdish Moments, #20)
 - **Kurdish Moments:** a row of ready-made looks under the frames in the Frame tab. Each one is your photo with a frame, words and layers: **Newroz** (two suns and the Kurdish year), **Flag Day** (two crossed flags), **Language Day** (the gold words "کوردی · Kurdî"), **Clothes Day** (a flag and a sun) and **Congratulations** (the year in gold).
   - The thumbnails show each one on your photo. The next occasion comes first, and one up to a week past still counts.
