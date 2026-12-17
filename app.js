@@ -172,7 +172,8 @@ async function centreFace(im){
 function loaded(kind,name,restored){
  st.kind=kind;st.moved=false;Object.assign(st,{zoom:1,ox:0,oy:0});setVal('zoom',100);keepName=name;
  if(!restored)$('kept').hidden=true;
- $('addPill').hidden=$('safe').hidden=true;$('chgPill').hidden=false;document.body.classList.add('has');
+ /* the start button gives way to the camera button and Save shows (body.has); a keyboard user stays in the same place */
+ const back=document.activeElement===$('addPill');$('addPill').hidden=$('safe').hidden=true;$('chgPill').hidden=false;document.body.classList.add('has');if(back)$('chgPill').focus();
  $('play').hidden=$('mute').hidden=kind!=='video';
  if(kind==='video'){
   const d=vdur();st.vStart=0;st.vLen=Math.min(d,15,MAXVID);

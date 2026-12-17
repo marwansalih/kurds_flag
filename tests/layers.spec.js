@@ -2,7 +2,7 @@
 // Issue #18: layers. Flag stickers, texts and suns in a stacking order: added, selected, reordered, copied and deleted
 // from the Layers list and the keyboard; a text layer's words, size and colour; every export draws all layers, in order;
 // the list works on a 360 px phone, left to right and right to left.
-const { test, expect, open, exportFile, seriousProblems, tab } = require('./helpers');
+const { test, expect, open, addPhoto, exportFile, seriousProblems, tab } = require('./helpers');
 
 const S = 1080;
 /** @typedef {import('@playwright/test').Page} Page */
@@ -167,6 +167,7 @@ test('a text layer: its own words, sized by its font, in the colours of the flag
 test('the PNG draws every layer, in the stacking order', async ({ page }) => {
   test.setTimeout(60_000);
   await open(page);
+  await addPhoto(page);
   await tab(page, 'layers');
   await page.click('#addFlag');
   const o = await outline(page);

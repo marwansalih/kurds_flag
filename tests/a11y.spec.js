@@ -2,7 +2,7 @@
 // Issue #13: result dialog focus, progress and result announcements, tabs keyboard pattern, keyboard-only flow.
 const path = require('node:path');
 const fs = require('node:fs');
-const { test, expect, open, FIX, setAnimate, seriousProblems, tab } = require('./helpers');
+const { test, expect, open, addPhoto, FIX, setAnimate, seriousProblems, tab } = require('./helpers');
 
 test.beforeEach(({ page }) => open(page));
 
@@ -10,6 +10,7 @@ const active = (page) => page.evaluate(() => document.activeElement?.id || docum
 const inSheet = (page) => page.evaluate(() => !!document.getElementById('ov')?.contains(document.activeElement));
 
 test('the result dialog takes focus, keeps it inside, and returns it on Escape', async ({ page }) => {
+  await addPhoto(page);
   await page.focus('#pngBtn');
   await page.keyboard.press('Enter');
   await expect(page.locator('#ovSave')).toBeEnabled();
@@ -28,6 +29,7 @@ test('the result dialog takes focus, keeps it inside, and returns it on Escape',
 });
 
 test('closing with the Close button also returns focus', async ({ page }) => {
+  await addPhoto(page);
   await page.focus('#storyBtn');
   await page.keyboard.press('Enter');
   await expect(page.locator('#ovSave')).toBeFocused();
@@ -67,6 +69,7 @@ test('export progress is exposed and the result is announced', async ({ page }) 
 });
 
 test('no serious accessibility problems with the result dialog open', async ({ page }) => {
+  await addPhoto(page);
   await page.click('#pngBtn');
   await expect(page.locator('#ovSave')).toBeEnabled();
   expect(await seriousProblems(page)).toEqual([]);
@@ -74,6 +77,7 @@ test('no serious accessibility problems with the result dialog open', async ({ p
 
 test('no serious accessibility problems in the video set-up (Kurmanji)', async ({ page }) => {
   await page.selectOption('#lang', 'kmr');
+  await addPhoto(page);
   await setAnimate(page, true);
   await page.click('#vidBtn');
   await expect(page.locator('#ovRec')).toBeFocused();
@@ -83,6 +87,7 @@ test('no serious accessibility problems in the video set-up (Kurmanji)', async (
 
 test('no serious accessibility problems with the share size switcher open (Sorani)', async ({ page }) => {
   await page.selectOption('#lang', 'ckb');
+  await addPhoto(page);
   await page.click('#storyBtn');
   await expect(page.locator('#ovSave')).toBeEnabled();
   await page.click('#sizes [data-k=cover]');
@@ -150,6 +155,9 @@ test('keyboard only: choose a photo, pick a frame and save the picture', async (
   const chooser = await choosing;
   await chooser.setFiles(path.join(FIX, 'photo.jpg'));
   await expect(page.locator('#media')).toContainText('photo.jpg');
+  // The start button gives way to the camera button, which keeps the focus, and Save shows.
+  await expect(page.locator('#chgPill')).toBeFocused();
+  await expect(page.locator('#pngBtn')).toBeVisible();
   await reach('.sty[data-s=ring]');
   await page.keyboard.press('Enter');
   await expect(page.locator('.sty[data-s=ring]')).toHaveAttribute('aria-pressed', 'true');

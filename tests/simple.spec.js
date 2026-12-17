@@ -1,6 +1,7 @@
 // @ts-check
-// The simpler layout for everyone: one start button, on the picture; one green button at a time; words under the
-// tool icons; and the save window asks one thing at a time (first Save, then the next steps).
+// The simpler layout for everyone: one start button, on the picture; Save only once there is a photo or video; one
+// green button at a time; words under the tool icons; and the save window asks one thing at a time (first Save, then
+// the next steps).
 const path = require('node:path');
 const { test, expect, open, FIX, LANGS } = require('./helpers');
 
@@ -11,19 +12,27 @@ const bg = (l) => l.evaluate((e) => getComputedStyle(e).backgroundColor);
 
 test.beforeEach(({ page }) => open(page));
 
-test('one start button, on the picture, and one green button at a time', async ({ page }) => {
-  // Before a photo: one way in, and the privacy promise under the picture. Picture is not green yet.
+test('one start button, on the picture; Save once there is a photo; one green button at a time', async ({ page }) => {
+  // Before a photo: one way in, the privacy promise under the picture, and no Save yet: only the sample face is there.
   await expect(page.locator('label[for=file]:visible')).toHaveCount(1);
   await expect(page.locator('#addPill')).toBeVisible();
   await expect(page.locator('#safe')).toBeVisible();
+  for (const id of ['ex', 'pngBtn', 'storyBtn', 'gifBtn', 'vidBtn']) await expect(page.locator(`#${id}`)).toBeHidden();
+  await expect(page.locator('footer .say')).toBeHidden(); // the promise once: the footer keeps only Privacy
+  await expect(page.locator('#privBtn')).toBeVisible();
   const green = await bg(page.locator('#addPill'));
-  expect(await bg(page.locator('#pngBtn'))).not.toBe(green);
-  // With a photo: the camera button changes it, the promise stays in the footer, and Picture is the green button.
+  // Animate doesn't bring Save either.
+  await page.locator('.sw:has(#anim)').click();
+  await expect(page.locator('#anim')).toBeChecked();
+  await expect(page.locator('#ex')).toBeHidden();
+  // With a photo: the camera button changes it, the promise stays in the footer, and Save shows, Picture green.
   await page.setInputFiles('#file', path.join(FIX, 'photo.jpg'));
   await expect(page.locator('#media')).toContainText('photo.jpg');
   await expect(page.locator('#addPill')).toBeHidden();
   await expect(page.locator('#chgPill')).toBeVisible();
   await expect(page.locator('#safe')).toBeHidden();
+  await expect(page.locator('footer .say')).toBeVisible();
+  for (const id of ['ex', 'pngBtn', 'storyBtn', 'gifBtn', 'vidBtn']) await expect(page.locator(`#${id}`)).toBeVisible();
   expect(await bg(page.locator('#pngBtn'))).toBe(green);
 });
 
