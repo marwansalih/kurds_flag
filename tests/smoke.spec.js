@@ -2,7 +2,7 @@
 // Smoke tests around the current single-file app. They only use the public UI
 // and must keep passing through every refactor.
 const path = require('node:path');
-const { test, expect, open, FIX, STYLES, LANGS, fingerprint, setAnimate, exportFile, tab } = require('./helpers');
+const { test, expect, open, addPhoto, FIX, STYLES, LANGS, fingerprint, setAnimate, exportFile, tab } = require('./helpers');
 
 test.beforeEach(({ page }) => open(page));
 
@@ -59,12 +59,14 @@ test('PNG export is 1080 × 1080', async ({ page }) => {
 });
 
 test('Story export is 1080 × 1920', async ({ page }) => {
+  await addPhoto(page);
   const { bytes, name } = await exportFile(page, 'storyBtn');
   expect(name).toMatch(/\.png$/);
   expect(pngSize(bytes)).toEqual({ w: 1080, h: 1920 });
 });
 
 test('GIF export produces an animated GIF', async ({ page }) => {
+  await addPhoto(page);
   await setAnimate(page, true);
   await expect(page.locator('#gifBtn')).toBeVisible();
   const { bytes, name } = await exportFile(page, 'gifBtn');
@@ -80,6 +82,7 @@ test('GIF export produces an animated GIF', async ({ page }) => {
 const isVideo = (b) => b.subarray(4, 8).toString() === 'ftyp' || b.readUInt32BE(0) === 0x1a45dfa3;
 
 test('animated video export produces a video file', async ({ page }) => {
+  await addPhoto(page);
   await setAnimate(page, true);
   const { bytes, name } = await exportFile(page, 'vidBtn', 45_000);
   expect(name).toMatch(/\.(mp4|webm)$/);

@@ -83,6 +83,15 @@ async function faceDone(page) {
   await expect(page.locator('#busyTag')).toBeHidden({ timeout: 20_000 });
 }
 
+/** Picks a fixture photo (or clip), as a person would, and waits until it is in. Save shows only once there is a
+ *  photo or video, so a test that saves starts here. For a photo it also waits for face centring to finish. */
+async function addPhoto(page, file = 'photo.jpg') {
+  await page.setInputFiles('#file', path.join(FIX, file));
+  await expect(page.locator('#media')).toContainText(file);
+  if (!file.endsWith('.webm')) await faceDone(page);
+  await expect(page.locator('#ex')).toBeVisible();
+}
+
 /** Serious and critical axe violations on the page. @param {import('@playwright/test').Page} page */
 async function seriousProblems(page) {
   await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
@@ -102,4 +111,4 @@ async function tab(page, name) {
   await page.click(`#tab-${name}`);
 }
 
-module.exports = { test, expect, devices, open, faceDone, FIX, STYLES, LANGS, fingerprint, setAnimate, exportFile, startVideo, seriousProblems, tab };
+module.exports = { test, expect, devices, open, faceDone, addPhoto, FIX, STYLES, LANGS, fingerprint, setAnimate, exportFile, startVideo, seriousProblems, tab };

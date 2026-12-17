@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Changed (Save once there is a photo)
+- **Save shows once there is a photo or video.** Before that, the Picture, Story, GIF and Video buttons are hidden: there is nothing to save but the grey sample face, and the only green button is "Add your photo or video". They appear, with Picture green, as soon as your photo or video is in, also when a kept edit comes back, and go again with Start over. This replaces "One green button at a time" below, where Picture was a plain button before a photo.
+  - On a phone there is no Save bar until then, so the first screen is the picture, the frames and More options, with nothing covering them.
+- A keyboard user who chooses a photo with the start button keeps their place: the focus moves to the camera button that takes its spot, instead of falling back to the top of the page.
+- Tests: every test that saves now picks the test photo first (`addPhoto` in `tests/helpers.js`). `tests/simple.spec.js` checks that Save is hidden before a photo, also with Animate on, and shows after. `tests/keep.spec.js` checks that a kept photo brings Save back, a kept video's settings don't until the video is chosen again, and Start over hides it. `tests/a11y.spec.js` checks the focus after choosing a photo with the keyboard. No reference image changed.
+- The service worker is now v29.
+
 ### Changed (simpler for everyone)
 - **One way to start:** before there is a photo, one green button on the picture, "Add your photo or video". The second button under the picture, "Upload photo or video", is gone: it did the same, and "upload" sounded as if the photo left the phone. Under the picture, a line says your photos and videos never leave your device.
 - **One green button at a time:** before there is a photo, Picture is a plain button, so nobody saves the grey sample face by mistake. With your photo, Picture turns green.

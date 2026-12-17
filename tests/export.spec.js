@@ -2,7 +2,7 @@
 // Issue #4: photo exports match the preview exactly and have the right layout.
 const fs = require('node:fs');
 const path = require('node:path');
-const { test, expect, open, FIX, STYLES, LANGS, exportFile, tab } = require('./helpers');
+const { test, expect, open, addPhoto, FIX, STYLES, LANGS, exportFile, tab } = require('./helpers');
 
 test.beforeEach(({ page }) => open(page));
 
@@ -67,6 +67,7 @@ test('the PNG matches the preview with Enhance, text off and flag strength chang
 for (const lang of Object.keys(LANGS)) {
   test(`Story layout in ${lang}`, async ({ page }) => {
     await page.selectOption('#lang', lang);
+    await addPhoto(page);
     // Points: top stripe (red), bottom stripe (green), circle centre (photo), white ring edge.
     const { bytes } = await exportFile(page, 'storyBtn');
     const png = await decode(page, bytes, [
@@ -90,6 +91,7 @@ for (const lang of Object.keys(LANGS)) {
 for (const lang of Object.keys(LANGS)) {
   test(`post and Facebook cover sizes and layout in ${lang}`, async ({ page }) => {
     await page.selectOption('#lang', lang);
+    await addPhoto(page);
     await page.click('#storyBtn');
     await expect(page.locator('#ovSave')).toBeEnabled();
     await expect(page.locator('#sizes [data-k=story]')).toHaveAttribute('aria-pressed', 'true');

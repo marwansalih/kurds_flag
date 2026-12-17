@@ -46,8 +46,10 @@ header h1{font-size:19px;font-weight:800;letter-spacing:-.01em;margin:0;flex:1;m
 .tools .ib:active{background:none}.tools .ib:active svg{background:var(--edge)}
 .tools .ib[hidden]{display:none}
 .safe{display:flex;align-items:center;justify-content:center;gap:6px;margin:10px 0 0;font-size:14px;color:var(--mut);text-align:center}.safe svg{width:16px;height:16px;flex:none}.safe[hidden]{display:none}
-/* One green button at a time: before there is a photo it is the start button, after it Picture. */
-body:not(.has) #pngBtn{background:var(--card);border-color:var(--edge);color:var(--ink);font-weight:500}
+/* One green button at a time: before there is a photo or video it is the start button. Save (Picture, Story…) shows
+   only once there is one, so nobody saves the sample face by mistake; the section above it then ends the panel. */
+body:not(.has) #ex{display:none}
+body:not(.has) .morebox,body:not(.has) .sec.more:has(+.morebox[hidden]){border-bottom:0}
 .add{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);box-shadow:0 4px 16px rgba(0,0,0,.3);display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;width:max-content;max-width:calc(100% - 24px);padding:6px 22px;border-radius:26px;background:var(--pri);color:#fff;font-weight:700;font-size:16px;line-height:1.25;text-align:center;cursor:pointer}
 .add svg{width:20px;height:20px;flex:none}
 .add[hidden]{display:none}
