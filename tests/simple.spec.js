@@ -18,6 +18,8 @@ test('one start button, on the picture; Save once there is a photo; one green bu
   await expect(page.locator('#addPill')).toBeVisible();
   await expect(page.locator('#safe')).toBeVisible();
   for (const id of ['ex', 'pngBtn', 'storyBtn', 'gifBtn', 'vidBtn']) await expect(page.locator(`#${id}`)).toBeHidden();
+  await expect(page.locator('footer .say')).toBeHidden(); // the promise once: the footer keeps only Privacy
+  await expect(page.locator('#privBtn')).toBeVisible();
   const green = await bg(page.locator('#addPill'));
   // Animate doesn't bring Save either.
   await page.locator('.sw:has(#anim)').click();
@@ -29,6 +31,7 @@ test('one start button, on the picture; Save once there is a photo; one green bu
   await expect(page.locator('#addPill')).toBeHidden();
   await expect(page.locator('#chgPill')).toBeVisible();
   await expect(page.locator('#safe')).toBeHidden();
+  await expect(page.locator('footer .say')).toBeVisible();
   for (const id of ['ex', 'pngBtn', 'storyBtn', 'gifBtn', 'vidBtn']) await expect(page.locator(`#${id}`)).toBeVisible();
   expect(await bg(page.locator('#pngBtn'))).toBe(green);
 });

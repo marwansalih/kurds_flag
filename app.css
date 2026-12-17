@@ -125,6 +125,8 @@ input[type=text]:disabled{opacity:.5}
 .export .btn{padding:0 8px}
 .note{font-size:14px;color:var(--mut);margin:10px 0 0}
 footer{text-align:center;color:var(--mut);font-size:14px;padding:8px 16px 28px}
+/* before a photo the line under the picture (#safe) makes the promise, so the footer, now on a phone's first screen, keeps only Privacy */
+body:not(.has) footer .say{display:none}
 .lnk{font:inherit;color:inherit;background:none;border:0;padding:4px;text-decoration:underline;cursor:pointer}
 .help ul.plain{margin:0 0 18px;padding:0 0 0 18px;display:grid;gap:10px;line-height:1.45}
 .help ul.plain li{display:list-item}
