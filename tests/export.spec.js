@@ -174,6 +174,8 @@ for (const lang of Object.keys(LANGS)) {
     await page.selectOption('#lang', lang);
     await page.click('.sty[data-s=flagday]');
     await page.evaluate(() => document.fonts.ready);
-    await expect(page.locator('#cv')).toHaveScreenshot(`flagday-${lang}.png`, { maxDiffPixelRatio: 0.002, mask: [page.locator('#addPill')] });
+    // The start button on the picture is hidden, so the image is the drawing alone.
+    await page.locator('#addPill').evaluate((e) => (e.hidden = true));
+    await expect(page.locator('#cv')).toHaveScreenshot(`flagday-${lang}.png`, { maxDiffPixelRatio: 0.002 });
   });
 }

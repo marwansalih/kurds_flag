@@ -1,6 +1,7 @@
 // @ts-check
 // The result sheet (issue #15, step 7b): the dialog that shows an exported picture, GIF, video or Story with its Save button.
 // Focus moves in when it opens, Tab stays inside, and focus returns to the button that opened it (issue #13).
+// One decision at a time: first Save; the next steps (set it as your profile picture, share it) come after saving.
 // Checked by TypeScript in strict mode (tsconfig.strict.json).
 import { t } from './i18n.js';
 
@@ -24,6 +25,8 @@ export function createSheet() {
     vid = /** @type {HTMLVideoElement} */ (el('ovVid'));
   /** @type {Element | null} */
   let opener = null;
+  /** What the sheet shows now, for the next steps after saving. @type {Kind} */
+  let shown = 'png';
 
   const focusables = () =>
     /** @type {HTMLElement[]} */ ([...ov.querySelectorAll('button,a[href],video[controls]')]).filter(
@@ -138,9 +141,14 @@ export function createSheet() {
       img.classList.toggle('cover', kind === 'cover');
       sizes.hidden = !(kind === 'story' || kind === 'post' || kind === 'cover');
       sizes.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.k === kind)));
-      next.hidden = false;
-      /** @type {HTMLElement} */ (next.querySelector('strong')).hidden = kind !== 'png';
+      shown = kind;
+      next.hidden = true;
       if (!keepFocus) save.focus();
+    },
+    /** After a successful save: the next steps. "Now set it as your profile picture" is for the picture only. */
+    saved() {
+      next.hidden = false;
+      /** @type {HTMLElement} */ (next.querySelector('strong')).hidden = shown !== 'png';
     },
     /** A message under the preview. @param {string} text */
     message(text) {
