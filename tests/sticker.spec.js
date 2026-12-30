@@ -1,7 +1,7 @@
 // @ts-check
 // Issue #17: the flag sticker. Transform maths, mouse, touch and keyboard, undo, and every export.
 // Since layers (issue #18) the toolbar button adds a flag sticker each time; Delete, or the Delete button of the Layers list, removes it.
-const { test, expect, open, exportFile, tab } = require('./helpers');
+const { test, expect, open, addPhoto, exportFile, tab } = require('./helpers');
 
 const S = 1080;
 /** Waits until the app has redrawn (it redraws on the next animation frame). */
@@ -245,6 +245,7 @@ test.describe('touch', () => {
 test('the sticker is in the PNG, Story, GIF and video', async ({ page }) => {
   test.setTimeout(90_000);
   await open(page);
+  await addPhoto(page);
   await tab(page, 'layers');
   await page.click('#addFlag');
   const o = await outline(page);

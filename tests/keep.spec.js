@@ -3,7 +3,7 @@
 // With it on, the edit comes back after a reload, and a video keeps only its settings. Turning it off, Delete saved edit,
 // Start over and 30 days without use each delete it. Refused storage turns it off with a message. axe in every language.
 const path = require('node:path');
-const { test, expect, open, faceDone, FIX, LANGS, seriousProblems, tab } = require('./helpers');
+const { test, expect, open, faceDone, addPhoto, FIX, LANGS, seriousProblems, tab } = require('./helpers');
 
 const DAY = 864e5;
 
@@ -61,13 +61,6 @@ const preview = (page) =>
   });
 /** @param {number[]} a @param {number[]} b */
 const meanDiff = (a, b) => a.reduce((s, v, i) => s + Math.abs(v - b[i]), 0) / a.length;
-
-/** @param {import('@playwright/test').Page} page */
-async function addPhoto(page, file = 'photo.jpg') {
-  await page.setInputFiles('#file', path.join(FIX, file));
-  await expect(page.locator('#media')).toContainText(file);
-  await faceDone(page);
-}
 
 /** Turns the switch on and answers Keep it. @param {import('@playwright/test').Page} page */
 async function keepOn(page) {
@@ -128,6 +121,7 @@ test('turning it on asks first; with it on, the photo and its settings come back
   await expect(page.locator('#kept')).toBeVisible();
   await expect(page.locator('#keptT')).toHaveText('Your saved edit is back.');
   await expect(page.locator('#media')).toHaveText('photo.jpg');
+  await expect(page.locator('#pngBtn')).toBeVisible(); // a photo is back, so Save is too
   await expect(page.locator('#keep')).toBeChecked();
   await expect(page.locator('.sty[data-s=sun]')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#txt')).toHaveValue('Test 123');
@@ -176,9 +170,11 @@ test('a video keeps only its settings, and its trim comes back when the same vid
   await page.reload();
   await expect(page.locator('#keptT')).toHaveText('Your saved settings are back. Choose the video again to continue.');
   await expect(page.locator('#media')).toBeEmpty();
+  await expect(page.locator('#ex')).toBeHidden(); // no video yet, so nothing to save
   await expect(page.locator('.sty[data-s=wave]')).toHaveAttribute('aria-pressed', 'true');
   await page.setInputFiles('#file', path.join(FIX, 'clip.webm'));
   await expect(page.locator('#media')).toContainText('clip.webm');
+  await expect(page.locator('#vidBtn')).toBeVisible();
   await expect(page.locator('#vStart')).toHaveValue('1');
   await expect(page.locator('#kept')).toBeHidden();
 });
@@ -202,6 +198,7 @@ for (const how of ['the switch', 'Delete saved edit', 'Start over']) {
       // The editor is empty again; the switch stays on for the next photo.
       await expect(page.locator('#media')).toBeEmpty();
       await expect(page.locator('#addPill')).toBeVisible();
+      await expect(page.locator('#ex')).toBeHidden(); // and Save goes with the photo
       await expect(page.locator('#kept')).toBeHidden();
       await expect(page.locator('#keep')).toBeChecked();
     } else {

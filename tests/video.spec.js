@@ -3,7 +3,7 @@
 // play on iPhone or Instagram, and fail with a message instead of a broken file.
 const fs = require('node:fs');
 const path = require('node:path');
-const { test, expect, open, FIX, setAnimate, startVideo } = require('./helpers');
+const { test, expect, open, addPhoto, FIX, setAnimate, startVideo } = require('./helpers');
 
 const COMPAT = 'This browser saves a video format that iPhone and Instagram may not play.';
 const FAILED = 'Recording failed. Please try again.';
@@ -27,6 +27,7 @@ async function recordVideo(page) {
 
 test('the file extension matches the recorded container', async ({ page }) => {
   await open(page);
+  await addPhoto(page);
   await setAnimate(page, true);
   const v = await recordVideo(page);
   expect(v).not.toBeNull();
@@ -39,6 +40,7 @@ test('a browser that can only record WebM gets a notice and a .webm file', async
     const s = MediaRecorder.isTypeSupported.bind(MediaRecorder);
     MediaRecorder.isTypeSupported = (t) => !/mp4/.test(t) && s(t);
   });
+  await addPhoto(page);
   await setAnimate(page, true);
   await startVideo(page);
   await expect(page.locator('#ovMsg')).toContainText(COMPAT); // shown while recording
@@ -51,6 +53,7 @@ test('a browser that can only record WebM gets a notice and a .webm file', async
 test('an MP4 without H.264 inside also gets the notice', async ({ page }) => {
   // Playwright's Chromium records VP9 even into MP4; real Chrome and Safari record H.264.
   await open(page);
+  await addPhoto(page);
   await setAnimate(page, true);
   const v = /** @type {any} */ (await recordVideo(page));
   const isH264 = v.bytes.subarray(0, 65536).includes(Buffer.from('avc1'));
@@ -64,6 +67,7 @@ test('a recording with no data shows an error instead of a file', async ({ page 
     const d = Object.getOwnPropertyDescriptor(MediaRecorder.prototype, 'ondataavailable');
     Object.defineProperty(MediaRecorder.prototype, 'ondataavailable', { set() {}, get: d?.get, configurable: true });
   });
+  await addPhoto(page);
   await setAnimate(page, true);
   await startVideo(page);
   await expect(page.locator('#ovMsg')).toHaveText(FAILED, { timeout: 45_000 });
@@ -84,6 +88,7 @@ test('a recorder error stops recording and shows an error', async ({ page }) => 
     // @ts-ignore
     window.MediaRecorder.isTypeSupported = M.isTypeSupported.bind(M);
   });
+  await addPhoto(page);
   await setAnimate(page, true);
   await startVideo(page);
   await page.waitForTimeout(500);
@@ -106,6 +111,7 @@ test('a clip export keeps its sound', async ({ page }) => {
 // size, the estimate is within 20% of the real time, and the choice is remembered on this device.
 test('video set-up: each size records at its size, the estimate holds, and the choice is remembered', async ({ page }) => {
   await open(page);
+  await addPhoto(page);
   await setAnimate(page, true);
   await page.click('#vidBtn');
   await expect(page.locator('#vsizes')).toBeVisible();
@@ -158,6 +164,9 @@ test('video set-up: each size records at its size, the estimate holds, and the c
     await page.click('#ovClose');
   }
   await page.reload();
+  // Without Keep my edit the photo is not kept, so choose it again; Animate is remembered.
+  await expect(page.locator('.sty')).toHaveCount(10);
+  await addPhoto(page);
   await expect(page.locator('#vidBtn')).toBeEnabled();
   await page.click('#vidBtn');
   await expect(page.locator('#vsizes [data-v=small]')).toHaveAttribute('aria-pressed', 'true');

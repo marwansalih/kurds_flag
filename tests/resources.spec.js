@@ -1,7 +1,7 @@
 // @ts-check
 // Issue #2: object URLs, capture-stream tracks and video decoders must be released.
 const path = require('node:path');
-const { test, expect, open, FIX, setAnimate, exportFile, startVideo } = require('./helpers');
+const { test, expect, open, addPhoto, FIX, setAnimate, exportFile, startVideo } = require('./helpers');
 
 // Counts live object URLs.
 const PATCH = () => {
@@ -77,12 +77,14 @@ test('failed uploads keep the current photo and release their URL', async ({ pag
 });
 
 test('no canvas capture track stays live after a video export', async ({ page }) => {
+  await addPhoto(page);
   await setAnimate(page, true);
   await exportFile(page, 'vidBtn', 45_000);
   await expect.poll(() => liveCanvasTracks(page)).toBe(0);
 });
 
 test('no canvas capture track stays live after a cancelled export', async ({ page }) => {
+  await addPhoto(page);
   await setAnimate(page, true);
   await startVideo(page);
   await expect(page.locator('#ov')).toHaveClass(/\bon\b/);
